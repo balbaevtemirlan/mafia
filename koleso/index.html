@@ -612,8 +612,9 @@ $('#ioDo').onclick=()=>{
   if($('#ioReplace').checked){S.lots=[];S.seq=1;$('#dropTxt').classList.remove('on')}
   const given=items.filter(i=>i.v>0),avg=given.length?given.reduce((s,i)=>s+i.v,0)/given.length:(pct?10:100);
   items.forEach(i=>{const v=i.v>0?i.v:avg;let l=S.lots.find(x=>x.name.toLowerCase()===i.name.toLowerCase());
-    if(l){l.out=false;if(pct)l.pct+=v;else l.amt+=v}
-    else S.lots.push({id:S.seq++,name:i.name.slice(0,80),owner:i.owner||$('#ioOwner').value||'',pct:pct?v:0,amt:pct?100:v,color:PAL[(S.seq-2)%PAL.length],out:false,lock:false})});
+    const P=S.cmode==='pts',bk=i.owner||$('#ioOwner').value||'Общие';
+    if(l){l.out=false;if(P){l.bids=l.bids||{};if(i.v>0)l.bids[bk]=(+l.bids[bk]||0)+i.v}else if(pct)l.pct+=v;else l.amt+=v}
+    else S.lots.push({id:S.seq++,name:i.name.slice(0,80),owner:i.owner||$('#ioOwner').value||'',pct:pct?v:0,amt:pct||P?100:v,bids:P&&i.v>0?{[bk]:i.v}:{},color:PAL[(S.seq-2)%PAL.length],out:false,lock:false})});
   if(pct)normalize();
   $('#mIo').classList.remove('on');render();
 };
