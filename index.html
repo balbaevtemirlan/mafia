@@ -1119,7 +1119,7 @@ function startCoop(){const n=S.players.length,s=sc();const chars=shuf(s.chars),p
   S.evac=n<=5?4:5;S.day=1;S.meters={a:4,b:4,c:4};S.inv={};shuf(['i1','i2','i3','i4']).slice(0,2).forEach(i=>S.inv[i]=1);
   S.deck=shuf(s.cr.map((_,i)=>i));S.lead=shuf(S.players.map(p=>p.pid));S.li=0;S.nevDeck=shuf(NEV.map((_,i)=>i));S.nev=null;
   S.log=[];S.chron=[];S.priv={};S.votes=[];S.missions=[];S.win=null;S.res=null;S.shield=false;S.exiled=[];S.used=0;S.final=null;S.cnt={};S.downs={};
-  chron('Выживание: '+s.title+'. Без мафии: все вместе, у каждого свои задачи. Игроков: '+n+'. Эвакуация на утро после дня '+S.evac+'.');
+  chron('Выживание: '+s.title+'. Все вместе, у каждого свои задачи. Игроков: '+n+'. Эвакуация на утро после дня '+S.evac+'.');
   setPhase('deal')}
 const CN=(pid,k,d=1)=>{S.cnt=S.cnt||{};const c=S.cnt[pid]=S.cnt[pid]||{};c[k]=(c[k]||0)+d};
 const cn=(pid,k)=>((S.cnt||{})[pid]||{})[k]||0;
@@ -3095,7 +3095,7 @@ function phaseView(vp){const s=sc(),ph=S.phase,me_=P(vp),al=me_&&me_.alive;
   case 'deal':{if(!vp)return '';const rd=mine('ready',vp);
     return `<p class="mute" style="text-align:center">Твоя карта. Открой, запомни, закрой.</p>${card(vp)}
     <button class="btn pri" style="width:100%;margin-top:12px" data-act="ready" ${rd?'disabled':''}>${rd?'Готово — ждём остальных':'Запомнил(а)'}</button>${S.local?'':waitList()}`}
-  case 'intro':return `<div class="narr"><div class="k">Пролог</div><p>${esc(COOP()?coopIntro(s):s.intro)}</p></div>${goals()}<div class="box"><div class="lbl">Как пойдёт игра</div><p class="small">Каждый день — кризис, который решаете вместе: голосуете за вариант, иногда отправляете отряд. В отряде мафия может тайно сорвать дело. Потом обсуждение и голосование за изгнание. Ночью все берут телефоны: у каждого своё тайное действие.</p></div>${vp?`<details class="box"><summary>Моя карта</summary>${card(vp)}</details>`:''}`;
+  case 'intro':return `<div class="narr"><div class="k">Пролог</div><p>${esc(COOP()?coopIntro(s):s.intro)}</p></div>${goals()}<div class="box"><div class="lbl">Как пойдёт игра</div><p class="small">${COOP()?'Каждый день — кризис, который решаете вместе: голосуете за вариант, иногда отправляете отряд на вылазку. Потом обсуждение: кто ночью дежурит, кто лечит, кто ищет припасы. Ночью каждый выбирает своё действие на телефоне.':'Каждый день — кризис, который решаете вместе: голосуете за вариант, иногда отправляете отряд. В отряде мафия может тайно сорвать дело. Потом обсуждение и голосование за изгнание. Ночью все берут телефоны: у каждого своё тайное действие.'}</p></div>${vp?`<details class="box"><summary>Моя карта</summary>${card(vp)}</details>`:''}`;
   case 'crisis':{const cr=crDef(),my=mine('cv',vp);const by={};Object.entries(S.inp).forEach(([pid,o])=>{if(o.cv!==undefined)(by[o.cv]=by[o.cv]||[]).push(nm(pid))});
     return `<div class="narr"><div class="k">День ${S.day} · кризис · лидер: ${esc(nm(S.crisis.lead))}</div><h2>${esc(cr.t)}</h2><p>${esc(cr.x)}</p></div>
     <p class="small mute">${S.local?'Обсудите вслух и выберите вариант.':'Обсудите и проголосуйте. При равенстве решает лидер.'}</p>
@@ -3139,7 +3139,7 @@ function phaseView(vp){const s=sc(),ph=S.phase,me_=P(vp),al=me_&&me_.alive;
     if(doneAll)h+=`<p class="small mute" style="text-align:center">Выбор принят. ${S.local?'':'Положите телефон экраном вниз.'}</p>`;
     if(S.local){h+=privBox(vp);if(doneAll)h+=`<button class="btn pri" style="width:100%" data-act="lqNext">Скрыть и передать дальше</button>`}
     return h+(S.local?'':waitList())}
-  case 'morning':{const r=S.res;return `${huntBox(vp)}<div class="narr"><div class="k">Утро · день ${S.day}</div><p>${esc(r.text)}</p>${r.sus?`<p class="small">Больше всего ночных подозрений у <b>${esc(nm(r.sus.pid))}</b> (${r.sus.n}).</p>`:''}${r.nev&&r.nev.eff.length?`<div class="inv">${r.nev.eff.map(e=>`<span class="chip acc wrap">${esc(e)}</span>`).join('')}</div>`:''}</div>${S.day>=S.evac?'<div class="box acc"><b>Последний день.</b> Эвакуация вечером: если мафия останется среди вас, она улетит вместе со всеми.</div>':''}${micPanel()}`}
+  case 'morning':{const r=S.res;return `${huntBox(vp)}<div class="narr"><div class="k">Утро · день ${S.day}</div><p>${esc(r.text)}</p>${r.sus?`<p class="small">Больше всего ночных подозрений у <b>${esc(nm(r.sus.pid))}</b> (${r.sus.n}).</p>`:''}${r.nev&&r.nev.eff.length?`<div class="inv">${r.nev.eff.map(e=>`<span class="chip acc wrap">${esc(e)}</span>`).join('')}</div>`:''}</div>${S.day>=S.evac?`<div class="box acc"><b>Последний день.</b> ${COOP()?'Эвакуация утром. Продержитесь ещё одни сутки.':'Эвакуация вечером: если мафия останется среди вас, она улетит вместе со всеми.'}</div>`:''}${micPanel()}`}
   case 'end':{const w=S.win,F=S.final||{pts:{},goals:{},awards:[]};recordStats();
     if(COOP()){const rows=S.players.slice().sort((a,b)=>(F.pts[b.pid]||0)-(F.pts[a.pid]||0));return `<div class="win ${w.side==='town'?'town':'maf'}"><h1>${w.side==='town'?'Вы выжили':'Группа не выжила'}</h1><p>${esc(w.why)}</p></div>
     ${F.awards.length?`<div class="box acc"><div class="lbl">Награды</div>${F.awards.map(a=>`<p><b>${esc(a.k)}</b>: ${esc(nm(a.pid))}<br><span class="tiny mute">${esc(a.t)}</span></p>`).join('')}</div>`:''}
@@ -3186,7 +3186,7 @@ function dossier(){const s=sc();let h=suspectBoard();
   return h}
 
 function coopRules(){return `<details class="box"><summary>Правила за минуту</summary><ul class="rules small">
-<li>От 3 игроков. Мафии нет: вы одна команда. Задача — продержаться до эвакуации, не дав ни одной из трёх шкал упасть до нуля.</li>
+<li>От 3 игроков. Вы одна команда, предателей нет. Задача — продержаться до эвакуации, не дав ни одной из трёх шкал упасть до нуля.</li>
 <li>У каждого персонаж, специализация (Медик, Добытчик, Страж, Инженер, Переговорщик), здоровье 3 и <b>две тайные личные задачи</b>. За каждую +2 очка.</li>
 <li><b>День:</b> кризис → голосуете за решение. Для вылазки лидер дня выбирает отряд, и каждый тайно решает: выложиться или беречь себя. Провал ранит выложившихся.</li>
 <li><b>Обсуждение:</b> договоритесь, кто ночью дежурит, кто лечит, кто ищет. Отыгрывайте персонажей, ключевые фразы кидайте в протокол.</li>
