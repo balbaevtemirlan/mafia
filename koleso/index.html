@@ -568,6 +568,7 @@ $('#importBtn').onclick=()=>io(true);$('#exportBtn').onclick=()=>io(false);$('#i
 function parseLine(s){
   s=s.replace(/ /g,' ').trim();if(!s)return null;
   const tm=s.match(/^(.*?)[\s\-—–,;|(]+([^\s\-—–,;|()]{2,20})\)?\s*$/);if(tm){const mem=S.members.find(m=>norm(m)===norm(tm[2]));if(mem){const r=parseLine(tm[1]);if(r){r.owner=mem;return r}}}
+  const gm=s.match(/^§([^§]{1,24})§\s*(.+)$/);if(gm){const r=parseLine(gm[2]);if(r)r.owner=S.members.find(m=>norm(m)===norm(gm[1]))||gm[1].trim();return r}
   const om=s.match(/^([^:]{1,20}):\s*(.+)$/);if(om){const mem=S.members.find(m=>norm(m)===norm(om[1]));if(mem){const r=parseLine(om[2]);if(r)r.owner=mem;return r}}
   s=s.replace(/^(\d{1,3}[.)]\s+|[-•*·–—]\s+)/,'').trim();
   const m=s.match(/^(.*?)[\s\-—–:;,|\t=]+(\d+(?:[.,]\d+)?)\s*(%|руб\.?|р\.?|₽|тг|₸)?\s*$/i);
@@ -586,9 +587,12 @@ async function readFile(f){
     const out=[],body=doc.getElementsByTagNameNS(NS,'body')[0];
     for(const n of body.children){
       if(n.localName==='p')out.push(txt(n));
-      else if(n.localName==='tbl')for(const [ri,tr] of [...n.getElementsByTagNameNS(NS,'tr')].entries()){const cells=[...tr.children].filter(c=>c.localName==='tc').map(txt).map(t=>t.trim()).filter(Boolean);
+      else if(n.localName==='tbl'){let oc=-1;for(const [ri,tr] of [...n.getElementsByTagNameNS(NS,'tr')].entries()){const raw=[...tr.children].filter(c=>c.localName==='tc').map(txt).map(t=>t.trim());
+        if(ri===0){const i=raw.findIndex(c=>/^(чей|чьи|чья|хозяин|кто)/i.test(c));if(i>=0){oc=i;continue}}
+        let own='';if(oc>=0){own=(raw[oc]||'').replace(/[§:,]/g,'').trim()}
+        const cells=raw.filter((c,i)=>i!==oc&&c);
         const nonNum=cells.filter(c=>!/^\d+([.,]\d+)?\s*%?$/.test(c)),num=cells.filter(c=>/^\d+([.,]\d+)?\s*%?$/.test(c));
-        if(ri===0&&!num.length)continue;const own=nonNum.find(c=>S.members.some(m=>norm(m)===norm(c)));const nm=nonNum.filter(c=>c!==own);if(nm.length)out.push((own?own+': ':'')+nm.join(' ')+(num.length?' - '+num[num.length-1]:''))}
+        if(ri===0&&!num.length)continue;if(!own)own=nonNum.find(c=>S.members.some(m=>norm(m)===norm(c)))||'';const nm=nonNum.filter(c=>c!==own);if(nm.length)out.push((own?'§'+own+'§ ':'')+nm.join(' ')+(num.length?' - '+num[num.length-1]:''))}}
     }
     return out.join('\n');
   }
@@ -610,6 +614,7 @@ $('#ioDo').onclick=()=>{
   const items=$('#ioText').value.split('\n').map(parseLine).filter(Boolean);if(!items.length){$('#ioInfo').textContent='Список пуст';return}
   snap();const pct=S.cmode==='pct';
   if($('#ioReplace').checked){S.lots=[];S.seq=1;$('#dropTxt').classList.remove('on')}
+  const newM=[...new Set(items.map(i=>i.owner).filter(o=>o&&!S.members.some(m=>norm(m)===norm(o))))];if(newM.length){S.members.push(...newM);S.present.push(...newM);toast('Новые участники: '+newM.join(', '))}
   const given=items.filter(i=>i.v>0),avg=given.length?given.reduce((s,i)=>s+i.v,0)/given.length:(pct?10:100);
   items.forEach(i=>{const v=i.v>0?i.v:avg;let l=S.lots.find(x=>x.name.toLowerCase()===i.name.toLowerCase());
     const P=S.cmode==='pts',bk=i.owner||$('#ioOwner').value||'Общие';
