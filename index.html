@@ -235,6 +235,17 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .dpaper .btn:not(.pri){background:#2a2117;color:#f3ead6;border-color:#2a2117}
 .dtl{border-left:2px solid #b9a985;margin:8px 0 10px 6px;padding-left:12px}.dtl div{position:relative;margin:0 0 8px;font-size:14px}.dtl div:before{content:'';position:absolute;left:-17px;top:6px;width:8px;height:8px;border-radius:50%;background:#8a7350}.dtl b{font-family:'PT Mono',monospace;font-size:12.5px;color:#6a3a1a;display:block}
 .elv{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:8px;border:1px solid var(--c);color:var(--c)}.epatrol{background:#3a0b10;border:2px solid #ff3b5c;border-radius:14px;padding:12px 14px;margin:10px 0;text-align:center;animation:dflick 1s infinite}.epatrol b{display:block;color:#ff6b80;font-size:18px;letter-spacing:.08em}
+.credit{display:flex;align-items:center;gap:8px;background:none!important;border:0!important;padding:0!important}.credit>span{font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--acc) 10%,#0b0e13);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.verbtn{font:inherit;font-size:13px;font-weight:700;color:var(--ink,#f3ead6);background:color-mix(in srgb,var(--acc) 18%,#0b0e13);border:1px solid color-mix(in srgb,var(--acc) 50%,transparent);border-radius:999px;padding:5px 12px;cursor:pointer}
+.verbtn.new,.verib.new{box-shadow:0 0 0 2px var(--acc);animation:vpulse 2s infinite}
+@keyframes vpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 40%,transparent)}}
+.verib{width:auto!important;padding:0 9px!important;font-size:12px;font-weight:800}
+.vbanner{display:block;width:100%;text-align:left;font:inherit;margin:44px 0 0;padding:12px 16px;border-radius:14px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,#0b0e13);color:inherit;cursor:pointer}.vbanner span{float:right;color:var(--acc);font-weight:700}
+.vmodal{position:fixed;inset:0;z-index:80;background:rgba(3,5,8,.72);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.vbox{background:#11151c;border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:86vh;overflow:auto;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.vhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.vhead h2{margin:2px 0 0;font-size:24px}
+.vitem{border-top:1px solid var(--line);padding:10px 0}.vitem summary{cursor:pointer;line-height:1.4}.vitem summary .tiny{margin-left:8px;white-space:nowrap}.vitem ul{margin:8px 0 0;padding-left:20px}.vitem li{margin:4px 0;font-size:14.5px;line-height:1.45}
+@media (max-width:520px){.credit>span{display:none}}
 /* ---------- desktop ---------- */
 .gcols,.gmain,.gside,.gsolo,.lobcols,.loba,.lobb,.egrid,.dqgrid{min-width:0}
 @media (hover:hover){.btn:not(:disabled):hover,.opt:not(:disabled):hover,.pl:hover,.sc:hover,.gcard:not(.soon):hover,.dtile:hover,.tabs button:hover{filter:brightness(1.12)}.gcard:not(.soon):hover{transform:translateY(-2px);transition:transform .15s}.dtile:hover{transform:rotate(0) translateY(-2px)}button:not(:disabled){cursor:pointer}}
@@ -2772,7 +2783,7 @@ function narr(){if(!S)return '';if(PK())return S.phase==='end'&&S.win?S.win.why:
   case 'end':return (S.win.side==='town'?'Победа выживших. ':'Победа мафии. ')+S.win.why}return ''}
 function meters(){const s=sc();return `<div class="meters">${MK.map((k,i)=>`<div class="mt ${S.meters[k]<=1?'low':''}"><div class="mr"><svg><use href="#i-${s.m[i][1]}"/></svg><b>${S.meters[k]}</b><small class="tiny mute">/6</small></div><span>${esc(s.m[i][0])}</span><i style="--w:${S.meters[k]/6*100}%"></i></div>`).join('')}</div>`}
 function invHtml(){const s=sc();const it=Object.entries(S.inv).filter(([,n])=>n>0);return `<div class="inv">${it.length?it.map(([k,n])=>`<span class="chip">${esc(s.items[k])}${n>1?' ×'+n:''}</span>`).join(''):'<span class="tiny mute">Инвентарь пуст</span>'}</div>`}
-function toggles(){return `<span class="tg2"><button class="ib ${SND.on?'on':''}" data-act="snd" aria-label="Атмосферный звук" title="Звук"><svg><use href="#i-snd"/></svg></button>${canTTS()?`<button class="ib ${ui.tts?'on':''}" data-act="tts" aria-label="Голос рассказчика" title="Голос рассказчика"><svg><use href="#i-voice"/></svg></button>`:''}</span>`}
+function toggles(){return `<span class="tg2"><button class="ib verib ${vSeen()?'':'new'}" data-act="vopen" title="Что нового">v${VERSION}</button><button class="ib ${SND.on?'on':''}" data-act="snd" aria-label="Атмосферный звук" title="Звук"><svg><use href="#i-snd"/></svg></button>${canTTS()?`<button class="ib ${ui.tts?'on':''}" data-act="tts" aria-label="Голос рассказчика" title="Голос рассказчика"><svg><use href="#i-voice"/></svg></button>`:''}</span>`}
 function topBar(){const s=sc();const left=S.evac-S.day;
   return `<div class="top"><div class="t1"><b>${esc(s.title)}</b><span class="small mute">${S.day?`День ${S.day} · ${left>0?'эвакуация через '+left+' дн.':'последний день'}`:''}</span>${toggles()}</div>${S.day?meters()+invHtml()+(COOP()?hpStrip():''):''}</div>`}
 function hpStrip(){return `<div class="inv">${S.players.map(p=>`<span class="chip ${p.alive?'':'red'}">${esc(p.name)} ${p.alive?'♥'.repeat(p.hp||0)+'<span class="mute">'+'♥'.repeat(3-(p.hp||0))+'</span>':'без сознания'}</span>`).join('')}</div>`}
@@ -2898,6 +2909,25 @@ function statsHtml(md,noReset){md=md||(S?(PK()?'pok':IM()?'imp':ES()?eStatKey():
   ${M.g.length?`<div class="lbl" style="margin-top:10px">Последние партии</div>${M.g.slice(0,8).map(g=>`<p class="small">${esc(g.d)} · ${esc(g.t)} · ${esc(g.w)}</p>`).join('')}`:''}</div>
   ${noReset?'':`<button class="btn ghost" style="width:100%" data-act="resetStats">${ui.rs?'Точно очистить всю статистику?':'Очистить статистику'}</button>`}`}
 
+/* ---------- версия и обновления ---------- */
+const CHANGELOG=[
+ {v:'1.9',d:'29.11.2026',t:'Статистика и окно обновлений',i:['Окно «Что нового»: версия сайта и список изменений. Открывается кнопкой с номером версии вверху любой страницы.','Главное меню: общий рейтинг компании по всем играм и последние партии видны сразу, без разворачивания. Пустые таблицы больше не показываются.','Выживание: из правил, описания и хроники убраны упоминания мафии.']},
+ {v:'1.8',d:'28.11.2026',t:'Детектив: дело «Белая сестра»',i:['Новое дело №73 «Белая сестра»: убийство в старом санатории в новогоднюю ночь.','Допросы всех семерых участников лежат на общей доске с первой минуты.','Новая механика: повторные допросы, которые открываются только с уликой против человека.','У дела свой звук: метель, скрип, капли, лязг старого лифта.']},
+ {v:'1.7',d:'28.11.2026',t:'Звук',i:['Своя атмосфера для каждого дела Детектива и каждой комнаты Побега: тайга, глубина, тюрьма, часы, озеро, старый дом.','События со звуком: обходы охраны в Алькатрасе, скачки давления в Посейдоне, ночи в Детективе.','Покер: звуки раздачи, карт, фишек, чека, фолда, выигрыша и сигнал «ваш ход».','Новые звуки для сценариев Мафии, Классики и Самозванца.']},
+ {v:'1.6',d:'28.11.2026',t:'Версия для компьютера',i:['На экране шире 900 пикселей сайт раскладывается в колонки: закреплённые боковые панели, документы и улики открываются сбоку.','Покер: стол, кнопки хода и карты рядом; Детектив: доска и запросы рядом; Побег: загадки в две колонки.','Клавиатура: цифры для кодовых замков, Enter для проверки, F/C/R в Покере, Esc закрывает документ.']},
+ {v:'1.5',d:'28.11.2026',t:'Побег: уровни сложности',i:['Комнаты с уровнями: «Радиостанция «Кедр»» (Easy), «Мастерская часовщика» (Normal), «Посейдон-4» (Hard), «Алькатрас» (Unreal).','Алькатрас: без подсказок, обходы охраны, три ошибки — и вас поймали.','Посейдон-4: скачки давления, дорогие подсказки.','Таблица рекордов по времени для каждой комнаты, выбор комнаты голосованием в лобби.']},
+ {v:'1.4',d:'28.11.2026',t:'Детектив: второе дело',i:['Новое дело №112 «Невеста в тумане»: пропавшая невеста на свадьбе двух влиятельных семей.','Выбор дела на странице Детектива и голосование за дело в лобби.','Статистика отдельно по каждому делу.']},
+ {v:'1.3',d:'28.11.2026',t:'Покер',i:['Техасский холдем на игровые фишки, от 2 до 10 игроков: свои карты на своём телефоне, блайнды, побочные банки и комбинации считаются сами.','Настройки перед партией: стек от 1к до 100к, скорость роста блайндов, время на ход, докупка.']},
+ {v:'1.2',d:'27.11.2026',t:'Самозванец и голосование',i:['Самозванец: станция «Полярис» — карта, мини-задания, устранения, саботаж, собрания.','Голосование за сценарий и катастрофу в лобби.']},
+ {v:'1.1',d:'27.11.2026',t:'Новые режимы',i:['Мафия: Классика — Дон, Комиссар, Доктор, Любовница, Маньяк.','Детектив: дело №47 «Тихий дом».','Побег из комнаты: «Мастерская часовщика».']},
+ {v:'1.0',d:'27.11.2026',t:'Запуск «Вечера игр»',i:['Главная со всеми играми.','Мафия: Выживание, Выживание и Бункер: каждый играет со своего телефона, без ведущего.','Особые роли, личные цели, ночные события, статистика компании.']}];
+const VERSION=CHANGELOG[0].v;
+const vSeen=()=>LS.get('maf.seenv','')===VERSION;
+function verBtn(){return `<button class="verbtn ${vSeen()?'':'new'}" data-act="vopen" title="Что нового">v${VERSION}${vSeen()?'':' · новое'}</button>`}
+function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal" data-act="vclose"><div class="vbox" data-act="noop"><div class="vhead"><div><div class="lbl">Вечер игр</div><h2>Версия ${VERSION}</h2></div><button class="ib" data-act="vclose" aria-label="Закрыть">✕</button></div>
+  ${CHANGELOG.map((c,i)=>`<details class="vitem" ${i===0?'open':''}><summary><b>${esc(c.v)}</b> · ${esc(c.t)} <span class="tiny mute">${esc(c.d)}</span></summary><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
+  <p class="tiny mute" style="margin-top:12px">С каждым обновлением номер версии растёт, а здесь появляется список изменений.</p></div></div>`}
+
 /* ---------- share card ---------- */
 async function shareCard(){if(!S||!S.win)return;if(PK()||IM()){const txt=PK()?pShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=s.bg;x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,0,50,W/2,0,900);gr.addColorStop(0,s.acc+'55');gr.addColorStop(1,'transparent');x.fillStyle=gr;x.fillRect(0,0,W,H);
@@ -2927,9 +2957,9 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   let h;
   if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=gameView();
   document.body.classList.toggle('night',!!S&&S.phase==='night');
-  const credit=(!S||S.phase==='lobby'||S.phase==='end')?'<div class="credit">Сделано Темирланом Балбаевым</div>':'';
+  const credit=(!S||S.phase==='lobby'||S.phase==='end')?`<div class="credit">${verBtn()}<span>Сделано Темирланом Балбаевым</span></div>`:'';
   const scr=!S?(ui.page==='hub'?'scr-hub':'scr-home'):S.phase==='lobby'?'scr-lobby':'scr-game';
-  const html=`<div class="wrap ${scr} pg-${S?S.mode:ui.page}">${credit}${h}</div>${S?hostBar():''}`;
+  const html=`<div class="wrap ${scr} pg-${S?S.mode:ui.page}">${credit}${h}</div>${S?hostBar():''}${verModal()}`;
   phaseSound();ambient();pSfx();
   if(html===lastHtml)return tick();lastHtml=html;app.innerHTML=html;
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
@@ -2964,7 +2994,7 @@ function bunkerHome(g){return `<button class="btn ghost sm" data-act="page" data
   <div class="sep"></div><div class="row"><button class="btn ghost" data-act="local">Один телефон на всех</button>${ui.resume==='bunker'?'<button class="btn ghost" data-act="localResume">Продолжить партию</button>':''}</div></div>
   <details class="box"><summary>Статистика: Бункер</summary>${statsHtml('bunker')}</details>${bRules()}`}
 function hubView(){
-  return `<div class="hero"><h1>${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
+  return `${vSeen()?'':`<button class="vbanner" data-act="vopen"><b>Обновление ${VERSION}</b> · ${esc(CHANGELOG[0].t)} <span>Что нового →</span></button>`}<div class="hero"><h1>${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
   <div class="games">${['classic','mafia','survive','detective','bunker','escape','impostor','colony','poker'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${g.soon?'<span class="chip" style="margin-top:8px">Скоро</span>':`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
   <div class="box"><div class="lbl">Есть код от друзей?</div><input id="nm" maxlength="20" placeholder="Ваше имя" value="${esc(me.name)}" autocomplete="off" style="margin-bottom:8px">
   <div class="row"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn pri" data-act="join">Войти</button></div>
@@ -3264,6 +3294,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const A={
   pickScenHome:v=>{ui.scen=v;render()},
   pickDcaseHome:v=>{ui.dcase=v;render()},
+  vopen:()=>{ui.vOpen=true;LS.set('maf.seenv',VERSION);render()},
+  vclose:()=>{ui.vOpen=false;render()},
   pickRoomHome:v=>{ui.room=v;render()},
   pickRoom:v=>{if(!(isHost||S.local))return;S.room=v;ui.room=v;commit()},
   pickDcase:v=>{if(!(isHost||S.local))return;S.dcase=v;ui.dcase=v;commit()},
@@ -3392,7 +3424,7 @@ function needNameSoft(){const v=clean($('#nm')?.value).slice(0,20);if(v){me.name
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v)}});
 document.addEventListener('input',e=>{const b=e.target.dataset&&e.target.dataset.bind;if(b)ui[b]=e.target.value;if(e.target.id==='nm'){me.name=clean(e.target.value).slice(0,20)}if(e.target.id==='code')ui.code=e.target.value});
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA');
-  if(e.key==='Escape'){if(ui.dDoc){ui.dDoc=null;render();return}if(ui.eDoc){ui.eDoc=null;render();return}}
+  if(e.key==='Escape'){if(ui.vOpen){ui.vOpen=false;render();return}if(ui.dDoc){ui.dDoc=null;render();return}if(ui.eDoc){ui.eDoc=null;render();return}}
   if(!S||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key==='Enter'&&typing){const id=tg.id||'';if(id.startsWith('ew_')&&ES()){e.preventDefault();A.echk(id.slice(3));return}if(id.startsWith('code_')&&DT()){e.preventDefault();A.dcode(id.slice(5));return}}
   if(!typing&&ES()&&S.phase==='esc'&&/^[0-9]$/.test(e.key)&&ui.eFocus){const z=ePz(ui.eFocus);const a=ui.ein[ui.eFocus];if(z&&z.ty==='code'&&a&&eOpen(z)){e.preventDefault();a.shift();a.push(+e.key);render();return}}
