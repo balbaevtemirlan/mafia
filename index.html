@@ -72,7 +72,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);out
 .inv{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:#0b0e13;border:1px solid var(--line);font-size:13px;white-space:nowrap}
 .chip.acc{border-color:var(--acc);color:var(--acc)}
-.chip.wrap{white-space:normal;border-radius:12px}
+.chip.cwrap{white-space:normal;border-radius:12px}
 .chip.red{border-color:var(--red);color:#ff8a90}
 .tabs{display:flex;gap:6px;margin:4px 0 12px}
 .tabs button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-weight:700;font-size:14px}
@@ -246,6 +246,15 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .vhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.vhead h2{margin:2px 0 0;font-size:24px}
 .vitem{border-top:1px solid var(--line);padding:10px 0}.vitem summary{cursor:pointer;line-height:1.4}.vitem summary .tiny{margin-left:8px;white-space:nowrap}.vitem ul{margin:8px 0 0;padding-left:20px}.vitem li{margin:4px 0;font-size:14.5px;line-height:1.45}
 @media (max-width:520px){.credit>span{display:none}}
+.sres .chip b,.shp .chip{font-weight:700}.shp .chip.dead{opacity:.55;text-decoration:line-through}.shh{color:#ff6b78;letter-spacing:1px}.shh span{color:var(--line)}
+.smap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0}
+.sloc{font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 11px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--acc) 5%,#0b0e13);cursor:pointer}
+.sloc.on{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 16%,#0b0e13)}.sloc.lock{opacity:.45;cursor:default}.sloc:disabled{cursor:default}
+.sdg.d1{color:#7ee0a1}.sdg.d2{color:#e6d36a}.sdg.d3{color:#ff9b5c}.sdg.d4{color:#ff6b78}
+.ssec{border-color:color-mix(in srgb,var(--acc) 60%,transparent);background:color-mix(in srgb,var(--acc) 9%,#0b0e13)}.ssec p{margin:6px 0}
+.sradio{border-style:dashed}.snight{background:linear-gradient(180deg,#05070b,color-mix(in srgb,var(--acc) 6%,#05070b))}
+.sfx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sloc b{overflow-wrap:anywhere;hyphens:auto}
+.sres1{border-top:1px solid var(--line);padding:8px 0}.sacc{color:var(--acc)}
 /* ---------- desktop ---------- */
 .gcols,.gmain,.gside,.gsolo,.lobcols,.loba,.lobb,.egrid,.dqgrid{min-width:0}
 @media (hover:hover){.btn:not(:disabled):hover,.opt:not(:disabled):hover,.pl:hover,.sc:hover,.gcard:not(.soon):hover,.dtile:hover,.tabs button:hover{filter:brightness(1.12)}.gcard:not(.soon):hover{transform:translateY(-2px);transition:transform .15s}.dtile:hover{transform:rotate(0) translateY(-2px)}button:not(:disabled){cursor:pointer}}
@@ -1008,7 +1017,7 @@ const nm=pid=>P(pid)?.name||'—';
 const crDef=()=>sc().cr[S.crisis.i];
 const teamSize=()=>Math.max(1,Math.min(alive().length,alive().length<=6?2:3));
 const COOP=()=>S&&S.mode==='coop';
-const minP=()=>COOP()?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
+const minP=()=>(COOP()||SV())?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
 const SPEC={grd:{n:'Телохранитель',min:5,d:'Каждую ночь закрываешь собой одного игрока, но не себя. Если на него нападут, погибнешь ты, а он выживет.'},
 jur:{n:'Журналист',min:5,d:'Один раз за игру ночью расследуешь игрока, и утром всем публикуется, из мафии он или нет. Потом просто наблюдаешь.'},
 wit:{n:'Свидетель',min:5,d:'В начале игры ты кое-что видел(а): тебе тайно назовут двоих, и один из них точно из мафии. Дальше ты обычный мирный — решай, когда об этом рассказать.'},
@@ -1070,7 +1079,7 @@ setInterval(()=>{if(!S||S.local)return;
   if(mode==='net'&&net.host&&net.last&&Date.now()-net.last>8000&&!net.retry){net.status='Связь с телефоном создателя прервалась — переподключаюсь…';try{net.host.close()}catch(e){}net.host=null;render();reconnectSoon()}},3000);
 const SITE='Вечер игр';
 const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'hmafia',acc:'#ff5c7a',bg:'#120a10',sub:'Найди предателей и выживи',d:'Классическая мафия, но вы ещё и спасаетесь от катастрофы: кризисы, общий инвентарь, тайные вылазки отрядов. Две цели — вычислить мафию и дожить до эвакуации.'},
-  survive:{t:'Выживание',mode:'coop',min:3,pic:'hsurv',acc:'#8fe3d2',bg:'#0b1316',sub:'Все вместе против катастрофы',d:'Мафии нет. У каждого персонаж, здоровье и две тайные задачи. Днём решаете кризисы, ночью дежурите, лечите и ищете припасы. Задача — продержаться до эвакуации.'},
+  survive:{t:'Выживание',mode:'surv',min:3,pic:'hsurv',acc:'#8fe3d2',bg:'#0b1316',sub:'Все вместе против катастрофы',d:'Сюжетная кампания на 5, 7 или 10 дней. У каждого профессия, тайная цель и своя тайная информация каждое утро. Вылазки по карте, мастерская, ночные сцены. Смерть навсегда. В конце нужно выбраться: вертолёт, транспорт или пешком.'},
   bunker:{t:'Бункер',mode:'bunker',min:4,pic:'bunker',acc:'#f2b84b',bg:'#14110b',sub:'Мест на всех не хватит',d:'Катастрофа, а в бункере мест на половину. Открываете карты, спорите, голосуете, кто останется снаружи. Изгнанные не выбывают: у них своя игра на поверхности.'},
   impostor:{t:'Самозванец',mode:'imp',min:4,pic:'himp',acc:'#59d0ff',bg:'#0b1220',sub:'Кто-то на борту не тот, кем кажется',d:'Игра в реальном времени на станции из 9 отсеков: ходите по карте, выполняйте мини-задания, а самозванец устраняет экипаж, саботирует реактор и прячется в люках. Нашли тело — собрание и голосование.'},
   classic:{t:'Мафия: Классика',mode:'classic',min:5,pic:'hnoir',acc:'#d4af37',bg:'#0e0c0a',sub:'Город засыпает, просыпается мафия',d:'Классическая мафия без сюжета и шкал: Дон, Комиссар, Доктор, Любовница, Маньяк. Быстрая партия на 20–30 минут.'},
@@ -1079,7 +1088,7 @@ const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'h
   detective:{t:'Детектив',mode:'det',min:2,pic:'hdet',acc:'#d94a4a',bg:'#0d0b0a',sub:'Настоящее дело: документы, допросы, улики',d:'Кооперативное расследование в духе true crime. У каждого на телефоне свои документы: рапорты, дневники, допросы, экспертизы. Запрашиваете улики, взламываете коды, спорите. В конце каждый тайно называет виновного.'},
   escape:{t:'Побег из комнаты',mode:'esc',min:2,pic:'hesc',acc:'#e0a24a',bg:'#0f0d0a',sub:'Сорок минут до полуночи',d:'Кооперативный квест на время. Улики разложены по телефонам: у тебя часы на стене, у друга — записка, без которой они ничего не значат. Коды, механизмы, шифры и последняя дверь.'}};
 function pageFromHash(){const h=(location.hash||'').slice(1);return GAMES[h]&&!GAMES[h].soon?h:'hub'}
-const pageOf=md=>md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
+const pageOf=md=>md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
 function setTitle(){try{document.title=S?GAMES[pageOf(S.mode)].t:ui.page!=='hub'?GAMES[ui.page].t:SITE}catch(e){}}
 function goPage(p){ui.page=p;ui.err='';try{if(p==='hub')history.replaceState(null,'',location.pathname+location.search);else location.hash=p}catch(e){}window.scrollTo(0,0);render()}
 function initNet(){
@@ -1092,20 +1101,20 @@ function initNet(){
 }
 
 /* ---------- engine (host) ---------- */
-function newState(code,local){return {v:1,mode:ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='survive'?'coop':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.dcase||'quiet',room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
-const ADV=['intro','cres','discuss','vres','morning','inv','dnight','eintro'],WAIT=['deal','crisis','team','mission','vote','night','reveal','bvote','accuse'];
+function newState(code,local){return {v:1,mode:ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.dcase||'quiet',camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
+const ADV=['intro','cres','discuss','vres','morning','inv','dnight','eintro','sintro','smorn','sday'],WAIT=['deal','crisis','team','mission','vote','night','reveal','bvote','accuse','sevent','splan','snight','sexit','sseat'];
 const pool=()=>S.phase==='deal'?S.players:alive();
 const goN=()=>pool().filter(p=>S.inp[p.pid]?.go).length;
 const goNeed=()=>Math.floor(pool().length/2)+1;
 const age=()=>(Date.now()+((isHost||S.local)?0:ui.skew)-(S.phAt||0))/1000;
-function advance(){if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
+function advance(){if(SV())return sAdvance();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
 function setPhase(ph){S.phase=ph;S.pk=++S.pn;S.inp={};S.phAt=Date.now();if(ph!=='discuss')S.timer=null;S.lq=null;
   if(S.local){let q=null;if(ph==='deal')q=S.players.map(p=>p.pid);else if(ph==='mission')q=[...S.crisis.team];else if(ph==='night')q=alive().map(p=>p.pid);else if(ph==='reveal'&&S.mode==='bunker')q=S.players.filter(p=>p.out||BCARD.some(([k])=>!p.rev[k])).map(p=>p.pid);if(q)S.lq={q:shufIf(ph,q),i:0,show:false}}}
 const shufIf=(ph,q)=>ph==='night'?q:q;
 function chron(t){S.chron.push({d:S.day,t})}
 function addPriv(pid,t){(S.priv[pid]=S.priv[pid]||[]).push(t)}
 
-function startGame(){if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(COOP())return startCoop();
+function startGame(){if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(SV())return sStart();if(COOP())return startCoop();
   const n=S.players.length,k=n<=6?1:n<=9?2:n<=12?3:4,s=sc();
   let free=n-k-2;const sp=[];for(const r of shuf(['grd','jur','wit','hun','man','trt']))if(S.opts&&S.opts[r]&&n>=SPEC[r].min&&free>1){sp.push(r);free--}
   const roles=shuf([...Array(k).fill('maf'),'doc','det',...sp,...Array(free).fill('civ')]);
@@ -1142,21 +1151,22 @@ function validNa(pid,v){if(COOP()){if(['guard','rest','search'].includes(v))retu
   if(p.role==='maf')return t.role!=='maf';
   if(p.role==='doc')return v!==S.lastHeal;
   return v!==pid}
-const SVM=()=>BK()||COOP()||DT()||ES()||(S&&S.mode==='mafia');
-const svList=()=>ES()?Object.keys(EROOMS):DT()?Object.keys(DCASES):BK()?BCAT.map(x=>x.id):SCEN.map(x=>x.id);
-const svTitle=id=>id==='rnd'?'Случайно':((ES()?Object.values(EROOMS):DT()?Object.values(DCASES):BK()?BCAT:SCEN).find(x=>x.id===id)||{}).title||id;
+const SVM=()=>SV()||BK()||COOP()||DT()||ES()||(S&&S.mode==='mafia');
+const svList=()=>SV()?Object.keys(SVC):ES()?Object.keys(EROOMS):DT()?Object.keys(DCASES):BK()?BCAT.map(x=>x.id):SCEN.map(x=>x.id);
+const svTitle=id=>id==='rnd'?'Случайно':((SV()?Object.values(SVC):ES()?Object.values(EROOMS):DT()?Object.values(DCASES):BK()?BCAT:SCEN).find(x=>x.id===id)||{}).title||id;
 function svTally(){const c={};Object.entries(S.sv||{}).forEach(([pid,v])=>{if(P(pid))c[v]=(c[v]||0)+1});return c}
 function svLeader(){const c=svTally();let best=[],bv=0;for(const [k,v] of Object.entries(c)){if(v>bv){bv=v;best=[k]}else if(v===bv)best.push(k)}return {best,bv,c}}
 function svResolve(){S.svNote='';if(S.local||S.svLock)return;const {best,bv}=svLeader();if(!bv)return;let pick=best[Math.floor(Math.random()*best.length)],note=best.length>1?'ничья, решил жребий':'';
   if(pick==='rnd'){const L=svList();pick=L[Math.floor(Math.random()*L.length)];note='выпал случайный вариант'}
-  if(ES())S.room=pick;else if(DT())S.dcase=pick;else if(BK())S.cat=pick;else S.scen=pick;S.svNote=`Голосование выбрало: ${svTitle(pick)}${note?' ('+note+')':''}`}
-function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=ES()?Object.values(EROOMS).map(x=>({id:x.id,t:x.title,sub:ELV[x.lvl][0]+' · '+x.min+' мин',acc:x.acc,bg:x.bg,pic:x.pic})):DT()?Object.values(DCASES).map(x=>({id:x.id,t:x.title,sub:'Дело №'+x.no,acc:x.acc,bg:x.bg,pic:x.pic})):BK()?BCAT.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):SCEN.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.id}));
+  if(SV())S.camp=pick;else if(ES())S.room=pick;else if(DT())S.dcase=pick;else if(BK())S.cat=pick;else S.scen=pick;S.svNote=`Голосование выбрало: ${svTitle(pick)}${note?' ('+note+')':''}`}
+function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=SV()?Object.values(SVC).map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):ES()?Object.values(EROOMS).map(x=>({id:x.id,t:x.title,sub:ELV[x.lvl][0]+' · '+x.min+' мин',acc:x.acc,bg:x.bg,pic:x.pic})):DT()?Object.values(DCASES).map(x=>({id:x.id,t:x.title,sub:'Дело №'+x.no,acc:x.acc,bg:x.bg,pic:x.pic})):BK()?BCAT.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):SCEN.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.id}));
   const who=id=>Object.entries(S.sv||{}).filter(([pid,v])=>v===id&&P(pid)).map(([pid])=>P(pid).name);
   const chip=id=>{const w=who(id);return w.length?`<span class="svc ${L.best.includes(id)?'lead':''}">${w.length} · ${esc(w.map(n=>n.slice(0,1).toUpperCase()).join(''))}</span>`:''};
   return `<div class="strip">${items.map(x=>`<button class="sc ${my===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="svote" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span>${chip(x.id)}<span class="tx"><small>${esc(x.sub)}</small><h3>${esc(x.t)}</h3></span></button>`).join('')}</div>
   <div class="row" style="margin:6px 0 10px"><button class="btn sm ${my==='rnd'?'pri':'ghost'}" data-act="svote" data-v="rnd">🎲 Мне всё равно — случайно ${chip('rnd')}</button></div>`}
 function input(pid,k,v){
-  if(k==='sv'){if(S.phase!=='lobby'||!SVM()||!(v==='rnd'||svList().includes(v)))return false;S.sv=S.sv||{};if(S.sv[pid]===v)return false;S.sv[pid]=v;if(!S.svLock){const L=svLeader();if(L.best.length===1&&L.best[0]!=='rnd'){if(ES())S.room=L.best[0];else if(DT())S.dcase=L.best[0];else if(BK())S.cat=L.best[0];else S.scen=L.best[0]}}return true}
+  if(k==='sv'){if(S.phase!=='lobby'||!SVM()||!(v==='rnd'||svList().includes(v)))return false;S.sv=S.sv||{};if(S.sv[pid]===v)return false;S.sv[pid]=v;if(!S.svLock){const L=svLeader();if(L.best.length===1&&L.best[0]!=='rnd'){if(SV())S.camp=L.best[0];else if(ES())S.room=L.best[0];else if(DT())S.dcase=L.best[0];else if(BK())S.cat=L.best[0];else S.scen=L.best[0]}}return true}
+  if(SV())return sInput(pid,k,v);
   if(PK())return pInput(pid,k,v);
   if(IM())return iInput(pid,k,v);
   if(BK()&&k!=='go')return bInput(pid,k,v);
@@ -1184,7 +1194,7 @@ function input(pid,k,v){
   return true;
 }
 const has=(pid,k)=>S.inp[pid]&&S.inp[pid][k]!==undefined;
-function need(){if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
+function need(){if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
   case 'deal':return S.players.map(p=>[p.pid,'ready']);
   case 'crisis':return A.map(p=>[p.pid,'cv']);
   case 'team':return [[S.crisis.lead,'team']];
@@ -1192,6 +1202,7 @@ function need(){if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())r
   case 'vote':return A.map(p=>[p.pid,'vote']);
   case 'night':return [...A.map(p=>[p.pid,'na']),...(S.nev!=null?A.map(p=>[p.pid,'ne']):[])];}return null}
 function auto(){
+  if(SV())return sAuto();
   if(PK())return pAuto();
   if(DT())return dAuto();
   if(ES())return eAuto();
@@ -1206,7 +1217,7 @@ function auto(){
   switch(S.phase){case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':S.crisis.team=S.inp[S.crisis.lead].team;setPhase('mission');break;
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
-function force(){if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
+function force(){if(SV())return sForce();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
   case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':{const L=S.crisis.lead;const t=[L,...shuf(alive().map(p=>p.pid).filter(x=>x!==L))].slice(0,teamSize());S.crisis.team=t;setPhase('mission');break}
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
@@ -2717,7 +2728,7 @@ function handlePeer(pr){let c=false,pl=P(pr.pid);const name=clean(pr.name).slice
   if(!pl){if(S.phase==='lobby'&&S.players.length<16&&!S.kicked.includes(pr.pid)){S.players.push({pid:pr.pid,name,alive:true});c=true;pl=P(pr.pid)}else return false}
   else if(S.phase==='lobby'&&pl.name!==name){pl.name=name;c=true}
   if(Array.isArray(pr.sp)){const ids=new Set(S.log.map(l=>l.i));for(const e of pr.sp.slice(-4)){if(e&&typeof e.i==='string'&&!ids.has(e.i)&&typeof e.t==='string'&&clean(e.t)){addLog({i:e.i,d:S.day,s:P(e.s)?e.s:pr.pid,by:pr.pid,t:clean(e.t).slice(0,280)});c=true}}}
-  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
+  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
   return c}
 function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)return;
   S=JSON.parse(JSON.stringify(d));ui.skew=(S.hostNow||Date.now())-Date.now();
@@ -2769,7 +2780,7 @@ function micToggle(){
     rec.onend=()=>{if(ui.wantMic){try{rec.start();return}catch(e){}}ui.listening=false;render()};rec.start();ui.listening=true;ui.wantMic=true}catch(e){ui.noMic=true;toast('Микрофон недоступен')}render()}}
 
 /* ---------- AI ---------- */
-function narr(){if(!S)return '';if(PK())return S.phase==='end'&&S.win?S.win.why:'';if(IM())return iNarr();if(ES())return eNarr();if(DT())return dNarr();if(CL())return cNarr();if(BK())return bNarr();const s=sc(),ph=S.phase;
+function narr(){if(!S)return '';if(SV())return '';if(PK())return S.phase==='end'&&S.win?S.win.why:'';if(IM())return iNarr();if(ES())return eNarr();if(DT())return dNarr();if(CL())return cNarr();if(BK())return bNarr();const s=sc(),ph=S.phase;
   switch(ph){case 'intro':return COOP()?coopIntro(s):s.intro;
   case 'crisis':return `День ${S.day}. ${crDef().t}. ${crDef().x}`;
   case 'team':return `Лидер дня, ${nm(S.crisis.lead)}, собирает отряд из ${teamSize()} человек.`;
@@ -2879,18 +2890,18 @@ function pSfx(){if(!S||!PK()||!S.po||!SND.on)return;const o=S.po,cur={g:S.gid,h:
   if(cur.l!==pv.l&&cur.ph==='hand'){let pl={};try{pl=JSON.parse(pv.l)||{}}catch(e){}const ch=Object.entries(o.last).find(([p,v])=>JSON.stringify(pl[p])!==JSON.stringify(v));if(ch){const t=ch[1].t;if(t==='check')SND.fx('check');else if(t==='fold')SND.fx('fold');else if(t==='allin')SND.fx('allin');else if(t==='call')SND.fx('chips',3);else if(t==='bet'||t==='raise')SND.fx('chips',5)}}
   if(cur.b>pv.b)setTimeout(()=>SND.fx('flip',cur.b-pv.b),450);
   if(cur.ph==='hand'&&cur.c===me.pid&&pv.c!==me.pid)setTimeout(()=>SND.fx('turn'),cur.b>pv.b?900:300)}
-function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
+function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=SV()?SVCAMP().amb:PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
 function phaseSound(){if(!S||!SND.on||ui.sndPk===S.pk)return;const first=ui.sndPk==null;ui.sndPk=S.pk;if(first)return;
-  const ph=S.phase;if(PK()&&ph!=='end')return;if(DT()&&ph==='dnight'){SND.sting('night');setTimeout(()=>SND.ev(DD().nightSnd||'knock3'),900);return}if(ph==='night')SND.sting('night');else if(ph==='morning')SND.sting(S.res&&S.res.deaths&&S.res.deaths.length?'death':'morning');
-  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
+  const ph=S.phase;if(PK()&&ph!=='end')return;if(SV()&&ph!=='end'){if(ph==='snight'){SND.sting('night');setTimeout(()=>SND.ev('knock3'),900)}else if(ph==='smorn')SND.sting(S.sv.mres&&S.sv.mres.deaths.length?'death':'morning');else if(ph!=='lobby')SND.sting('phase');return}if(DT()&&ph==='dnight'){SND.sting('night');setTimeout(()=>SND.ev(DD().nightSnd||'knock3'),900);return}if(ph==='night')SND.sting('night');else if(ph==='morning')SND.sting(S.res&&S.res.deaths&&S.res.deaths.length?'death':'morning');
+  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(SV()||BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
 
 /* ---------- stats ---------- */
 function loadStats(){const st=LS.get('maf.stats',null)||{};if(!st.v){const old=st;const nw={v:2,gids:old.gids||[],m:{mafia:{p:old.p||{},g:old.g||[]},coop:{p:{},g:[]}}};LS.set('maf.stats',nw);return nw}return st}
 function recordStats(){if(!S||!S.final||!S.win)return;const st=loadStats();if(st.gids.includes(S.gid))return;
-  st.gids.push(S.gid);st.gids=st.gids.slice(-80);const w=S.win.side,md=PK()?'pok':IM()?'imp':ES()?eStatKey():DT()?dStatKey():CL()?'classic':BK()?'bunker':COOP()?'coop':'mafia',M=st.m[md]=st.m[md]||{p:{},g:[]};
+  st.gids.push(S.gid);st.gids=st.gids.slice(-80);const w=S.win.side,md=PK()?'pok':IM()?'imp':ES()?eStatKey():DT()?dStatKey():CL()?'classic':BK()?'bunker':(COOP()||SV())?'coop':'mafia',M=st.m[md]=st.m[md]||{p:{},g:[]};
   S.players.forEach(p=>{const k=p.name.trim().toLowerCase();const r=M.p[k]=M.p[k]||{n:p.name,g:0,w:0,maf:0,mw:0,goals:0,pts:0,snipe:0};r.n=p.name;
-    const won=S.final.won?!!S.final.won[p.pid]:SIDE(p.role)===w;r.g++;if(won)r.w++;if(BK()?!p.out:(DT()||ES()||PK())?false:IM()?p.role==='imp':SIDE(p.role)!=='town'){r.maf++;if(won)r.mw++}if(S.final.goals[p.pid])r.goals++;r.pts+=S.final.pts[p.pid]||0;r.snipe+=(S.final.snipe||{})[p.pid]||0});
-  M.g.unshift({ts:Date.now(),d:new Date().toLocaleDateString('ru-RU'),t:PK()?'Техасский холдем, '+S.po.hand+' раздач':IM()?'Станция «Полярис»':ES()?ERR().title:DT()?'Дело №'+DD().no+' «'+DD().title+'»':CL()?'Классика':BK()?bcat().title:sc().title,w:PK()?'победил '+nm(pRank()[0]):IM()?(w==='town'?'победил экипаж':'победили самозванцы'):ES()?(w==='town'?'выбрались, осталось '+eFmt(S.esc.leftAt||0):'не выбрались'):DT()?(w==='town'?'дело раскрыто':'дело не раскрыто'):CL()?(w==='town'?'победил город':w==='man'?'победил маньяк':'победила мафия'):BK()?({both:'выжили все',in:'выжил бункер',out:'выжили снаружи',none:'не выжил никто'}[w]):COOP()?(w==='town'?'все выжили':'не выжили'):w==='town'?'победили выжившие':w==='man'?'победил маньяк':'победили '+sc().roles.maf.pl.toLowerCase()});M.g=M.g.slice(0,20);LS.set('maf.stats',st)}
+    const won=S.final.won?!!S.final.won[p.pid]:SIDE(p.role)===w;r.g++;if(won)r.w++;if(BK()?!p.out:(SV()||DT()||ES()||PK())?false:IM()?p.role==='imp':SIDE(p.role)!=='town'){r.maf++;if(won)r.mw++}if(S.final.goals[p.pid])r.goals++;r.pts+=S.final.pts[p.pid]||0;r.snipe+=(S.final.snipe||{})[p.pid]||0});
+  M.g.unshift({ts:Date.now(),d:new Date().toLocaleDateString('ru-RU'),t:PK()?'Техасский холдем, '+S.po.hand+' раздач':IM()?'Станция «Полярис»':ES()?ERR().title:DT()?'Дело №'+DD().no+' «'+DD().title+'»':CL()?'Классика':BK()?bcat().title:SV()?SVCAMP().title+', '+S.sv.len+' дн.':sc().title,w:SV()?(w==='town'?'выбрались '+S.final.evac.length+' из '+S.players.length:'не выжили'):PK()?'победил '+nm(pRank()[0]):IM()?(w==='town'?'победил экипаж':'победили самозванцы'):ES()?(w==='town'?'выбрались, осталось '+eFmt(S.esc.leftAt||0):'не выбрались'):DT()?(w==='town'?'дело раскрыто':'дело не раскрыто'):CL()?(w==='town'?'победил город':w==='man'?'победил маньяк':'победила мафия'):BK()?({both:'выжили все',in:'выжил бункер',out:'выжили снаружи',none:'не выжил никто'}[w]):COOP()?(w==='town'?'все выжили':'не выжили'):w==='town'?'победили выжившие':w==='man'?'победил маньяк':'победили '+sc().roles.maf.pl.toLowerCase()});M.g=M.g.slice(0,20);LS.set('maf.stats',st)}
 const STAT_MDS=['mafia','classic','coop','bunker','det','det_wed','det_san','esc_radio','esc','esc_sea','esc_alcatraz','imp','pok'];
 function statsTitle(md){return md.startsWith('esc')?'Побег · '+((EROOMS[md==='esc'?'clock':md.slice(4)]||ER_CLOCK).title):md.startsWith('det')?'Детектив · '+((DCASES[md==='det'?'quiet':md.slice(4)]||DCASE).title):GAMES[pageOf(md)].t}
 function hubStats(){const st=loadStats(),mds=STAT_MDS.filter(md=>st.m[md]&&Object.keys(st.m[md].p||{}).length);
@@ -2909,8 +2920,633 @@ function statsHtml(md,noReset){md=md||(S?(PK()?'pok':IM()?'imp':ES()?eStatKey():
   ${M.g.length?`<div class="lbl" style="margin-top:10px">Последние партии</div>${M.g.slice(0,8).map(g=>`<p class="small">${esc(g.d)} · ${esc(g.t)} · ${esc(g.w)}</p>`).join('')}`:''}</div>
   ${noReset?'':`<button class="btn ghost" style="width:100%" data-act="resetStats">${ui.rs?'Точно очистить всю статистику?':'Очистить статистику'}</button>`}`}
 
+/* ---------- Выживание 2.0: данные ---------- */
+const SV=()=>S&&S.mode==='surv';
+const SRES={food:'Еда',meds:'Лекарства',parts:'Детали',fuel:'Топливо',elec:'Электроника'};
+const SRK=Object.keys(SRES);
+const SMAXHP=3;
+const SPROF={
+  doc:{n:'Врач',d:'Лечишь на +2 без лекарств. Один раз за игру сам(а) вытащишь умирающего: он останется с 1 здоровья.',sk:'Полевой госпиталь',skd:'Сегодня вместо своего дела лечишь всех: каждому +1 здоровья.'},
+  eng:{n:'Инженер',d:'Мастеришь на 1 деталь дешевле. Умеешь собрать рацию и починить транспорт.',sk:'Укрепление',skd:'За день перестраиваешь укрытие: Укрытие +2.'},
+  hunt:{n:'Охотник',d:'На вылазке добавляешь отряду +2 к силе. На дежурстве стоишь за двоих.',sk:'Охота',skd:'Уходишь один(одна) и приносишь мясо: Еда +3. Без риска.'},
+  scout:{n:'Разведчик',d:'Каждое утро видишь опасность всех мест на карте.',sk:'Дальняя разведка',skd:'Завтра утром каждый получит ещё одну тайную наводку.'},
+  cook:{n:'Завхоз',d:'Группа съедает на 1 еду в день меньше.',sk:'Заначка',skd:'Достаёшь припрятанное: Еда +2, Дух +1.'},
+  radio:{n:'Связист',d:'Каждое утро ловишь эфир: у тебя на одну тайную наводку больше. Умеешь собрать рацию.',sk:'Перехват',skd:'Слушаешь эфир весь день: узнаешь, насколько опасна будет ночь и что лучше делать в ночной сцене.'},
+  mech:{n:'Механик',d:'Приносишь с вылазок на 1 деталь больше. Умеешь починить транспорт.',sk:'Золотые руки',skd:'Твоя следующая поделка ничего не стоит.'},
+  psy:{n:'Учитель',d:'При ничьей в голосовании решает твой голос. Отдых поднимает Дух на 1.',sk:'Речь у костра',skd:'Собираешь всех и говоришь: Дух +2.'}};
+const SPOCK={aid:{n:'Аптечка',d:'В фазе плана: +2 здоровья тебе или другому.'},choc:{n:'Шоколад',d:'В фазе плана: +1 здоровья тебе.'},pistol:{n:'Пистолет',d:'Лежит в кармане. Когда дежуришь, даёт ещё +2 к обороне.'},map:{n:'Старая карта',d:'Лежит в кармане. Если группа уходит пешком, все теряют на 1 здоровья меньше.'},photo:{n:'Фотография',d:'Чужая семья на фоне моря. Пользы никакой, но выбросить рука не поднимается.'}};
+const SCRAFT={
+  trap:{n:'Ловушки',c:{parts:2},d:'Ловушки +1 (до 3). Каждая — +1 к обороне ночью.'},
+  wall:{n:'Укрепить укрытие',c:{parts:1},d:'Укрытие +1.'},
+  torch:{n:'Факелы на ночь',c:{fuel:1},d:'Этой ночью оборона +2.'},
+  med:{n:'Перевязочный материал',c:{food:1,parts:1},d:'Лекарства +1: бинты из простыней и самогон.'},
+  radio:{n:'Рация',c:{elec:2,parts:1},need:['eng','radio'],d:'Рацию потом нужно отнести в высокое место на карте и выйти на связь.'},
+  veh:{n:'Починить транспорт',c:{parts:3,fuel:1},need:['eng','mech'],d:'Открывает выход на транспорте. Для отъезда в конце нужно ещё 2 топлива.'}};
+const SLEN=[5,7,10];
+const SGOALS=['hoard','protect','explore','watch','coward','exit','leader','medic','finder','crafter'];
+const SDIL=[
+ {t:'За подкладкой своей куртки ты нашёл(ла) банку тушёнки, о которой забыл(а).',o:[{t:'Отдать в общий запас',fx:{food:2},r:'Еда +2. Группа благодарна.'},{t:'Съесть тайком ночью',me:{hp:1,pp:1},r:'Ты сыт(а): +1 здоровья и +1 личное очко. Никто не узнал.'}]},
+ {t:'Ночью ты видел(а), как {X} тихо брал(а) лекарства из общего запаса.',o:[{t:'Рассказать всем утром',fx:{meds:1,mo:-1},r:'{X} вернул(а) лекарства, но в группе теперь меньше доверия: Лекарства +1, Дух −1.'},{t:'Промолчать',x:'Кто-то видел, как ты брал(а) лекарства ночью, и промолчал.',r:'Ты промолчал(а). {X} узнает, что кто-то видел, но не узнает кто.'}]},
+ {t:'Рана на ноге, которую ты скрываешь со второго дня, загноилась.',o:[{t:'Признаться и лечиться',fx:{meds:-1},me:{hp:2},r:'Лекарства −1, тебе +2 здоровья.'},{t:'Терпеть и молчать',me:{hp:-1,pp:2},r:'Тебе −1 здоровья, зато +2 личных очка: никто не считает тебя обузой.'}]},
+ {t:'В вещах погибшего соседа ты нашёл(ла) пистолет с одной обоймой.',o:[{t:'Отдать группе на дежурства',fx:{traps:1},r:'Пистолет стал частью обороны: Ловушки +1.'},{t:'Оставить себе',me:{item:'pistol'},r:'Пистолет у тебя в кармане.'}]},
+ {t:'Чужие по рации предлагают тайный обмен: твои 2 детали из общего запаса на их 2 лекарства. Никто не узнает, кто это сделал.',o:[{t:'Согласиться',fx:{parts:-2,meds:2},r:'Детали −2, Лекарства +2.'},{t:'Отказаться',r:'Ты выключил(а) рацию.'}]},
+ {t:'Тебе не спится. Можно до утра перебрать хлам в подсобке, а можно наконец выспаться.',o:[{t:'Перебрать хлам',fx:{parts:1},me:{hp:-1},r:'Детали +1, но ты вымотан(а): −1 здоровья.'},{t:'Выспаться',me:{hp:1},r:'Тебе +1 здоровья.'}]},
+ {t:'{X} шепчет тебе: «Если выбираться будем на вертолёте, мест не хватит. Давай держаться вместе — друг за друга проголосуем».',o:[{t:'Пожать руку',me:{pp:1},x:'{Y} согласился(лась) держаться с тобой вместе до конца.',r:'Союз заключён. +1 личное очко.'},{t:'Отказаться',x:'{Y} отказался(лась) от союза с тобой.',r:'Ты отказался(лась). {X} это запомнит.'}]},
+ {t:'Ты нашёл(ла) в вентиляции свёрток: карту местности с пометками от руки.',o:[{t:'Показать всем',fx:{mo:1},r:'Карту разглядывали всем лагерем. Дух +1.'},{t:'Оставить себе',me:{item:'map'},r:'Старая карта у тебя в кармане.'}]},
+ {t:'Перед сном {X} отдаёт тебе свой паёк: «Мне кусок в горло не лезет».',o:[{t:'Взять',me:{hp:1},r:'Тебе +1 здоровья.'},{t:'Уговорить съесть самому(самой)',fx:{mo:1},r:'{X} поел(а). Дух +1.'}]}];
+
+/* общие события */
+const SGEV=[
+ {id:'g_fight',t:'Ссора из-за еды',x:'Двое из вас сцепились из-за последней банки сгущёнки. Остальные смотрят. Ещё немного, и дойдёт до драки.',
+  o:[{t:'Поделить всё поровну',fx:{food:-1,mo:1},r:'Банку разделили на всех. Мелочь, но все успокоились.'},{t:'Устроить общий учёт запасов',fx:{food:2,mo:-1},r:'При пересчёте под матрасами нашлись заначки. Обиды остались, зато еды стало больше.'},{t:'Пусть разбираются сами',fx:{mo:-2,hpN:1},r:'Разобрались кулаками. Кто-то ходит с разбитой губой, все злы.'}],
+  h:['под матрасами у некоторых спрятаны банки: общий учёт их найдёт.','если пустить ссору на самотёк, будет драка — кто-то пострадает.','поровну — значит отдать одну еду, но люди успокоятся.']},
+ {id:'g_wounded',t:'Раненый на пороге',x:'Утром у входа сидит незнакомец с простреленной ногой. Он не просит помощи, просто смотрит.',
+  o:[{t:'Занести и перевязать',fx:{meds:-1,parts:2,mo:1},r:'Он оказался слесарем. К вечеру встал и в благодарность отдал вам инструменты.'},{t:'Дать бинт и отпустить',fx:{meds:-1},r:'Он перевязался сам и ушёл, не сказав ни слова.'},{t:'Прогнать',fx:{mo:-1},r:'Он ушёл, оставляя кровавый след. Смотреть на это было тяжело.'}],
+  h:['у незнакомца ящик с инструментами — если помочь, он отдаст детали.','бинт без ухода ему не поможет: лекарство уйдёт впустую.','отказ раненому группа запомнит — дух упадёт.']},
+ {id:'g_rats',t:'Крысы на складе',x:'Ночью крысы добрались до запасов. Половина пакетов прогрызена, по полу рассыпана крупа.',
+  o:[{t:'Перебрать и оставить всё',fx:{hpN:2},r:'К вечеру у двоих скрутило живот. Экономия вышла боком.'},{t:'Выкинуть подозрительное',fx:{food:-2},r:'Выкинули много. Зато никто не отравился.'},{t:'Выкинуть часть и поставить ловушки',fx:{food:-1,parts:-1},r:'Проволочные ловушки сработали за час. Остаток спасли.'}],
+  h:['в прогрызенных пакетах крысиная моча — кто это съест, отравится.','проволочные ловушки остановят крыс: потеряете только часть.','выкинуть всё подозрительное — надёжно, но дорого.']},
+ {id:'g_radio',t:'Старый приёмник',x:'В шкафу нашёлся ламповый приёмник. Он шипит, иногда сквозь шум пробиваются голоса.',
+  o:[{t:'Слушать эфир всю ночь',fx:{hpN:1},flag:'freq',r:'Под утро сквозь треск прозвучала частота спасателей. Слушавший не сомкнул глаз.'},{t:'Разобрать на детали',fx:{elec:2},r:'Внутри две целые платы. Отличная электроника.'},{t:'Поймать музыку',fx:{mo:2},r:'Нашлась станция со старыми песнями. Впервые за много дней кто-то засмеялся.'}],
+  h:['ночью в эфире передают частоту спасателей: с ней рация соберётся из одной электроники.','в приёмнике две целые платы — хорошая электроника.','на средних волнах играет музыка — людям это нужно.']},
+ {id:'g_gen',t:'Генератор',x:'В подсобке нашёлся бензиновый генератор. Бак почти пуст.',
+  o:[{t:'Запустить и зарядить всё',fx:{fuel:-1,mo:2,elec:1},r:'Два часа света, горячий чай, заряженные фонари. Люди ожили.'},{t:'Разобрать на детали',fx:{parts:2},r:'Генератор превратился в груду полезного железа.'},{t:'Оставить на последнюю ночь',flag:'gen',r:'Генератор спрятали. В последнюю ночь свет отпугнёт кого угодно.'}],
+  h:['свет в последнюю ночь — это +2 к обороне, когда будет хуже всего.','генератор съест топливо, но зарядит фонари и поднимет дух.','в генераторе много хороших деталей.']},
+ {id:'g_diary',t:'Чужой дневник',x:'Под лестницей лежит рюкзак. Внутри дневник: кто-то прожил здесь неделю до вас. Последняя запись обрывается на полуслове.',
+  o:[{t:'Прочитать вслух',fx:{mo:-1},flag:'diary',r:'В дневнике — где он находил еду и чего боялся. Слушать было жутко, но полезно: завтра у каждого будет лишняя наводка.'},{t:'Сжечь для тепла',fx:{fuel:1},r:'Бумага горит хорошо. Читать никто не стал.'},{t:'Забрать рюкзак',fx:{food:1,meds:1},r:'В рюкзаке нашлись сухари и пачка таблеток.'}],
+  h:['в дневнике записано, где искать припасы: завтра каждый узнает больше.','на дне рюкзака сухари и таблетки.','последние страницы дневника тяжёлые: дух немного упадёт.']},
+ {id:'g_fever',t:'Лихорадка',x:'Один из вас проснулся с температурой под сорок. Его трясёт.',
+  o:[{t:'Отдать лекарства',fx:{meds:-2},r:'Два дня на таблетках, и жар спал.'},{t:'Изолировать',fx:{mo:-1,hpN:1},r:'Больной лежит за занавеской. Жар не спадает.'},{t:'Лечить отварами',fx:{food:-1,hpN:2},r:'Отвары не помогли. К вечеру температура поднялась ещё у одного.'}],
+  h:['лихорадка заразна: без таблеток сляжет ещё один.','изоляция не даст заразе пойти дальше, но больному станет хуже.','без лекарств жар не собьёшь — нужно минимум две упаковки.']},
+ {id:'g_trade',t:'Соседи предлагают обмен',x:'Из дома напротив машут белой тряпкой. Ещё одна группа выживших хочет меняться.',
+  o:[{t:'Еду на лекарства',fx:{food:-2,meds:2},r:'Обмен честный: две банки на две пачки антибиотиков.'},{t:'Детали на еду',fx:{parts:-2,food:3},r:'За горсть железа отдали целый мешок картошки.'},{t:'Не связываться',r:'Тряпку больше не поднимали.'}],
+  h:['лекарства у соседей настоящие, не просроченные.','соседям очень нужны детали: еды за них дадут больше, чем просят.','отказ соседей не обидит.']},
+ {id:'g_fire',t:'Пожар',x:'Проводка за стеной задымилась. Огонь уже лижет обои.',
+  o:[{t:'Тушить запасом воды',fx:{food:-1},r:'Огонь потушили. Ушла почти вся питьевая вода.'},{t:'Сбивать одеялами',fx:{hpN:1},r:'Огонь сбили, но кто-то обжёг руки.'},{t:'Выломать стену с проводкой',fx:{sh:-1,parts:1},r:'Стену разнесли, огонь задушили. В укрытии теперь дыра, зато нашлись провода.'}],
+  h:['одеяла справятся, но кто-то обожжётся.','если выломать кусок стены, укрытие станет слабее — зато внутри медные провода.','воды на тушение уйдёт столько же, сколько на день еды.']},
+ {id:'g_kid',t:'Детский рисунок',x:'На стене кто-то нарисовал углём солнце, дом и людей, держащихся за руки. Подписано: «Мы выберемся».',
+  o:[{t:'Устроить вечер историй',fx:{mo:2,food:-1},r:'Весь вечер вспоминали, кто чем займётся, когда выберется. Ужин был чуть щедрее обычного.'},{t:'Работать дальше',fx:{parts:1},r:'Работа отвлекает. Вы перебрали ещё один угол.'},{t:'Закрасить',fx:{mo:-1},r:'«Не до сантиментов». Рисунок закрасили.'}],
+  h:['вечер историй стоит одну еду, но дух поднимется сильно.','в углу у рисунка свалка железа — если работать, найдёте деталь.','закрасить рисунок — плохая идея: дух упадёт.']}];
+
+/* общие ночные сцены */
+const SGN=[
+ {t:'Стук в дверь',x:'Три удара. Тишина. Ещё три. Из-за двери негромкий голос: «Откройте, это я». Голос знакомый, но вы не можете вспомнить чей.',
+  o:[{t:'Молчать',maj:{fx:{threat:-1},r:'Вы молчали. Через минуту шаги ушли.'}},{t:'Спросить, кто там',one:{fx:{threat:2},r:'Голос замолк. А потом в дверь начали бить чем-то тяжёлым.'}},{t:'Посмотреть в щель',me:{p:.5,fx:{hint:1},bad:{hp:-1},r:'Ты разглядел(а) лицо. Утром у тебя будет ещё одна наводка.',rb:'В щель ударили пальцами. Ты отшатнулся(лась) и рассёк(ла) бровь.'}}]},
+ {t:'Огонёк напротив',x:'В окне дома напротив кто-то мигает фонариком. Три коротких, три длинных, три коротких.',
+  o:[{t:'Ответить фонариком',one:{fx:{threat:2},r:'Вы ответили. Огонёк погас, и через час под окнами зашуршали шаги.'},me:{fx:{hint:1},r:'Ты успел(а) разглядеть, откуда сигналят. Утром у тебя будет ещё одна наводка.'}},{t:'Задёрнуть окна',maj:{fx:{threat:-1},r:'Окна завешены. Снаружи вас не видно.'}},{t:'Просто смотреть',me:{p:.5,fx:{hint:1},r:'Ты запомнил(а) сигнал. Утром у тебя будет ещё одна наводка.',rb:'Ты так ничего и не понял(а).'}}]},
+ {t:'Крик о помощи',x:'Снаружи кричит женщина. Близко. Зовёт на помощь, потом просто кричит.',
+  o:[{t:'Выйти на помощь',one:{fx:{meds:1,mo:1},r:'Её затащили внутрь. В сумке у неё оказалась аптечка.'},me:{p:.5,bad:{hp:-1},r:'Ты вернулся(лась) цел(а).',rb:'В темноте ты напоролся(лась) на арматуру: −1 здоровья.'}},{t:'Не выходить',maj:{fx:{mo:-1},r:'Крик стих. До утра никто не сказал ни слова.'}},{t:'Кричать в ответ',one:{fx:{threat:1},r:'На ваш крик пришли совсем не те, кто кричал.'}}]},
+ {t:'Шорох у запасов',x:'В углу, где сложены запасы, кто-то шуршит. Может, крыса. А может, нет.',
+  o:[{t:'Встать и проверить',maj:{r:'Это была крыса. Здоровенная.'},me:{p:.3,bad:{hp:-1},r:'Ты прогнал(а) крысу.',rb:'Крыса прокусила тебе руку: −1 здоровья.'}},{t:'Не вставать',maj:{fx:{food:-1},r:'Утром не хватает банки. Кто-то или что-то её утащило.'}},{t:'Швырнуть ботинок',maj:{r:'Шорох стих.'}}]},
+ {t:'Холодная ночь',x:'Ветер выдувает тепло. Пальцы немеют, у кого-то стучат зубы.',
+  o:[{t:'Встать и подтопить',maj:{fx:{fuel:-1,mo:1},r:'Огонь разгорелся. Стало теплее и спокойнее.'}},{t:'Сбиться в кучу',maj:{fx:{mo:1},r:'Вы спали плечом к плечу. Тепло и как-то по-человечески.'}},{t:'Терпеть',maj:{fx:{hpN:1},r:'К утру у кого-то обморожены пальцы.'}}]},
+ {t:'Один сон на всех',x:'Каждому снится одно и то же: длинный коридор и кто-то, кто идёт по нему к вам.',
+  o:[{t:'Проснуться и разбудить других',maj:{fx:{threat:-1},r:'Все проснулись. До утра сидели при свете, готовые ко всему.'}},{t:'Досмотреть сон',me:{fx:{hint:1},r:'В конце коридора ты увидел(а) что-то важное. Утром у тебя будет ещё одна наводка.'}},{t:'Ворочаться до утра',maj:{r:'Утром все разбитые и хмурые.'}}]},
+ {t:'Голоса под полом',x:'Снизу, из подвала, слышны приглушённые голоса. Кто-то спорит. Потом смеётся.',
+  o:[{t:'Подслушать',me:{fx:{hint:1},r:'Ты услышал(а), о чём они говорят. Утром у тебя будет ещё одна наводка.'}},{t:'Завалить люк',maj:{fx:{threat:-1,parts:-1},r:'Люк завалили. Голоса стихли.'}},{t:'Постучать им',one:{fx:{threat:2},r:'Голоса смолкли. Через десять минут в люк начали ломиться.'}}]},
+ {t:'Дежурный задремал',x:'Под утро дежурный клюёт носом. Вокруг подозрительно тихо.',
+  o:[{t:'Подменить его',me:{p:.6,fx:{},bad:{hp:-1},r:'Ты досидел(а) до утра и даже не очень устал(а).',rb:'Ты не спал(а) до утра: −1 здоровья.'},maj:{fx:{threat:-1},r:'Пост не пустовал ни минуты.'}},{t:'Пусть спит',maj:{fx:{threat:1},r:'Тишина оказалась обманчивой.'}},{t:'Растолкать',maj:{r:'Дежурный ворчит, но не спит.'}}]}];
+
+/* кампании */
+const SVC={
+ zone:{id:'zone',title:'Красная зона',sub:'Карантин · закрытый квартал',acc:'#ff7a59',bg:'#170d0b',pic:'tower',amb:'tower',
+  intro:'Неизвестная лихорадка за неделю положила полгорода. Ваш квартал — пять девятиэтажек и шестнадцатиэтажка — оцепили военные: «временный карантин, 72 часа». Прошло уже трое суток. Связь глушат, свет дают на час в день. Вы — соседи, собравшиеся в одной квартире на восьмом этаже. Обещанной эвакуации нет. Значит, выбираться придётся самим.',
+  threat:'мародёры',veh:'скорую',vehN:'Скорая у больницы',
+  exits:{heli:'Вертолёт МЧС с крыши шестнадцатиэтажки',car:'Прорыв на скорой через КПП',march:'Уйти через коллектор под рекой'},
+  ch:[{t:'Глава 1. Оцепление',x:'Военные у шлагбаума не отвечают на вопросы. В квартале ещё остались люди: кто-то заперся в квартире, кто-то уже грабит магазины.'},
+      {t:'Глава 2. Тишина',x:'Солдаты ушли с ближних постов. Ночами по двору ходят люди в противогазах и рисуют краской кресты на дверях. Связи нет совсем.'},
+      {t:'Глава 3. Зачистка',x:'Громкоговоритель объявил: скоро квартал «санируют». Что это значит, никто не объясняет. Выходов три: вертолёт с крыши, прорыв на машине через КПП или коллектор под рекой.'}],
+  radioLoc:'roof',
+  locs:{
+   apt:{n:'Аптека на углу',d:'Витрина разбита, внутри темно.',loot:['meds','meds','food'],dg:2,why:'там работала твоя сестра — у кассы может лежать её записка'},
+   shop:{n:'«Продукты 24»',d:'Магазин в соседнем доме. Там хозяйничает чужая компания.',loot:['food','food','parts'],dg:2,why:'ты задолжал(а) хозяину магазина и хочешь посмотреть ему в глаза'},
+   school:{n:'Школа №12',d:'Бывший пункт временного размещения.',loot:['food','meds','elec'],dg:1,first:'В спортзале — пустые раскладушки и списки эвакуированных. Вашего района в списках нет. Вас просто забыли.',why:'там должны были разместить твоих родителей'},
+   garage:{n:'Гаражи',d:'Гаражный кооператив у реки.',loot:['parts','fuel','parts'],dg:2,why:'в одном из боксов стоит твоя машина — хотя бы забрать из неё документы'},
+   roof:{n:'Крыша шестнадцатиэтажки',d:'Самая высокая точка квартала.',loot:['elec','parts'],dg:1,first:'С крыши видно всё: КПП, пустые улицы и вертолётную площадку у больницы. Отсюда рация добьёт до спасателей.',why:'ты обещал(а) кому-то подняться туда и помахать'},
+   hosp:{n:'Больница №3',d:'Закрыта военными. Без пропуска не войти.',loot:['meds','meds','elec','meds'],dg:3,lock:'pass',first:'В ординаторской лежит журнал. Инкубация — двое суток, обычные антибиотики помогают. Это не конец света, это чья-то халатность.',flag:'truth',why:'там лежала твоя мать в день, когда закрыли квартал'},
+   kpp:{n:'Блокпост',d:'Бетонные блоки и брошенные палатки на выезде.',loot:['food','fuel','elec'],dg:3,lock:'kppinfo',first:'Палатки брошены в спешке. На столе карта с пометками: «сектор 4 — санация в последнюю очередь». Ваш сектор — четвёртый.',why:'там у солдат остались твои документы'}},
+  ev:[
+   {id:'z_bar',ch:1,t:'Шлагбаум',x:'У шлагбаума курит молодой солдат. Говорит, у них сдох генератор, и предлагает сделку: детали в обмен на армейские пайки.',
+    o:[{t:'Отдать 2 детали за пайки',need:{parts:2},fx:{parts:-2,food:3},flag:'pass',r:'Солдат молча меняет коробку пайков на детали. Уходя, суёт вам картонку: пропуск в больницу №3. Больница открыта для вылазок.'},
+       {t:'Отказаться и уйти',fx:{mo:-1},r:'Солдат пожимает плечами. Вы уходите с пустыми руками.'},
+       {t:'Задержаться и подслушать рацию',fx:{hpN:1},flag:'kppinfo',r:'Вас отгоняют прикладом, но вы успели услышать: блокпост скоро снимут, он стоит пустой. Блокпост открыт для вылазок.'}],
+    h:['солдаты дали пропуск в больницу соседке, которая помогла им с проводкой.','если задержаться у шлагбаума, кого-то из вас ударят, но их рация болтает всё подряд.','армейские пайки сытные: за две детали дадут три еды.']},
+   {id:'z_fam',ch:1,t:'Семья в подъезде',x:'На лестнице сидят мужчина, женщина и мальчик лет шести. Их квартиру разграбили. Просят пустить переночевать.',
+    o:[{t:'Впустить к себе',fx:{food:-2,meds:2,mo:2},flag:'fam',r:'Отец семьи оказался медбратом. Он отдал вам свою сумку с лекарствами: «Вы нас спасли».'},
+       {t:'Отказать',fx:{mo:-1},flag:'refused',r:'Мужчина долго смотрит вам в глаза, потом уводит семью вниз. «Я запомню», — говорит он.'},
+       {t:'Дать еды и отправить в школу',fx:{food:-1,mo:1},r:'Они ушли со свёртком еды. Вы надеетесь, что в школе их кто-то примет.'}],
+    h:['отец семьи — медбрат, у него с собой сумка с лекарствами.','ты видел(а) этого мужчину вчера с людьми из соседнего двора, у них ружья. Отказ они запомнят.','школа №12 пустая: провожать их туда — значит отправить в никуда.']},
+   {id:'z_cross',ch:2,t:'Кресты на дверях',x:'Ночью на двери вашего подъезда появился красный крест. Свежая краска ещё не высохла.',
+    o:[{t:'Смыть крест',fx:{mo:1},r:'Крест смыли. Соседи выдохнули: это просто краска.'},
+       {t:'Оставить как есть',fx:{mo:-1,threat:-2},r:'Крест оставили. Жить под ним неуютно, но этой ночью к вам никто не сунется.'},
+       {t:'Устроить засаду на художника',fx:{hpN:1,elec:2},flag:'vol',r:'Ночью вы скрутили человека в противогазе. Это доброволец, он помечает квартиры с больными для врачей. Он отдал вам рюкзак с электроникой и рассказал, на какой частоте работает МЧС.'}],
+    h:['мародёры обходят двери с крестами: боятся заразы.','кресты рисует не армия, а один человек в противогазе. У него рюкзак с электроникой.','если смыть крест, соседи успокоятся. Это просто краска.']},
+   {id:'z_guns',ch:2,req:'refused',t:'Гости с ружьями',x:'Тот самый мужчина с лестницы вернулся. С ним трое, у двоих ружья. «Вы нас выгнали. Теперь делитесь».',
+    o:[{t:'Отдать 3 еды',need:{food:3},fx:{food:-3},r:'Они забрали еду и ушли. Мужчина даже не посмотрел в вашу сторону.'},
+       {t:'Захлопнуть дверь',fx:{threat:3},r:'Дверь захлопнули. Снаружи пообещали вернуться ночью.'},
+       {t:'Извиниться и предложить общий дозор',fx:{food:-1,traps:1,mo:1},r:'Долгий разговор на лестнице. Они поставили растяжки у входа: теперь у вас общий дозор.'}],
+    h:['они действительно придут ночью, если захлопнуть дверь, и придут злыми.','мужчина злится не на вас, а на себя: извинение сработает, и он поможет с обороной.','трёх банок им хватит, чтобы уйти навсегда.']},
+   {id:'z_power',ch:2,t:'Свет на час',x:'Дали электричество. Обещают на час. Успеть можно только что-то одно.',
+    o:[{t:'Слушать закрытую сводку',flag:'freq',r:'Сквозь глушилку прорвалась сводка МЧС с частотой для связи. Рация теперь соберётся проще.'},
+       {t:'Запустить насос в подвале',fx:{food:2,hpN:1},r:'Набрали воды на два дня. Насос искрил, и того, кто его запускал, ударило током.'},
+       {t:'Включить обогреватели',fx:{mo:2},r:'Через десять минут выбило пробки. Но эти десять минут тепла все запомнят надолго.'}],
+    h:['через двадцать минут после включения идёт закрытая сводка МЧС с частотой для связи: рация потом соберётся из одной электроники.','насос в подвале искрит: того, кто его запустит, ударит током. Но воды будет на два дня.','обогреватели выбьют пробки, зато соседи будут благодарны.']},
+   {id:'z_san',ch:3,t:'Санирование',x:'Громкоговоритель: «Жители сектора 4! Желающие могут выйти к КПП с вещами для прохождения фильтрации».',
+    o:[{t:'Отправить одного разузнать',fx:{hpN:1,mo:-1},flag:'filtr',r:'Разведчик вернулся избитым: фильтрация — это лагерь за городом, оттуда не выпускают неделями.'},
+       {t:'Не верить и укреплять подвал',need:{parts:1},fx:{parts:-1,sh:2},r:'Подвал заложили мешками и досками. Если пустят газ, у вас будет шанс.'},
+       {t:'Вывесить белое полотнище на крыше',fx:{hpN:1},flag:'bigheli',r:'Полотнище из простыней видно за километр. Пилот вертолёта увидит, сколько вас, и пришлёт машину побольше. По пути на крышу кто-то сорвался со ступенек.'}],
+    h:['фильтрация — это лагерь за городом, оттуда не выпускают неделями.','вертолёты МЧС облетают крыши с белыми полотнищами: пилот пришлёт машину, в которую поместятся все.','если укрепить подвал, при санации газ не зайдёт.']},
+   {id:'z_old',ch:3,t:'Старик с седьмого',x:'Старик с седьмого этажа отказывается уходить. Он протягивает вам ключ: «В гараже канистра. Мне уже не надо».',
+    o:[{t:'Взять ключ и уговорить его идти',fx:{fuel:2,food:-1,mo:1},r:'Старик ворчит, но собирает чемодан. Канистра полная.'},
+       {t:'Взять ключ и оставить его',fx:{fuel:2,mo:-2},r:'Старик закрыл за вами дверь. Канистра полная, а на душе тяжело.'},
+       {t:'Не брать ничего',fx:{mo:1},r:'«Упрямые», — улыбается он и угощает вас чаем.'}],
+    h:['канистра в гараже старика полная — два топлива.','если уговорить старика идти, он съест одну еду, зато люди воспрянут духом.','если бросить его, всем будет не по себе.']}],
+  night:[
+   {t:'Человек в противогазе',x:'По двору идёт фигура в противогазе с ведром краски. Останавливается у вашей двери и поднимает кисть.',
+    o:[{t:'Открыть и заговорить',one:{fx:{meds:2},r:'Это врач-доброволец. Он оставил вам упаковку антибиотиков и ушёл к следующему подъезду.'}},{t:'Затаиться',maj:{fx:{threat:-1},r:'На двери появился крест. Мародёры теперь вас обходят.'}},{t:'Прогнать криком',maj:{fx:{threat:1},r:'Фигура ушла. Ваш крик слышал весь двор.'}}]},
+   {t:'Сирена',x:'В три часа ночи над кварталом завыла сирена. Выла десять минут и стихла. В окнах соседних домов зажглись огоньки.',
+    o:[{t:'Погасить весь свет',maj:{fx:{threat:-1},r:'Вы сидели в темноте. По улице прошла колонна без фар.'}},{t:'Смотреть в окно',me:{fx:{hint:1},r:'Ты видел(а), куда ушла колонна. Утром у тебя будет ещё одна наводка.'}},{t:'Собрать вещи на всякий случай',maj:{fx:{mo:-1},r:'До утра сидели на чемоданах. Никто не выспался.'}}]}],
+  fin:{t:'Ночь санации',x:'Вертолёты над кварталом. Шипение где-то внизу: в подвалы соседних домов пускают газ. По лестнице поднимаются мародёры — им тоже нужно на крышу.',
+    o:[{t:'Держать лестницу',maj:{fx:{threat:-2},r:'Вы держали лестницу до рассвета.'}},{t:'Заткнуть щели мокрыми тряпками',maj:{fx:{threat:-1},r:'Газ до вас не дошёл.'}},{t:'Попытаться договориться с мародёрами',one:{fx:{threat:1,food:-1},r:'Договориться не вышло. Они забрали банку и решили, что вы слабые.'}}]},
+  end:{heli:'Вертолёт МЧС садится на крышу шестнадцатиэтажки на рассвете. Пилот кричит, перекрикивая винты: «Сколько вас?» Внизу горит квартал, который «санировали».',
+       car:'Скорая с включённой мигалкой проламывает шлагбаум КПП. Солдаты не стреляют: они видят красный крест. Через сорок минут вы за городом.',
+       march:'Коллектор под рекой. Четыре часа по колено в ледяной воде, в темноте, с одним фонарём на всех. На том берегу вас встречает рассвет и тишина.',
+       fall:'Квартал санировали на рассвете. В отчёте написали: «сектор 4 — эвакуирован полностью». Про вашу группу так никто и не узнал.'}},
+
+ train:{id:'train',title:'Ледяной перегон',sub:'Поезд в тайге · −42°',acc:'#8fd3ff',bg:'#0a1118',pic:'train',amb:'train',
+  intro:'Пассажирский поезд встал посреди тайги: на пути сошёл снег. Мороз −42. Рация машиниста разбита, сам он ушёл за помощью и не вернулся. Большинство пассажиров ушли пешком к трассе. В последнем вагоне остались вы. Печку топят углём, угля мало, а до разъезда тридцать километров.',
+  threat:'волки и мороз',veh:'дрезину',vehN:'Дрезина в депо',cold:true,
+  exits:{heli:'Вертолёт с площадки метеостанции',car:'Уехать на дрезине по путям',march:'Тридцать километров пешком по шпалам'},
+  ch:[{t:'Глава 1. Стоянка сорок минут',x:'Проводница говорит, что спасатели придут через сутки. Сутки уже прошли. Снег всё идёт, вагон остывает быстрее, чем вы думали.'},
+      {t:'Глава 2. Чужие следы',x:'Вокруг поезда появились следы. Одни — волчьи. Другие — человеческие, в валенках, ведут к тайге и обратно. Кто-то ходит вокруг поезда по ночам.'},
+      {t:'Глава 3. Пурга',x:'Метеостанция на сопке передаёт по радио одно и то же слово: «пурга». Ещё сутки — и пути заметёт совсем. Выбирайтесь, пока не поздно.'}],
+  radioLoc:'meteo',
+  locs:{
+   cars:{n:'Соседние вагоны',d:'Брошенные купе с чужими вещами.',loot:['food','parts','meds'],dg:1,why:'в седьмом вагоне ехал твой попутчик, который должен тебе денег'},
+   loco:{n:'Тепловоз',d:'Голова поезда в двухстах метрах.',loot:['fuel','parts','elec'],dg:1,first:'В кабине машиниста записка: «Ушёл на разъезд. Если не вернусь — в депо дрезина, её можно оживить». Депо открыто для вылазок.',flag:'depot',why:'ты хочешь узнать, почему машинист ушёл один'},
+   depot:{n:'Депо на разъезде',d:'Полузаметённое депо. Внутри стоит дрезина.',loot:['parts','fuel','fuel'],dg:2,lock:'depot',why:'там когда-то работал твой отец'},
+   camp:{n:'Посёлок лесорубов',d:'Пять домов в километре от путей. Пустые?',loot:['food','food','meds','fuel'],dg:2,first:'В посёлке никого. Вещи брошены, двери нараспашку. В одном доме на столе ещё тёплый чай.',why:'там живёт человек, к которому ты на самом деле ехал(а)'},
+   forest:{n:'Тайга',d:'Сухостой, снег по пояс, следы зверя.',loot:['food','fuel','fuel'],dg:2,why:'тебе кажется, что ты слышал(а) там свой рингтон'},
+   meteo:{n:'Метеостанция на сопке',d:'Домик с антеннами на вершине.',loot:['elec','elec','food'],dg:3,first:'На метеостанции пусто, но аппаратура цела. Площадка рядом подойдёт для вертолёта. Отсюда рация добьёт до спасателей.',why:'там дежурит твой старый друг — если он ещё жив'}},
+  ev:[
+   {id:'t_galina',ch:1,t:'Проводница',x:'Проводница Галина Петровна собирает всех в своём купе: «Угля на три дня, еды меньше. Надо решать, как живём».',
+    o:[{t:'Всё в общий котёл',fx:{food:2,fuel:1,mo:1},r:'Пассажиры нехотя выложили свои запасы. Галина нашла в служебке ещё мешок угля.'},
+       {t:'Каждый сам за себя',fx:{mo:-2},r:'Все разошлись по купе со своими сумками. Вагон сразу стал чужим.'},
+       {t:'Сделать Галину старшей',fx:{mo:1},flag:'depot',r:'Галина двадцать лет на этом маршруте. Она сразу говорит: «На разъезде депо, там дрезина». Депо открыто для вылазок.'}],
+    h:['если пустить всех в общий котёл, в служебке у проводников найдётся запас угля.','Галина двадцать лет на этом маршруте: она знает, где на разъезде депо.','если каждый сам за себя, люди перестанут друг другу доверять.']},
+   {id:'t_tracks',ch:1,t:'Следы у вагона',x:'Утром у тамбура — следы валенок, ведущие в тайгу. На снегу пятна крови.',
+    o:[{t:'Пойти по следам',fx:{hpN:1,food:2},r:'Следы привели к недоеденной туше косули: волки бросили добычу. Мясо унесли, а кто-то провалился в ручей и отморозил ногу.'},
+       {t:'Заколотить тамбуры',need:{parts:1},fx:{parts:-1,sh:2},r:'Тамбуры заколотили досками из соседнего вагона. Стало тише и теплее.'},
+       {t:'Оставить приманку',fx:{food:-1,threat:-2},r:'Банку тушёнки поставили у путей. Ночью её кто-то забрал, а к вам не пошёл.'}],
+    h:['ночью волки задрали косулю: по следам найдёте мясо, но тропа идёт через ручей.','тамбуры заколачиваются за час, если есть доска: укрытие станет заметно крепче.','голодный придёт за приманкой, а не к вам.']},
+   {id:'t_stranger',ch:2,t:'Человек с обмороженными руками',x:'Из тайги к поезду выходит человек в ватнике. Руки чёрные от мороза. Говорит, что он лесоруб из посёлка.',
+    o:[{t:'Принять и лечить',need:{meds:1},fx:{meds:-1,mo:1},flag:'guide',r:'Его зовут Степан. Отогревшись, он признаётся: не лесоруб, а бежал из колонии. Зато знает тропу на метеостанцию — туда теперь ходить безопаснее.'},
+       {t:'Прогнать',flag:'chased',r:'Он уходит в метель. Оборачивается только раз.'},
+       {t:'Связать и допросить',fx:{hpN:1,mo:-1},flag:'guide',r:'Он отбивается, но потом рассказывает всё: бежал из колонии, знает короткую тропу на метеостанцию.'}],
+    h:['у него на пальцах лагерные татуировки, он не лесоруб. Но руки обморожены по-настоящему.','он знает короткую тропу на метеостанцию: с ним туда ходить безопаснее.','если прогнать его в мороз, он вернётся ночью — и не один.']},
+   {id:'t_back',ch:2,req:'chased',t:'Он вернулся',x:'Ночью кто-то выбил окно в соседнем вагоне. Утром там нет половины угля. На снегу следы трёх человек.',
+    o:[{t:'Выследить их',fx:{hpN:2,fuel:2},r:'Вы нашли их в посёлке, троих беглецов. Уголь забрали обратно, но драка была жестокой.'},
+       {t:'Укрепить вагон',need:{parts:2},fx:{parts:-2,sh:2,traps:1},r:'Окна забили, у дверей поставили растяжку из проволоки.'},
+       {t:'Оставить им еды у путей',fx:{food:-2,threat:-2},r:'Вы оставили мешок с едой. Больше они не приходили.'}],
+    h:['беглецов трое, у одного нож: драка будет тяжёлой, но уголь вернёте.','проволоки и досок хватит, чтобы вагон стал крепостью.','им нужна не драка, а еда: накормите — уйдут.']},
+   {id:'t_wolves',ch:2,t:'Стая',x:'Волки больше не прячутся. Шесть серых теней сидят в снегу в тридцати метрах и смотрят на вагон.',
+    o:[{t:'Отпугнуть огнём',need:{fuel:1},fx:{fuel:-1,threat:-2},r:'Костры по обе стороны вагона. Стая отошла к лесу.'},
+       {t:'Бросить им мясо',need:{food:2},fx:{food:-2,threat:-3},r:'Стая взяла мясо и ушла к перевалу.'},
+       {t:'Охотиться на вожака',prof:'hunt',fx:{food:3,hpN:1},r:'Охотник взял вожака с первого выстрела. Стая рассыпалась, но одного из вас всё же порвали.'},
+       {t:'Сидеть тихо и ждать',fx:{threat:1},r:'Вы сидите тихо. Стая не уходит.'}],
+    h:['огонь держит стаю до утра, но топливо не вернуть.','если бросить волкам мясо, ночью они будут сыты и не придут.','если охотник возьмёт вожака, стая рассыплется и будет мясо. Но кого-то покусают.']},
+   {id:'t_storm',ch:3,t:'Перед пургой',x:'Небо на севере стало свинцовым. Метеостанция передаёт: пурга через сутки.',
+    o:[{t:'Утеплить вагон',need:{parts:2},fx:{parts:-2,sh:2},r:'Щели заткнули ватой из матрасов, окна закрыли одеялами.'},
+       {t:'Готовиться уходить пешком',fx:{food:-2},flag:'early',r:'Собрали рюкзаки, сшили маски из шарфов, распределили еду. Если придётся идти по шпалам, будет легче.'},
+       {t:'Ждать вертолёт',fx:{mo:-1},r:'Вы ждёте. Каждый звук кажется шумом винтов.'}],
+    h:['после пурги вертолёт сядет только на площадку метеостанции, и только если туда донесли рацию.','если собраться заранее, по шпалам дойдёте с меньшими потерями.','утеплённый вагон переживёт пургу, неутеплённый — вряд ли.']},
+   {id:'t_steppe',ch:3,req:'guide',t:'Исповедь Степана',x:'Степан сидит у печки: «Я сел за то, что не сделал. Если меня найдут спасатели, вернут назад. Возьмите меня с собой. Или отпустите».',
+    o:[{t:'Взять с собой',fx:{mo:2},r:'Степан молча кивает. Ночью он дежурит за двоих.'},
+       {t:'Отпустить в тайгу',fx:{food:-1,mo:-1},r:'Он уходит с банкой тушёнки и вашими пожеланиями. Вы не знаете, правду ли он сказал.'},
+       {t:'Сдать спасателям',fx:{mo:-2,traps:1},r:'Степана связали до прихода спасателей. Он не сопротивлялся. Его самодельные силки теперь у вас.'}],
+    h:['Степан говорит правду: его дело развалилось бы в любом нормальном суде.','если отпустить Степана, людям будет не по себе: никто не знает, кто он.','у Степана в мешке самодельные силки.']}],
+  night:[
+   {t:'Шаги по крыше',x:'Кто-то медленно идёт по крыше вагона. Скрип, пауза, скрип. Прямо над вашими головами.',
+    o:[{t:'Замереть',maj:{fx:{threat:-1},r:'Шаги ушли к соседнему вагону.'}},{t:'Постучать в потолок',one:{fx:{threat:2},r:'Шаги замерли. А потом по стеклу провели чем-то металлическим.'}},{t:'Выглянуть в тамбур',me:{p:.5,fx:{hint:1},bad:{hp:-1},r:'Ты увидел(а), кто это был. Утром у тебя будет ещё одна наводка.',rb:'Ледяной ветер обжёг лицо: −1 здоровья.'}}]},
+   {t:'Вой',x:'Волки воют совсем рядом. Им отвечает другая стая, с другой стороны поезда.',
+    o:[{t:'Подбросить угля в печь',maj:{fx:{fuel:-1,threat:-2},r:'Дым и запах огня отогнали стаю.'}},{t:'Сидеть тихо',maj:{r:'Вой стих только к утру.'}},{t:'Стучать железом',maj:{fx:{threat:-1,mo:-1},r:'Грохот отпугнул волков, но никто не выспался.'}}]}],
+  fin:{t:'Пурга',x:'Снег идёт стеной. Вагон заносит по окна, печка еле дышит. Сквозь вой ветра слышно, как волки скребутся в тамбур.',
+    o:[{t:'Держать тамбуры',maj:{fx:{threat:-2},r:'Вы держали двери до рассвета.'}},{t:'Жечь всё, что горит',maj:{fx:{threat:-1,mo:-1},r:'Сожгли полки и одеяла. Тепло ценой уюта.'}},{t:'Открыть окно и стрелять ракетницей',one:{fx:{threat:1},r:'Ракета ушла в снег. Волки поняли, где открыто.'}}]},
+  end:{heli:'Ми-8 садится на площадку метеостанции, сдувая снег с сопки. Пилот считает вас по головам и машет: быстрее, окно в погоде полчаса.',
+       car:'Дрезина чихает, кашляет и трогается. Шесть часов по заметённым путям на скорости пешехода. На разъезде вас встречают огни и горячий чай.',
+       march:'Тридцать километров по шпалам. Шаг, шаг, шаг. Связались верёвкой, чтобы не потеряться в метели. К ночи вдалеке показались огни разъезда.',
+       fall:'Весной путевая бригада расчищала завал и нашла последний вагон. Печка была холодной уже давно.'}},
+
+ flood:{id:'flood',title:'Большая вода',sub:'Наводнение · торговый центр',acc:'#5fd0c8',bg:'#081314',pic:'mall',amb:'mall',
+  intro:'Плотина выше по реке не выдержала ночью. Город затопило до вторых этажей за шесть часов. Вы — те, кто успел подняться на третий этаж торгового центра «Меридиан». Эскалаторы ушли под воду. Связи нет. Вода продолжает прибывать.',
+  threat:'лодочники-мародёры',veh:'катер',vehN:'Катер на парковке',rise:true,
+  exits:{heli:'Вертолёт с крыши торгового центра',car:'Уплыть на катере',march:'Плот до холмов на окраине'},
+  ch:[{t:'Глава 1. Первая вода',x:'Внизу плавают тележки, манекены и машины. Свет погас вчера. Вода поднимается на ладонь в сутки, и это только начало.'},
+      {t:'Глава 2. Лодочники',x:'По затопленным улицам плавают лодки. Одни спасают людей. Другие собирают всё, что плохо лежит, и людей не жалеют.'},
+      {t:'Глава 3. Гребень',x:'По радио говорят, что сбросили вторую плотину. Вода прибудет на метр. Третий этаж уйдёт под воду. Пора выбираться.'}],
+  radioLoc:'roof',
+  locs:{
+   court:{n:'Фудкорт',d:'Ваш этаж. Холодильники уже не холодят.',loot:['food','food'],dg:1,why:'там ты в последний раз видел(а) друга, с которым пришёл(ла)'},
+   pharm:{n:'Аптека на первом',d:'Под водой. Нырять в темноте.',loot:['meds','meds','meds'],dg:3,why:'там ты оставил(а) рецепт для бабушки'},
+   hard:{n:'Строительный гипермаркет',d:'Второй этаж, вода по пояс.',loot:['parts','parts','fuel'],dg:2,why:'ты работал(а) там продавцом и знаешь склад'},
+   tech:{n:'Магазин электроники',d:'Второй этаж, витрины целы.',loot:['elec','elec','parts'],dg:2,why:'ты сдал(а) туда в ремонт телефон со всеми фотографиями'},
+   roof:{n:'Крыша и вентшахты',d:'Над вами. Ветер, чайки и тишина.',loot:['parts','food'],dg:1,first:'С крыши видны другие островки: кто-то машет флагами с балконов. Отсюда рация добьёт до спасателей.',why:'ты хочешь своими глазами увидеть, остался ли твой дом'},
+   park:{n:'Подземная парковка',d:'Затоплена. Где-то там катера с выставки.',loot:['fuel','parts','fuel'],dg:3,lock:'parkkey',first:'В затопленной парковке — прицеп с выставочными катерами. Один почти цел.',why:'там осталась твоя машина с документами'}},
+  ev:[
+   {id:'f_guard',ch:1,t:'Охранник',x:'Охранник торгового центра сидит у склада фудкорта с ключами на поясе и никого не пускает: «Это не моё, я отвечаю».',
+    o:[{t:'Уговорить по-хорошему',fx:{food:1,mo:1},r:'Он открывает склад на минуту и выдаёт банку сгущёнки. «Больше не могу».'},
+       {t:'Выломать склад',fx:{food:3,parts:1},flag:'angry',r:'Дверь склада снята с петель. Консервы и инструмент ваши. Охранник уходит вниз по лестнице, не прощаясь.'},
+       {t:'Позвать его в группу',fx:{food:2,traps:1},flag:'parkkey',r:'Его зовут Ринат. Он открывает склад и показывает служебные ходы, а ещё у него ключ от затопленной парковки. Парковка открыта для вылазок.'}],
+    h:['охранник не злой, он боится: если позвать его к себе, он откроет склад и даст ключ от парковки.','склад можно вскрыть ломом: внутри консервы и инструмент. Но охранник это не простит.','если уговаривать, получите одну банку и благодарность.']},
+   {id:'f_cry',ch:1,t:'Плач в вентиляции',x:'Из вентиляционной решётки доносится детский плач. Глухо, будто издалека.',
+    o:[{t:'Лезть в вентиляцию',fx:{hpN:1,mo:2,elec:2},r:'Ползком по шахте вы добрались до магазина электроники. Там девочка с отцом, инженером связи. Отец отдал вам платы для рации. Кто-то порезался о край шахты.'},
+       {t:'Кричать в решётку и ждать',fx:{mo:1},r:'Плач стих. Потом издалека донёсся мужской голос: «Мы в порядке!»'},
+       {t:'Не отвлекаться',fx:{mo:-2},r:'Плач стих сам. Вы стараетесь об этом не думать.'}],
+    h:['в шахте острые края: кто полезет, тот порежется.','это девочка из магазина электроники, её отец — инженер связи. Они отдадут электронику для рации.','если сделать вид, что не слышали, группа это запомнит.']},
+   {id:'f_boat',ch:2,t:'Лодочники',x:'К окну подплывает моторная лодка. Двое в рыбацких куртках предлагают «эвакуацию» за еду и лекарства.',
+    o:[{t:'Заплатить за сведения',need:{food:2},fx:{food:-2},flag:'parkkey',r:'Эвакуации у них нет, зато за еду рассказали, как попасть на затопленную парковку: там катера. Парковка открыта для вылазок.'},
+       {t:'Прогнать',fx:{threat:2},flag:'boatmen',r:'Лодка развернулась. «Ночью увидимся», — крикнул один из них.'},
+       {t:'Обменять детали на бензин',need:{parts:2},fx:{parts:-2,fuel:2},r:'Канистра бензина за горсть железа. Честный обмен.'}],
+    h:['лодочники — мародёры, никакой эвакуации у них нет. Но про парковку с катерами они знают правду.','если прогнать их грубо, ночью они вернутся с баграми.','у них лишний бензин: за детали отдадут канистру.']},
+   {id:'f_body',ch:2,t:'Тело у эскалатора',x:'Ночью к эскалатору прибило тело мужчины в форме сотрудника торгового центра.',
+    o:[{t:'Обыскать',fx:{mo:-1},flag:'parkkey',r:'На поясе связка ключей с брелоком «Парковка −2». У него разбит затылок, это не несчастный случай. Парковка открыта для вылазок.'},
+       {t:'Похоронить по-человечески',fx:{mo:2},r:'Завернули в штору, отпустили по течению, каждый сказал пару слов. Ночью все спали спокойнее.'},
+       {t:'Не трогать',fx:{mo:-1},r:'Течение унесло тело к утру.'}],
+    h:['у мёртвого на поясе ключи от затопленной парковки.','у него разбит затылок, его убили. Где-то рядом убийцы.','похороны успокоят людей: сегодня все будут спать лучше.']},
+   {id:'f_crest',ch:3,t:'Вода у порога',x:'Вода дошла до третьего этажа. По полу фудкорта плавают стулья.',
+    o:[{t:'Строить баррикаду из мешков',need:{parts:2},fx:{parts:-2,sh:2},r:'Мешки с песком из строительного выложили в два ряда. Вода остановилась у порога.'},
+       {t:'Переселиться на крышу',fx:{mo:-1},flag:'bigheli',r:'На крыше холодно и ветрено. Зато вас видно с воздуха, и спасатели увидят, сколько вас.'},
+       {t:'Строить плот',need:{parts:1},fx:{parts:-1},flag:'early',r:'Двери из примерочных, пустые бочки, верёвки. Плот выдержит всех.'}],
+    h:['на крыше вас увидит любой вертолёт и возьмёт всех, кто там будет.','плот из дверей и бочек выдержит всех: если придётся плыть, потери будут меньше.','мешков в строительном хватит на баррикаду: укрытие продержится дольше.']},
+   {id:'f_angry',ch:3,req:'angry',t:'Охранник вернулся',x:'Охранник, у которого вы выломали склад, приплыл на лодке. С ним лодочники. «Отдайте, что взяли».',
+    o:[{t:'Отдать 3 еды',need:{food:3},fx:{food:-3},r:'Они забрали своё и уплыли.'},
+       {t:'Попросить прощения',fx:{mo:1,food:-1},r:'Ринат долго молчит, потом машет рукой. Лодочникам он велит убираться.'},
+       {t:'Отбиваться',fx:{hpN:2,threat:-2},r:'Драка на ступеньках. Они отступили, но двое из вас ранены.'}],
+    h:['Ринат злится, но не на вас, а на всю ситуацию: если извиниться, он остынет.','лодочников трое, драка будет жестокой. Зато ночью они больше не сунутся.','три банки — и они уплывут навсегда.']}],
+  night:[
+   {t:'Всплеск под окном',x:'Под окнами тихо плеснула вода. Потом ещё раз. Будто кто-то плывёт вдоль стены.',
+    o:[{t:'Посветить фонарём',one:{fx:{threat:1},r:'Луч выхватил лодку без огней. Те, кто в ней, теперь знают, где вы.'},me:{fx:{hint:1},r:'Ты разглядел(а) лодку. Утром у тебя будет ещё одна наводка.'}},{t:'Затаиться',maj:{fx:{threat:-1},r:'Всплески ушли дальше.'}},{t:'Бросить что-нибудь тяжёлое',maj:{r:'Тишина. Попали или нет — неизвестно.'}}]},
+   {t:'Вода поднимается',x:'Ночью вода поднялась сильнее обычного. Она уже лижет ступеньки у вашего этажа.',
+    o:[{t:'Поднять запасы повыше',maj:{fx:{mo:1},r:'Всё переложили на столы. Ничего не намокло.'}},{t:'Спать дальше',maj:{fx:{food:-1},r:'Утром одна коробка с едой оказалась в воде.'}},{t:'Заткнуть проход',maj:{fx:{parts:-1,sh:1},r:'Проход заложили. Вода остановилась.'}}]}],
+  fin:{t:'Гребень волны',x:'Вторая волна приходит ночью. Здание дрожит. Вода хлещет через окна второго этажа, а по ней к вам плывут лодки с людьми, которым тоже нужна ваша крыша.',
+    o:[{t:'Держать лестницу на крышу',maj:{fx:{threat:-2},r:'Лестницу удержали.'}},{t:'Пустить их к себе',one:{fx:{food:-2,mo:2},r:'Их пустили. Еды стало меньше, людей больше. Они помогли держать оборону.'},maj:{fx:{threat:-1},r:'Чужие стали своими.'}},{t:'Рубить швартовы их лодок',maj:{fx:{threat:-1,mo:-2},r:'Лодки унесло течением вместе с теми, кто в них был. Об этом никто не будет говорить.'}}]},
+  end:{heli:'Спасательный вертолёт зависает над крышей «Меридиана». Вниз спускается корзина. Один за другим вы поднимаетесь над городом, которого больше нет.',
+       car:'Катер с выставки заводится с третьей попытки. Вы плывёте над затопленными улицами, над крышами машин и дорожными знаками. К вечеру впереди показались холмы.',
+       march:'Плот из дверей примерочных медленно выходит из окна третьего этажа. Грести приходится всем. Двенадцать часов на воде, и под ногами наконец твёрдая земля.',
+       fall:'Вода спала через две недели. Спасатели прошли «Меридиан» этаж за этажом. На третьем этаже у фудкорта они нашли рисунок углём: «Мы выберемся».'}}};
+
+/* ---------- Выживание 2.0: движок ---------- */
+const SVCAMP=()=>SVC[(S&&S.camp)||'zone']||SVC.zone;
+const sLen=()=>S.sv?S.sv.len:(S.svlen||7);
+const sA1=()=>Math.max(1,Math.round(sLen()*0.3));
+const sCh=d=>d<=sA1()?1:d>=sLen()-1?3:2;
+const sHas=f=>!!(S.sv.flags[f]);
+const sProfAlive=k=>alive().some(p=>p.prof===k);
+const sCnt=(pid,k,n=1)=>{const c=S.sv.cnt[pid]=S.sv.cnt[pid]||{};c[k]=(c[k]||0)+n};
+const sGetC=(pid,k)=>((S.sv.cnt[pid]||{})[k]||0);
+const sNote=(pid,t)=>{(S.sv.notes[pid]=S.sv.notes[pid]||[]).push({d:S.day,t})};
+const sLocOpen=id=>{const L=SVCAMP().locs[id];return L&&(!L.lock||sHas(L.lock))};
+const sEv=()=>{const id=S.sv.ev;return [...SVCAMP().ev,...SGEV].find(e=>e.id===id)};
+const SDG=['','тихо','неспокойно','опасно','очень опасно','смертельно опасно'];
+const sDgEff=id=>Math.min(5,(S.sv.today[id]||{dg:1}).dg+sCh(S.day)-1);
+const sOptOk=o=>{if(o.need&&Object.entries(o.need).some(([k,v])=>(S.sv.res[k]||0)<v))return false;if(o.prof&&!sProfAlive(o.prof))return false;return true};
+const sDur=()=>S.sv.len;
+const sFin=()=>S.day>=S.sv.len;
+
+function sStart(){const n=S.players.length,c=SVCAMP(),L=S.svlen||7;
+  S.sv={len:L,res:{food:n+2,meds:2,parts:2,fuel:1+(c.cold?4:0),elec:0},sh:3,mo:4,traps:0,flags:{},used:[],usedN:[],cnt:{},notes:{},sec:{},radio:{},today:{},visited:{},lead:0,tth:0,torch:0,extra:{},evRes:null,dayRes:null,mres:null,ch:0,exit:null,stay:null,docSave:false,pp:{},dil:{}};
+  const profs=shuf(Object.keys(SPROF));const sh=shuf(S.players.map(p=>p.pid));
+  sh.forEach((pid,i)=>{const p=P(pid);p.alive=true;p.role='surv';p.hp=SMAXHP;p.prof=profs[i%profs.length];p.skill=false;p.pocket=[];p.free=false});
+  if(n>=4&&!S.players.some(p=>p.prof==='eng'||p.prof==='radio')){const p=pick(S.players);p.prof=pick(['eng','radio'])}
+  // цели
+  const others=pid=>S.players.filter(q=>q.pid!==pid);const lk=Object.keys(c.locs);
+  const gpool=shuf(SGOALS);S.players.forEach((p,i)=>{let g=gpool[i%gpool.length];if(g==='protect'&&n<2)g='watch';const o={k:g};
+    if(g==='protect')o.x=pick(others(p.pid)).pid;if(g==='explore')o.l=pick(lk);if(g==='exit')o.e=pick(['heli','car','march']);
+    o.n=g==='watch'?Math.ceil(L/3):g==='leader'?Math.ceil(L/2):g==='finder'?Math.ceil(L/2)+1:g==='medic'?2:g==='crafter'?2:0;p.goal=o});
+  // дилеммы
+  const dl=shuf(SDIL.map((_,i)=>i));S.players.forEach((p,i)=>{const d=2+Math.floor(Math.random()*Math.max(1,L-2));S.sv.dil[p.pid]={k:dl[i%dl.length],d,x:pick(others(p.pid)).pid,a:null}});
+  if(Math.random()<.5){const p=pick(S.players);p.pocket.push(pick(['aid','choc','photo']))}
+  S.day=0;S.log=[];S.chron=[];S.priv={};S.win=null;S.final=null;S.res=null;
+  chron(`${c.title}. Группа: ${n} чел. Партия на ${L} дней.`);
+  setPhase('sdeal')}
+
+function sGoalText(p,short){const g=p.goal||{},c=SVCAMP();switch(g.k){
+  case 'hoard':return 'Доживи до конца и сохрани в кармане хотя бы 2 предмета.';
+  case 'protect':return `Сделай так, чтобы ${nm(g.x)} выбрался(лась) живым(ой).`;
+  case 'explore':{const L=c.locs[g.l];return `Побывай на вылазке в месте «${L.n}»${short?'':': '+L.why}.`}
+  case 'watch':return `Отдежурь ночью не меньше ${g.n} раз.`;
+  case 'coward':return 'Ни разу не ходи на вылазку и выберись живым(ой).';
+  case 'exit':return `Выберитесь способом «${c.exits[g.e]}», и ты должен(на) быть среди спасённых.`;
+  case 'leader':return `Пусть группа хотя бы ${g.n} раз выберет в событии тот вариант, за который голосовал(а) ты.`;
+  case 'medic':return `Вылечи других не меньше ${g.n} раз.`;
+  case 'finder':return `Принеси с вылазок не меньше ${g.n} находок.`;
+  case 'crafter':return `Смастери не меньше ${g.n} вещей.`}return ''}
+function sGoalDone(p,F){const g=p.goal||{},ev=F.evac.includes(p.pid);switch(g.k){
+  case 'hoard':return ev&&(p.pocket||[]).length>=2;
+  case 'protect':return F.evac.includes(g.x);
+  case 'explore':return !!(S.sv.visited[p.pid]||{})[g.l];
+  case 'watch':return sGetC(p.pid,'guard')>=g.n;
+  case 'coward':return ev&&!sGetC(p.pid,'sortie');
+  case 'exit':return ev&&S.sv.exit===g.e;
+  case 'leader':return sGetC(p.pid,'lead')>=g.n;
+  case 'medic':return sGetC(p.pid,'heal')>=g.n;
+  case 'finder':return sGetC(p.pid,'find')>=g.n;
+  case 'crafter':return sGetC(p.pid,'craft')>=g.n}return false}
+
+function sPickEvent(){const c=SVCAMP(),ch=sCh(S.day),used=S.sv.used;
+  const ok=e=>!used.includes(e.id)&&(!e.req||sHas(e.req))&&(!e.ex||!sHas(e.ex));
+  let e=c.ev.find(x=>x.ch===ch&&ok(x))||c.ev.find(x=>x.ch<ch&&ok(x));
+  if(!e){const g=shuf(SGEV.filter(ok));e=g[0]||pick(SGEV)}
+  used.push(e.id);return e.id}
+function sPickNight(){const c=SVCAMP();if(sFin())return 'fin';const pool=[...c.night.map((_,i)=>'c'+i),...SGN.map((_,i)=>'g'+i)].filter(k=>!S.sv.usedN.includes(k));const k=pool.length?(Math.random()<.4&&pool.some(x=>x[0]==='c')?pick(pool.filter(x=>x[0]==='c')):pick(pool)):'g0';S.sv.usedN.push(k);return k}
+const sScene=()=>{const k=S.sv.nk,c=SVCAMP();return k==='fin'?c.fin:k[0]==='c'?c.night[+k.slice(1)]:SGN[+k.slice(1)]};
+
+function sDayStart(){const sv=S.sv,c=SVCAMP();S.day++;sv.tth=0;sv.torch=0;sv.evRes=null;sv.dayRes=null;
+  const ch=sCh(S.day);sv.newCh=ch!==sv.ch?ch:0;sv.ch=ch;if(sv.newCh)chron(c.ch[ch-1].t);
+  if(c.id==='zone'&&ch===3)sv.flags.kppinfo=1;
+  Object.keys(c.locs).forEach(id=>{const L=c.locs[id];let dg=L.dg+(Math.random()<.3?1:Math.random()<.35?-1:0);if(id===c.radioLoc&&sHas('guide'))dg--;sv.today[id]={dg:Math.max(1,Math.min(3,dg))}});
+  sv.ev=sPickEvent();
+  // тайные наводки
+  const A=shuf(alive()),e=sEv();const hints=shuf((e.h||[]).map(t=>'Ты знаешь: '+t));
+  const intel=shuf(Object.keys(c.locs).filter(sLocOpen)).map(id=>{const L=c.locs[id],lt=shuf(L.loot).slice(0,2).map(k=>SRES[k].toLowerCase());return `Наводка: в месте «${L.n}» сегодня ${SDG[sDgEff(id)]}. Там видели: ${[...new Set(lt)].join(', ')}.`});
+  let hi=0,ii=0;const take=()=>hi<hints.length?hints[hi++]:intel.length?intel[(ii++)%intel.length]:null;
+  sv.sec={};A.forEach(p=>{const list=[];let k=1+(p.prof==='radio'?1:0)+(sv.scoutNext?1:0)+(sv.diary?1:0)+(sv.extra[p.pid]||0);while(k-->0){const t=take();if(t&&!list.includes(t))list.push(t)}sv.sec[p.pid]=list;list.forEach(t=>sNote(p.pid,t))});
+  sv.scoutNext=false;sv.diary=false;sv.extra={};
+  sv.lead=(sv.lead+1)%Math.max(1,alive().length);sv.leadPid=alive()[sv.lead%alive().length]?.pid;
+  setPhase('smorn')}
+
+function sFx(fx,out,who){const sv=S.sv;if(!fx)return;
+  SRK.forEach(k=>{if(fx[k]){const b=sv.res[k];sv.res[k]=Math.max(0,b+fx[k]);const d=sv.res[k]-b;if(d)out.push(`${SRES[k]} ${d>0?'+':''}${d}`)}});
+  if(fx.sh){const b=sv.sh;sv.sh=Math.max(0,Math.min(6,sv.sh+fx.sh));if(sv.sh!==b)out.push(`Укрытие ${fx.sh>0?'+':''}${sv.sh-b}`)}
+  if(fx.mo){const b=sv.mo;sv.mo=Math.max(0,Math.min(6,sv.mo+fx.mo));if(sv.mo!==b)out.push(`Дух ${fx.mo>0?'+':''}${sv.mo-b}`)}
+  if(fx.traps){const b=sv.traps;sv.traps=Math.max(0,Math.min(3,sv.traps+fx.traps));if(sv.traps!==b)out.push(`Ловушки ${fx.traps>0?'+':''}${sv.traps-b}`)}
+  if(fx.threat){sv.tth+=fx.threat;out.push(fx.threat<0?'Ночь будет спокойнее':'Ночь будет опаснее')}
+  if(fx.hpN){const A=shuf(alive()).slice(0,fx.hpN);A.forEach(p=>{sHurt(p,1);out.push(`${p.name} −1 здоровья`)})}
+  if(fx.hint&&who){sv.extra[who]=(sv.extra[who]||0)+fx.hint}}
+function sHurt(p,n){p.hp=Math.max(0,(p.hp||0)-n)}
+function sHeal(p,n){if(!p.alive)return 0;const b=p.hp;p.hp=Math.min(SMAXHP,p.hp+n);return p.hp-b}
+function sDeaths(out){alive().forEach(p=>{if(p.hp<=0){const doc=alive().find(q=>q.prof==='doc'&&q.hp>0);if(doc&&!S.sv.docSave){S.sv.docSave=true;p.hp=1;out.push(`${p.name} умирал(а), но ${doc.pid===p.pid?'сам(а) себя':doc.name} вытащил(а) с того света.`)}else{p.alive=false;out.push(`${p.name} погиб(ла). Теперь — только голос по рации.`);chron(`${p.name} погиб(ла).`)}}})}
+
+function sMornEnd(){const sv=S.sv,out=[];
+  S.players.forEach(p=>{const d=sv.dil[p.pid];if(!d||d.d!==S.day||d.a!=null||!p.alive)return;const a=S.inp[p.pid]?.dl;if(a==null)return;d.a=a;const D=SDIL[d.k],o=D.o[a];
+    sFx(o.fx,out);if(o.me){if(o.me.hp>0)sHeal(p,o.me.hp);if(o.me.hp<0)sHurt(p,-o.me.hp);if(o.me.pp)sv.pp[p.pid]=(sv.pp[p.pid]||0)+o.me.pp;if(o.me.item)p.pocket.push(o.me.item)}
+    if(o.x&&P(d.x))sNote(d.x,o.x.replace('{Y}',p.name));sNote(p.pid,'Решение: '+o.r.replace(/\{X\}/g,nm(d.x)))});
+  if(out.length)sv.dilOut=out;else sv.dilOut=null;sDeaths([]);
+  if(!alive().length)return sEnd();setPhase('sevent')}
+
+function sEventResolve(){const sv=S.sv,e=sEv(),A=alive();const cnt=e.o.map(()=>0),by={};
+  A.forEach(p=>{const v=S.inp[p.pid]?.ev;if(v!=null&&e.o[v]&&sOptOk(e.o[v])){cnt[v]++;by[p.pid]=v}});
+  const okIdx=e.o.map((o,i)=>sOptOk(o)?i:-1).filter(i=>i>=0);let best=Math.max(...okIdx.map(i=>cnt[i]));let tied=okIdx.filter(i=>cnt[i]===best);let ch=tied[0],how='';
+  if(tied.length>1){const psy=A.find(p=>p.prof==='psy'&&tied.includes(by[p.pid]));const ld=P(sv.leadPid);if(psy){ch=by[psy.pid];how=`ничья, решил голос учителя (${psy.name})`}else if(ld&&ld.alive&&tied.includes(by[ld.pid])){ch=by[ld.pid];how=`ничья, решил старший дня (${ld.name})`}else{ch=pick(tied);how='ничья, решил жребий'}}
+  A.forEach(p=>{if(by[p.pid]===ch)sCnt(p.pid,'lead')});
+  const o=e.o[ch],out=[];sFx(o.fx,out);if(o.flag){sv.flags[o.flag]=1}
+  if(o.flag==='freq')out.push('Рация соберётся дешевле');if(o.flag==='diary')sv.diary=true;
+  const lk=Object.entries(SVCAMP().locs).find(([,L])=>L.lock&&L.lock===o.flag);if(lk)out.push(`Открыто: ${lk[1].n}`);
+  sDeaths(out);
+  sv.evRes={t:e.t,o:o.t,r:o.r,eff:out,how,cnt};chron(`${e.t}: ${o.t}.`);
+  if(!alive().length)return sEnd();
+  setPhase('splan')}
+
+function sCost(k,p){const r=SCRAFT[k];let c={...r.c};if(k==='radio'&&sHas('freq'))c={elec:1,parts:1};if(p.prof==='eng'&&c.parts)c.parts=Math.max(0,c.parts-1);if(p.free)c={};return c}
+function sCraftOk(k,p){const r=SCRAFT[k];if(!r)return false;if(r.need&&!r.need.includes(p.prof))return false;if(k==='radio'&&sHas('radio'))return false;if(k==='veh'&&sHas('veh'))return false;if(k==='trap'&&S.sv.traps>=3)return false;return true}
+function sValidPlan(pid,v){const p=P(pid),c=SVCAMP();if(typeof v!=='string')return false;const [a,b]=v.split(':');
+  if(a==='go')return !!c.locs[b]&&sLocOpen(b);if(a==='guard'||a==='rest')return !b;
+  if(a==='heal'){const t=P(b);return !!t&&t.alive&&t.pid!==pid}
+  if(a==='craft')return sCraftOk(b,p);
+  if(a==='skill')return !p.skill;return false}
+
+function sPlanResolve(){const sv=S.sv,c=SVCAMP(),A=alive(),st=sCh(S.day),R={locs:[],craft:[],heal:[],skill:[],misc:[],pocket:[],food:null,priv:{}};
+  const act={};A.forEach(p=>{let v=S.inp[p.pid]?.pl;if(!v||!sValidPlan(p.pid,v))v='rest';act[p.pid]=v});
+  // карманы
+  A.forEach(p=>{const u=S.inp[p.pid]?.up;if(!u)return;const it=p.pocket[u.i];if(it!=='aid'&&it!=='choc')return;const t=it==='aid'?(P(u.t)&&P(u.t).alive?P(u.t):p):p;p.pocket.splice(u.i,1);const h=sHeal(t,it==='aid'?2:1);R.pocket.push(`${p.name}: ${SPOCK[it].n.toLowerCase()} → ${t.name} +${h}`)});
+  // умения
+  A.forEach(p=>{if(act[p.pid]!=='skill')return;p.skill=true;sCnt(p.pid,'skill');const out=[];const pr=p.prof;
+    if(pr==='doc'){A.forEach(q=>sHeal(q,1));out.push('всем +1 здоровья')}
+    if(pr==='eng')sFx({sh:2},out);if(pr==='hunt')sFx({food:3},out);if(pr==='cook')sFx({food:2,mo:1},out);if(pr==='psy')sFx({mo:2},out);
+    if(pr==='scout'){sv.scoutNext=true;out.push('завтра у каждого будет лишняя наводка')}
+    if(pr==='mech'){p.free=true;out.push('следующая поделка бесплатна')}
+    if(pr==='radio'){sv.intercept=p.pid;out.push('узнает, что принесёт ночь')}
+    R.skill.push(`${p.name} — «${SPROF[pr].sk}»: ${out.join(', ')}`)});
+  // вылазки
+  const groups={};A.forEach(p=>{const v=act[p.pid];if(v.startsWith('go:')){const id=v.slice(3);(groups[id]=groups[id]||[]).push(p)}});
+  Object.entries(groups).forEach(([id,G])=>{const L=c.locs[id],dg=sDgEff(id);let pow=G.length+G.filter(p=>p.prof==='hunt').length*2+G.filter(p=>p.pocket.includes('pistol')).length;
+    const ok=pow>=dg,rolls=ok?G.length+(pow-dg>=2?1:0):Math.floor(G.length/2),got={};const lines=[];
+    for(let i=0;i<rolls;i++){const k=pick(L.loot);const q=(k==='food'||k==='parts')&&Math.random()<.4?2:1;got[k]=(got[k]||0)+q;const fp=G[i%G.length];sCnt(fp.pid,'find')}
+    G.forEach(p=>{if(p.prof==='mech'){got.parts=(got.parts||0)+1}});
+    Object.entries(got).forEach(([k,q])=>{sv.res[k]+=q});
+    G.forEach(p=>{sCnt(p.pid,'sortie');(sv.visited[p.pid]=sv.visited[p.pid]||{})[id]=1;if(!ok)sHurt(p,dg-pow>=2?2:1);if(Math.random()<.22){const it=pick(['aid','choc','pistol','map','photo']);p.pocket.push(it);R.priv[p.pid]=(R.priv[p.pid]||[]).concat(`На вылазке ты тайком нашёл(ла) и положил(а) в карман: ${SPOCK[it].n}.`);sNote(p.pid,`Тайная находка: ${SPOCK[it].n}.`)}});
+    if(L.first&&!sv.flags['v_'+id]){sv.flags['v_'+id]=1;lines.push(L.first);if(L.flag)sv.flags[L.flag]=1}
+    if(id===c.radioLoc&&sHas('radio')&&!sHas('called')){sv.flags.called=1;lines.push('Вы подняли рацию наверх и вышли на связь. Сквозь треск ответили: «Принято. Ждите в последний день». Вертолёт будет.');chron('Связь со спасателями установлена.')}
+    const lootTxt=Object.entries(got).map(([k,q])=>`${SRES[k]} +${q}`).join(', ')||'ничего';
+    R.locs.push({id,n:L.n,who:G.map(p=>p.name),ok,dg,pow,loot:lootTxt,lines,hurt:ok?'':`Все в отряде ранены: −${dg-pow>=2?2:1} здоровья.`})});
+  // мастерская (по порядку)
+  A.forEach(p=>{const v=act[p.pid];if(!v.startsWith('craft:'))return;const k=v.slice(6),r=SCRAFT[k];if(!sCraftOk(k,p)){R.craft.push(`${p.name}: «${r.n}» уже не нужно`);return}const cost=sCost(k,p);
+    if(Object.entries(cost).some(([q,n])=>sv.res[q]<n)){R.craft.push(`${p.name}: на «${r.n}» не хватило материалов`);return}
+    Object.entries(cost).forEach(([q,n])=>sv.res[q]-=n);if(p.free&&Object.keys(r.c).length)p.free=false;sCnt(p.pid,'craft');const out=[];
+    if(k==='trap')sFx({traps:1},out);if(k==='wall')sFx({sh:1},out);if(k==='torch'){sv.torch+=2;out.push('оборона этой ночью +2')}if(k==='med')sFx({meds:1},out);
+    if(k==='radio'){sv.flags.radio=1;out.push(`рация готова, теперь её нужно отнести на «${c.locs[c.radioLoc].n}»`);chron('Рация собрана.')}
+    if(k==='veh'){sv.flags.veh=1;out.push(`${c.vehN.toLowerCase()} снова на ходу`);chron(`Починили ${c.veh}.`)}
+    R.craft.push(`${p.name}: ${r.n.toLowerCase()} — ${out.join(', ')}`)});
+  // лечение
+  A.forEach(p=>{const v=act[p.pid];if(!v.startsWith('heal:'))return;const t=P(v.slice(5));let n=1;if(p.prof==='doc')n=2;else if(sv.res.meds>0){sv.res.meds--;n=2}const h=sHeal(t,n);sCnt(p.pid,'heal');R.heal.push(`${p.name} лечит ${t.name}: +${h}${p.prof!=='doc'&&n===2?' (ушло 1 лекарство)':''}`)});
+  // отдых и дежурства
+  const g=A.filter(p=>act[p.pid]==='guard'),rs=A.filter(p=>act[p.pid]==='rest');
+  rs.forEach(p=>{sHeal(p,1);if(p.prof==='psy')sFx({mo:1},[])});if(rs.length)R.misc.push('Отдыхали: '+rs.map(p=>p.name).join(', '));
+  g.forEach(p=>sCnt(p.pid,'guard'));sv.guards=g.map(p=>p.pid);R.misc.push(g.length?'Ночью дежурят: '+g.map(p=>p.name).join(', '):'Ночью никто не дежурит');
+  // ужин
+  const need=Math.max(1,Math.ceil(alive().length/3)-(sProfAlive('cook')?1:0));if(sv.res.food>=need){sv.res.food-=need;R.food=`Ужин: −${need} еды.`}else{sv.res.food=0;alive().forEach(p=>sHurt(p,1));sFx({mo:-1},[]);R.food='Еды не хватило: все голодны, −1 здоровья каждому, Дух −1.'}
+  if(sv.mo<=0){alive().forEach(p=>sHurt(p,1));sv.mo=2;R.misc.push('Дух упал до нуля: в лагере драка. Все −1 здоровья, потом помирились (Дух 2).')}
+  const dd=[];sDeaths(dd);R.deaths=dd;
+  sv.nk=sPickNight();
+  if(sv.intercept){const sc=sScene(),T=sThreat(true);sNote(sv.intercept,`Перехват: ночью опасность около ${T}. В сцене «${sc.t}» лучше: «${sc.o[0].t}».`);(R.priv[sv.intercept]=R.priv[sv.intercept]||[]).push(`Перехват: ночью опасность около ${T}, защита сейчас ${sDef()}. Ночная сцена будет «${sc.t}», безопаснее всего там: «${sc.o[0].t}».`);sv.intercept=null}
+  sv.dayRes=R;if(!alive().length)return sEnd();setPhase('sday')}
+
+function sThreat(est){const sv=S.sv,c=SVCAMP();return Math.max(0,sCh(S.day)+Math.max(0,Math.round((S.players.length-3)/2.5))+(est?0:(Math.random()<.5?1:0))+sv.tth+(sFin()?2:0))}
+function sDef(){const sv=S.sv;let d=0;(sv.guards||[]).forEach(pid=>{const p=P(pid);if(!p||!p.alive)return;d+=p.prof==='hunt'?2:1;if(p.pocket.includes('pistol'))d+=2});return d+Math.floor(sv.sh/2)+sv.traps+sv.torch+(sFin()&&sHas('gen')?2:0)}
+
+function sNightResolve(){const sv=S.sv,c=SVCAMP(),sc=sScene(),A=alive(),out=[],priv={};
+  const cnt=sc.o.map(()=>0);A.forEach(p=>{const v=S.inp[p.pid]?.nx;if(v!=null&&sc.o[v])cnt[v]++});
+  let mi=0;cnt.forEach((n,i)=>{if(n>cnt[mi])mi=i});const scene=[];
+  const mo=sc.o[mi].maj;if(mo){const e=[];sFx(mo.fx,e);scene.push(mo.r)}
+  sc.o.forEach((o,i)=>{if(o.one&&cnt[i]>0){const e=[];sFx(o.one.fx,e);scene.push(o.one.r)}});
+  A.forEach(p=>{const v=S.inp[p.pid]?.nx;const o=sc.o[v];if(!o||!o.me)return;const m=o.me;const good=m.p==null||Math.random()<m.p;const fx=good?m.fx:m.bad;if(fx){if(fx.hint)sv.extra[p.pid]=(sv.extra[p.pid]||0)+fx.hint;if(fx.hp<0)sHurt(p,-fx.hp)}const t=good?m.r:(m.rb||m.r);if(t){priv[p.pid]=t;sNote(p.pid,'Ночь: '+t)}});
+  // холод и вода
+  if(c.cold&&S.day>=2){if(sv.res.fuel>0){sv.res.fuel--;out.push('Печка съела 1 топливо.')}else{const fr=shuf(alive()).slice(0,Math.ceil(alive().length/2));fr.forEach(p=>sHurt(p,1));out.push(`Топить нечем, мороз пробирает до костей. Обморожения: ${fr.map(p=>p.name).join(', ')} −1 здоровья.`)}}
+  if(c.rise&&S.day>=2){sv.sh=Math.max(0,sv.sh-1);out.push('Вода поднялась: Укрытие −1.')}
+  const T=sThreat(false),D=sDef();let atk='';
+  if(T>D){const E=T-D;const gs=new Set(sv.guards||[]);let pool=alive().filter(p=>!gs.has(p.pid));if(!pool.length)pool=alive();const hit={};for(let i=0;i<E&&pool.length;i++){const p=pick(pool);sHurt(p,1);hit[p.name]=(hit[p.name]||0)+1}
+    if(E>=2){sv.sh=Math.max(0,sv.sh-1);if(sv.res.food>0)sv.res.food--}
+    atk=`Напали ${c.threat}: опасность ${T}, оборона ${D}. Пострадали: ${Object.entries(hit).map(([n,k])=>n+' −'+k).join(', ')}${E>=2?'. Укрытие −1, утащили еду':''}.`;if(sv.traps>0&&Math.random()<.5){sv.traps--;atk+=' Одна ловушка сломана.'}}
+  else atk=(sv.guards||[]).length?`Дежурные отбились: опасность ${T}, оборона ${D}.`:`Ночь прошла тихо: опасность ${T}, оборона ${D}.`;
+  const dd=[];sDeaths(dd);
+  sv.mres={scene:sc.t,lines:scene,env:out,atk,deaths:dd,priv,cnt};chron(`Ночь ${S.day}: ${atk}`);
+  if(!alive().length)return sEnd();
+  if(sFin())return setPhase('sexit');
+  sDayStart()}
+
+function sExits(){const sv=S.sv,o=['march'];if(sHas('called'))o.unshift('heli');if(sHas('veh')&&sv.res.fuel>=2)o.splice(o.length-1,0,'car');return o}
+function sSeats(){return sHas('bigheli')?alive().length:Math.max(1,alive().length-1)}
+function sExitResolve(){const ex=sExits(),A=alive(),cnt={};A.forEach(p=>{const v=S.inp[p.pid]?.ex;if(ex.includes(v))cnt[v]=(cnt[v]||0)+1});
+  let best=Math.max(0,...Object.values(cnt)),tied=ex.filter(e=>(cnt[e]||0)===best);let ch=tied[0];if(tied.length>1){const psy=A.find(p=>p.prof==='psy'&&tied.includes(S.inp[p.pid]?.ex));ch=psy?S.inp[psy.pid].ex:pick(tied)}
+  S.sv.exit=ch;S.sv.exCnt=cnt;if(ch==='heli'&&sSeats()<A.length)return setPhase('sseat');sEnd()}
+function sSeatResolve(){const A=alive(),vol=A.filter(p=>S.inp[p.pid]?.st==='me');let st;
+  if(vol.length)st=pick(vol).pid;else{const c={};A.forEach(p=>{const v=S.inp[p.pid]?.st;if(v&&P(v)?.alive)c[v]=(c[v]||0)+1});const b=Math.max(0,...Object.values(c));const t=Object.keys(c).filter(k=>c[k]===b);st=t.length?pick(t):pick(A).pid}
+  S.sv.stay=st;S.sv.stayVol=vol.some(p=>p.pid===st);sEnd()}
+
+function sEnd(){const sv=S.sv,c=SVCAMP(),A=alive(),ex=sv.exit,lines=[];let evac=[];
+  if(!A.length||!ex){sv.exit=sv.exit||null}
+  else if(ex==='heli'){evac=A.filter(p=>p.pid!==sv.stay).map(p=>p.pid);if(sv.stay){const st=P(sv.stay);lines.push(sv.stayVol?`${st.name} сам(а) остался(лась) на крыше, чтобы улетели остальные.`:`Группа решила: ${st.name} остаётся ждать второго рейса.`);if(sHas('veh')&&sv.res.fuel>=2){evac.push(st.pid);lines.push(`Через час ${st.name} уехал(а) на ${c.veh} и тоже выбрался(лась).`)}}}
+  else if(ex==='car'){sv.res.fuel-=2;A.forEach(p=>{if(sv.mo<3){sHurt(p,1)}});if(sv.mo<3)lines.push('По дороге началась паника: все −1 здоровья.');A.forEach(p=>{if(p.hp>0)evac.push(p.pid);else{p.alive=false;lines.push(`${p.name} не пережил(а) дорогу.`)}})}
+  else if(ex==='march'){let dmg=1;if(sv.res.food<A.length)dmg++;if(sHas('early'))dmg--;if(A.some(p=>p.pocket.includes('map')))dmg--;dmg=Math.max(0,dmg);lines.push(dmg?`Путь стоил каждому −${dmg} здоровья${sv.res.food<A.length?' (еды на всех не хватило)':''}.`:'Подготовка окупилась: дошли без потерь.');A.forEach(p=>{sHurt(p,dmg);if(p.hp>0)evac.push(p.pid);else{p.alive=false;lines.push(`${p.name} не дошёл(ла).`)}})}
+  const won=!!evac.length;const story=!A.length||!won?c.end.fall:c.end[ex];
+  const pts={},goals={},awards=[],radio={};
+  S.players.forEach(p=>{let s=0;if(evac.includes(p.pid))s+=4;radio[p.pid]=Object.values(sv.radio).filter(d=>d[p.pid]).length;s+=Math.min(3,radio[p.pid]);s+=sv.pp[p.pid]||0;if(sv.stay===p.pid&&sv.stayVol)s+=3;pts[p.pid]=s});
+  const F={evac};S.players.forEach(p=>{const g=sGoalDone(p,F);goals[p.pid]=g;if(g)pts[p.pid]+=3});
+  const best=(f,k,t,min=1)=>{let b=null,bv=-1,tie=false;S.players.forEach(p=>{const v=f(p);if(v>bv){bv=v;b=p;tie=false}else if(v===bv)tie=true});if(b&&!tie&&bv>=min)awards.push({k,t,pid:b.pid})};
+  if(sv.stay&&sv.stayVol)awards.push({k:'Герой',t:'остался(лась), чтобы улетели другие',pid:sv.stay});
+  best(p=>sGetC(p.pid,'find'),'Добытчик','больше всех находок',2);best(p=>sGetC(p.pid,'guard'),'Страж','чаще всех дежурил(а)',2);best(p=>sGetC(p.pid,'heal'),'Медик','больше всех лечил(а)',2);best(p=>sGetC(p.pid,'craft'),'Мастер','больше всех смастерил(а)',2);best(p=>radio[p.pid],'Голос из эфира','помогал(а) по рации после гибели',1);
+  const wonM={};S.players.forEach(p=>wonM[p.pid]=evac.includes(p.pid));
+  S.final={pts,goals,awards,won:wonM,evac,lines,story};
+  S.win={side:won?'town':'maf',why:won?`Выбрались ${evac.length} из ${S.players.length}: ${ex?c.exits[ex]:''}.`:'Группа не выжила.'};
+  chron(S.win.why);setPhase('end')}
+
+/* ---------- ввод и автомат ---------- */
+const S_ADV=['sintro','smorn','sday'],S_WAIT=['sevent','splan','snight','sexit','sseat'];
+function sNeed(){const A=alive();switch(S.phase){case 'sdeal':return S.players.map(p=>[p.pid,'ready']);case 'sevent':return A.map(p=>[p.pid,'ev']);case 'splan':return A.map(p=>[p.pid,'pl']);case 'snight':return A.map(p=>[p.pid,'nx']);case 'sexit':return A.map(p=>[p.pid,'ex']);case 'sseat':return A.map(p=>[p.pid,'st'])}return null}
+function sInput(pid,k,v){const p=P(pid);if(!p||!S.sv)return false;const ph=S.phase,sv=S.sv;
+  const set=(kk,vv)=>{if(JSON.stringify(S.inp[pid]?.[kk])===JSON.stringify(vv))return false;S.inp[pid]={...(S.inp[pid]||{}),[kk]:vv};sAuto();return true};
+  if(k==='ready')return ph==='sdeal'&&set('ready',true);
+  if(k==='rd'){if(p.alive||!['smorn','sevent','splan'].includes(ph)||typeof v!=='string'||v.length>40)return false;const [a,b]=v.split(':');const c=SVCAMP();if(a==='ev'){const e=sEv();if(!e||!e.o[+b])return false}else if(!(a==='bad'||a==='good')||!c.locs[b])return false;const d=sv.radio[S.day]=sv.radio[S.day]||{};if(d[pid]===v)return false;d[pid]=v;return true}
+  if(!p.alive)return false;
+  if(k==='go'){if(!(S_ADV.includes(ph)||S_WAIT.includes(ph)))return false;if(S_WAIT.includes(ph)&&age()<35)return false;if(ph==='smorn'){const d=sv.dil[pid];if(d&&d.d===S.day&&d.a==null&&S.inp[pid]?.dl==null)return false}return set('go',true)}
+  if(k==='dl'){const d=sv.dil[pid];if(ph!=='smorn'||!d||d.d!==S.day||d.a!=null||![0,1].includes(v))return false;return set('dl',v)}
+  if(k==='ev'){const e=sEv();if(ph!=='sevent'||!e||!e.o[v]||!sOptOk(e.o[v]))return false;return set('ev',+v)}
+  if(k==='pl'){if(ph!=='splan'||!sValidPlan(pid,v))return false;return set('pl',v)}
+  if(k==='up'){if(ph!=='splan')return false;if(v===null)return set('up',null);if(!v||typeof v!=='object'||!['aid','choc'].includes(p.pocket[v.i]))return false;return set('up',{i:+v.i,t:typeof v.t==='string'?v.t:pid})}
+  if(k==='nx'){const sc=sScene();if(ph!=='snight'||!sc||!sc.o[v])return false;return set('nx',+v)}
+  if(k==='ex'){if(ph!=='sexit'||!sExits().includes(v))return false;return set('ex',v)}
+  if(k==='st'){if(ph!=='sseat'||!(v==='me'||(P(v)&&P(v).alive&&v!==pid)))return false;return set('st',v)}
+  return false}
+function sAdvance(){const ph=S.phase;if(ph==='sintro')sDayStart();else if(ph==='smorn')sMornEnd();else if(ph==='sday'){setPhase('snight')}}
+function sResolve(){switch(S.phase){case 'sdeal':setPhase('sintro');break;case 'sevent':sEventResolve();break;case 'splan':sPlanResolve();break;case 'snight':sNightResolve();break;case 'sexit':sExitResolve();break;case 'sseat':sSeatResolve();break}}
+function sAuto(){const ph=S.phase;if(S_ADV.includes(ph)){const g=goN(),t=pool().length;if(t&&(g>=t||(g>=goNeed()&&age()>25)))sAdvance();return}
+  const n=sNeed();if(!n)return;if(n.every(([q,k])=>has(q,k)))return sResolve();if(ph!=='sdeal'&&goN()>=goNeed()&&age()>35)sResolve()}
+function sForce(){if(S_ADV.includes(S.phase))sAdvance();else sResolve()}
+
+/* ---------- экраны ---------- */
+const sHearts=p=>p.alive?`<span class="shh">${'♥'.repeat(p.hp)}<span>${'♥'.repeat(Math.max(0,SMAXHP-p.hp))}</span></span>`:'<span class="tiny">в эфире</span>';
+function sTop(){const sv=S.sv,c=SVCAMP();const ch=S.day?sCh(S.day):0;
+  let h=`<div class="top"><div class="t1"><b>${esc(c.title)}</b><span class="small mute">${S.day?`День ${S.day} из ${sv.len} · глава ${ch}`:`${sv.len} дней`}</span>${toggles()}</div>`;
+  if(S.day){h+=`<div class="inv sres">${SRK.map(k=>`<span class="chip ${sv.res[k]?'':'red'}">${SRES[k]} <b>${sv.res[k]}</b></span>`).join('')}<span class="chip ${sv.sh<=1?'red':'acc'}">Укрытие <b>${sv.sh}/6</b></span><span class="chip ${sv.mo<=1?'red':'acc'}">Дух <b>${sv.mo}/6</b></span>${sv.traps?`<span class="chip">Ловушки <b>${sv.traps}</b></span>`:''}${sHas('radio')?`<span class="chip acc">${sHas('called')?'Связь есть':'Рация собрана'}</span>`:''}${sHas('veh')?`<span class="chip acc">${esc(c.vehN.split(' ')[0])} на ходу</span>`:''}</div>
+  <div class="inv shp">${S.players.map(p=>`<span class="chip ${p.alive?'':'dead'}">${esc(p.name)} ${sHearts(p)}</span>`).join('')}</div>`}
+  return h+'</div>'}
+function sCard(vp,full){const p=P(vp);if(!p||!p.prof)return '';const pr=SPROF[p.prof];
+  return `<div class="box acc scard"><div class="lbl">Ты — ${esc(pr.n.toLowerCase())}</div><p class="small">${esc(pr.d)}</p><p class="small"><b>Умение «${esc(pr.sk)}»</b> (один раз за игру${p.skill?', уже использовано':''}): ${esc(pr.skd)}</p>
+  <div class="lbl" style="margin-top:8px">Тайная цель · +3 очка</div><p class="small">${esc(sGoalText(p))}</p>
+  ${(p.pocket||[]).length?`<div class="lbl" style="margin-top:8px">Карман</div>${p.pocket.map(i=>`<p class="small"><b>${esc(SPOCK[i].n)}</b> — ${esc(SPOCK[i].d)}</p>`).join('')}`:''}
+  ${full?'':`<details><summary class="small">Мои записи (${(S.sv.notes[vp]||[]).length})</summary>${(S.sv.notes[vp]||[]).slice().reverse().map(n=>`<p class="small"><span class="mute">День ${n.d}.</span> ${esc(n.t)}</p>`).join('')||'<p class="small mute">Пока пусто.</p>'}</details>`}</div>`}
+function sRadioShow(){const d=S.sv.radio[S.day];if(!d)return '';const c=SVCAMP(),e=sEv();const items=Object.entries(d).map(([pid,v])=>{const [a,b]=v.split(':');const t=a==='ev'?`выбирайте «${e&&e.o[+b]?e.o[+b].t:'?'}»`:a==='bad'?`не ходите в «${c.locs[b].n}»`:`в «${c.locs[b].n}» сегодня безопасно`;return `<p class="small"><b>${esc(nm(pid))}:</b> «${esc(t)}»</p>`});
+  return `<div class="box sradio"><div class="lbl">Голоса по рации</div>${items.join('')}</div>`}
+function sRadioBox(vp){const p=P(vp);if(!p||p.alive||!['smorn','sevent','splan'].includes(S.phase))return '';const c=SVCAMP(),e=sEv(),my=(S.sv.radio[S.day]||{})[vp];
+  const truth=(e.h||[]).map(t=>`<li>${esc(t)}</li>`).join('');const dg=Object.keys(c.locs).filter(sLocOpen).map(id=>`<li>${esc(c.locs[id].n)}: ${SDG[sDgEff(id)]}</li>`).join('');
+  const b=(v,t)=>`<button class="btn sm ${my===v?'pri':'ghost'}" data-act="srd" data-v="${v}">${esc(t)}</button>`;
+  const evOn=S.phase!=='splan';return `<div class="box sradio"><div class="lbl">Ты погиб(ла), но рация у тебя</div><p class="small">Ты видишь то, чего не видят живые. Раз в день можешь отправить им одно сообщение. Вслух ничего не подсказывай: только через рацию.</p>
+  ${evOn?`<p class="small"><b>Сегодняшнее событие «${esc(e.t)}», вся правда:</b></p><ul class="small">${truth}</ul>`:''}<p class="small"><b>Опасность мест сегодня:</b></p><ul class="small">${dg}</ul>
+  <div class="lbl">Отправить</div>${evOn?`<div class="row" style="gap:6px;flex-wrap:wrap">${e.o.map((o,i)=>b('ev:'+i,'Выбирайте: '+o.t)).join('')}</div>`:''}
+  <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${Object.keys(c.locs).filter(sLocOpen).map(id=>b('bad:'+id,'Не ходите: '+c.locs[id].n)+b('good:'+id,'Безопасно: '+c.locs[id].n)).join('')}</div>${my?'<p class="tiny mute">Сообщение отправлено. Можно заменить.</p>':''}</div>`}
+function sMap(vp,sel){const c=SVCAMP(),p=P(vp),A=alive(),pl={};A.forEach(q=>{const v=q.pid===vp?mine('pl',vp):S.inp[q.pid]?.pl;if(v&&v.startsWith('go:'))(pl[v.slice(3)]=pl[v.slice(3)]||[]).push(q.name)});
+  const seeDg=p&&p.prof==='scout';
+  return `<div class="smap">${Object.entries(c.locs).map(([id,L])=>{const open=sLocOpen(id),on=sel==='go:'+id;const dg=sDgEff(id);
+    return `<button class="sloc ${on?'on':''} ${open?'':'lock'}" ${open&&p&&p.alive&&S.phase==='splan'?`data-act="spl" data-v="go:${id}"`:'disabled'}><b>${esc(L.n)}</b><span class="tiny mute">${esc(open?L.d:'Закрыто. '+L.d)}</span>
+    <span class="tiny">${[...new Set(L.loot)].map(k=>SRES[k]).join(' · ')}</span>${seeDg&&open?`<span class="tiny sdg d${Math.min(4,dg)}">Сегодня: ${SDG[dg]}</span>`:''}${id===c.radioLoc?'<span class="tiny sacc">Отсюда добьёт рация</span>':''}${(pl[id]||[]).length?`<span class="tiny"><b>Идут:</b> ${esc(pl[id].join(', '))}</span>`:''}</button>`}).join('')}</div>`}
+
+function sPhase(vp){const sv=S.sv,c=SVCAMP(),ph=S.phase,p=P(vp);let h='';
+  const narr=(k,t)=>`<div class="narr"><div class="k">${esc(k)}</div>${t}</div>`;
+  if(p&&!p.alive&&ph!=='end')h+=`<div class="box" style="border-color:var(--red)"><p><b>Ты погиб(ла).</b> Смерть навсегда, но ты остаёшься в игре голосом по рации.</p></div>`;
+  if(ph==='sdeal'){if(!p)return h+'<div class="box"><p>Игра уже идёт без вас.</p></div>';const rd=mine('ready',vp);return h+narr('Твоя карта','<p>Профессию можешь рассказать всем, а цель держи в секрете.</p>')+sCard(vp,true)+`<button class="btn pri" style="width:100%;margin-top:10px" data-act="ready" ${rd?'disabled':''}>${rd?'Ждём остальных':'Запомнил(а)'}</button>${waitList()}`}
+  if(ph==='sintro')return h+narr('Пролог',`<p>${esc(c.intro)}</p>`)+`<div class="box"><div class="lbl">Как пойдёт игра</div><p class="small">Впереди ${sv.len} дней. Каждое утро у каждого появляется тайная информация. Днём группа решает событие и расходится по делам: вылазки, дежурство, лечение, мастерская. Ночью все молчат и тайно выбирают, как поступить. В конце нужно выбраться: на вертолёте, на транспорте или пешком.</p></div>`;
+  if(ph==='smorn'){const m=sv.mres,dl=p&&p.alive?sv.dil[vp]:null;
+    if(sv.newCh)h+=narr(c.ch[sv.ch-1].t,`<p>${esc(c.ch[sv.ch-1].x)}</p>`);
+    if(m)h+=narr(`Утро · день ${S.day}`,`<p><b>Ночь: ${esc(m.scene)}.</b> ${esc(m.lines.join(' '))}</p>${m.env.length?`<p class="small">${esc(m.env.join(' '))}</p>`:''}<p class="small">${esc(m.atk)}</p>${m.deaths.length?`<p><b>${esc(m.deaths.join(' '))}</b></p>`:''}${m.priv[vp]?`<p class="small sacc">Только тебе: ${esc(m.priv[vp])}</p>`:''}`);
+    else h+=narr(`Утро · день ${S.day}`,'<p>Первое утро. Осмотритесь и решите, с чего начать.</p>');
+    if(sFin())h+=`<div class="box acc"><b>Последний день.</b> После этой ночи — выход. ${sHas('called')?'Вертолёт обещан.':'Связи со спасателями пока нет.'} ${sHas('veh')?'Транспорт на ходу.':''}</div>`;
+    if(p&&p.alive){const sec=sv.sec[vp]||[];h+=`<div class="box ssec"><div class="lbl">Тайная информация · только для тебя</div>${sec.map(t=>`<p>${esc(t)}</p>`).join('')||'<p class="small mute">Сегодня ничего нового.</p>'}<p class="tiny mute">Решай сам(а): рассказать всем, соврать или промолчать.</p></div>`}
+    if(dl&&dl.d===S.day&&dl.a==null){const D=SDIL[dl.k],my=mine('dl',vp);h+=`<div class="box acc"><div class="lbl">Личная дилемма · никто не узнает</div><p>${esc(D.t.replace(/\{X\}/g,nm(dl.x)))}</p>${D.o.map((o,i)=>`<button class="opt ${my===i?'on':''}" data-act="sdl" data-v="${i}">${esc(o.t)}</button>`).join('')}${my==null?'<p class="tiny mute">Ответь, прежде чем идти дальше.</p>':''}</div>`}
+    return h+sRadioBox(vp)+sRadioShow()}
+  if(ph==='sevent'){const e=sEv(),my=mine('ev',vp),A=alive();const cnt=e.o.map((_,i)=>A.filter(q=>(q.pid===vp?my:S.inp[q.pid]?.ev)===i).length);
+    h+=narr(`Событие · день ${S.day}`,`<h3 style="margin:2px 0 6px">${esc(e.t)}</h3><p>${esc(e.x)}</p>`);
+    h+=`<div class="box"><div class="lbl">Решаем вместе · старший дня: ${esc(nm(sv.leadPid))}</div>${e.o.map((o,i)=>{const ok=sOptOk(o);return `<button class="opt ${my===i?'on':''}" ${ok&&p&&p.alive?`data-act="sev" data-v="${i}"`:'disabled'}><b>${esc(o.t)}</b>${o.need?`<span class="tiny mute"> · нужно: ${Object.entries(o.need).map(([k,v])=>SRES[k].toLowerCase()+' '+v).join(', ')}</span>`:''}${o.prof?`<span class="tiny mute"> · нужен ${SPROF[o.prof].n.toLowerCase()}</span>`:''}${cnt[i]?`<span class="chip" style="float:right">${cnt[i]}</span>`:''}</button>`}).join('')}<p class="tiny mute">Обсудите вслух, что знает каждый. При ничьей решает ${sProfAlive('psy')?'учитель':'старший дня'}.</p>${waitList()}</div>`;
+    return h+sRadioBox(vp)+sRadioShow()}
+  if(ph==='splan'){const r=sv.evRes,my=mine('pl',vp),up=mine('up',vp);
+    if(r)h+=narr(`${r.t}: ${r.o}`,`<p>${esc(r.r)}</p>${r.how?`<p class="tiny mute">${esc(r.how)}</p>`:''}${r.eff.length?`<div class="sfx">${r.eff.map(e=>`<span class="chip acc cwrap">${esc(e)}</span>`).join('')}</div>`:''}`);
+    if(p&&p.alive){const B=(v,t,d,dis)=>`<button class="opt ${my===v?'on':''}" ${dis?'disabled':`data-act="spl" data-v="${v}"`}><b>${esc(t)}</b>${d?`<span class="tiny mute" style="display:block">${esc(d)}</span>`:''}</button>`;
+      h+=`<div class="box"><div class="lbl">Чем ты занят(а) сегодня</div><p class="small mute">Договоритесь вслух. Выбор можно менять, пока не выбрали все.</p>
+      <div class="lbl" style="margin-top:6px">Вылазка</div>${sMap(vp,my)}
+      <div class="lbl" style="margin-top:6px">В лагере</div>${B('guard','Дежурить ночью',p.prof==='hunt'?'Ты стоишь за двоих.':'Каждый дежурный +1 к обороне.')}${B('rest','Отдыхать','+1 здоровья тебе'+(p.prof==='psy'?', Дух +1':'')+'.')}
+      ${alive().filter(q=>q.pid!==vp).map(q=>B('heal:'+q.pid,'Лечить: '+q.name+' ('+q.hp+'/'+SMAXHP+')',p.prof==='doc'?'+2 здоровья без лекарств.':sv.res.meds?'+2, уйдёт 1 лекарство.':'Лекарств нет: только +1.',q.hp>=SMAXHP)).join('')}
+      <div class="lbl" style="margin-top:6px">Мастерская</div>${Object.entries(SCRAFT).filter(([k])=>sCraftOk(k,p)).map(([k,cr])=>{const cost=sCost(k,p),ok=Object.entries(cost).every(([q,n])=>sv.res[q]>=n);return B('craft:'+k,cr.n+' · '+(Object.entries(cost).map(([q,n])=>SRES[q].toLowerCase()+' '+n).join(', ')||'бесплатно'),cr.d,!ok)}).join('')}
+      ${Object.entries(SCRAFT).filter(([k,cr])=>cr.need&&!cr.need.includes(p.prof)&&!(k==='radio'&&sHas('radio'))&&!(k==='veh'&&sHas('veh'))).map(([k,cr])=>`<p class="tiny mute">«${esc(cr.n)}» может сделать только ${cr.need.map(x=>SPROF[x].n.toLowerCase()).join(' или ')}.</p>`).join('')}
+      ${p.skill?'':`<div class="lbl" style="margin-top:6px">Умение · один раз</div>${B('skill',SPROF[p.prof].sk,SPROF[p.prof].skd)}`}
+      ${p.pocket.some(i=>i==='aid'||i==='choc')?`<div class="lbl" style="margin-top:6px">Карман · можно вдобавок</div>${p.pocket.map((i,ix)=>i==='aid'?`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small">Аптечка (+2):</span>${alive().map(q=>`<button class="btn sm ${up&&up.i===ix&&up.t===q.pid?'pri':'ghost'}" data-act="sup" data-v="${ix}|${q.pid}">${esc(q.pid===vp?'себе':q.name)}</button>`).join('')}</div>`:i==='choc'?`<button class="btn sm ${up&&up.i===ix?'pri':'ghost'}" data-act="sup" data-v="${ix}|${vp}">Съесть шоколад (+1)</button>`:'').join('')}${up?'<button class="btn sm ghost" data-act="sup" data-v="">Отменить</button>':''}`:''}
+      ${waitList()}</div>`}
+    else h+=`<div class="box"><div class="lbl">Карта</div>${sMap(vp,null)}</div>`;
+    return h+sRadioBox(vp)+sRadioShow()}
+  if(ph==='sday'){const R=sv.dayRes;let x='';
+    R.skill.forEach(t=>x+=`<p class="small">${esc(t)}</p>`);
+    R.locs.forEach(l=>{x+=`<div class="sres1"><b>${esc(l.n)}</b> · ${esc(l.who.join(', '))} · ${l.ok?'удачно':'<span style="color:var(--red)">провал</span>'} <span class="tiny mute">(опасность ${l.dg}, сила ${l.pow})</span><br><span class="small">Принесли: ${esc(l.loot)}. ${esc(l.hurt)}</span>${l.lines.map(t=>`<p class="small sacc">${esc(t)}</p>`).join('')}</div>`});
+    if(!R.locs.length)x+='<p class="small mute">Сегодня на вылазку никто не ходил.</p>';
+    [...R.craft,...R.heal,...R.pocket,...R.misc].forEach(t=>x+=`<p class="small">${esc(t)}</p>`);x+=`<p class="small"><b>${esc(R.food)}</b></p>`;if(R.deaths.length)x+=`<p><b>${esc(R.deaths.join(' '))}</b></p>`;
+    h+=narr(`Итоги дня ${S.day}`,x);if((R.priv||{})[vp])h+=`<div class="box ssec"><div class="lbl">Только тебе</div>${R.priv[vp].map(t=>`<p>${esc(t)}</p>`).join('')}</div>`;
+    h+=`<div class="box"><p class="small">Скоро ночь. Ночью все молчат: каждый выбирает сам, без обсуждения.${sFin()?' <b>Это последняя ночь — финальная оборона.</b>':''}</p></div>`;return h}
+  if(ph==='snight'){const sc=sScene(),my=mine('nx',vp);
+    h+=`<div class="narr snight"><div class="k">${sFin()?'Последняя ночь':'Ночь '+S.day} · не разговаривайте</div><h3 style="margin:2px 0 6px">${esc(sc.t)}</h3><p>${esc(sc.x)}</p></div>`;
+    if(p&&p.alive)h+=`<div class="box">${sc.o.map((o,i)=>`<button class="opt ${my===i?'on':''}" data-act="snx" data-v="${i}"><b>${esc(o.t)}</b></button>`).join('')}<p class="tiny mute">Выбор тайный. Что победит, решает большинство, но некоторые поступки срабатывают, даже если так сделал кто-то один.</p>${waitList()}</div>`;
+    else h+='<div class="box"><p class="small mute">Живые решают, что делать. Ты слушаешь эфир.</p></div>';return h}
+  if(ph==='sexit'){const ex=sExits(),my=mine('ex',vp),A=alive();
+    h+=narr('Рассвет · выход',`<p>Ночь позади. Пора выбираться. Что у вас есть:</p><ul class="small"><li>${sHas('called')?`Вертолёт прилетит. Мест: ${sSeats()}${sSeats()<A.length?', на всех не хватит':', хватит всем'}.`:'Связи со спасателями нет: вертолёта не будет.'}</li><li>${sHas('veh')?(sv.res.fuel>=2?`${c.vehN} на ходу, топлива хватит.`:`${c.vehN} на ходу, но топлива меньше 2.`):'Транспорта нет.'}</li><li>Пешком можно уйти всегда. Это стоит здоровья: еды сейчас ${sv.res.food}, вас ${A.length}${sHas('early')?', вы подготовились заранее':''}${A.some(q=>q.pocket.includes('map'))?', у кого-то есть карта':''}.</li></ul>`);
+    if(p&&p.alive)h+=`<div class="box"><div class="lbl">Как выбираемся · голосование</div>${ex.map(e=>{const n=A.filter(q=>(q.pid===vp?my:S.inp[q.pid]?.ex)===e).length;return `<button class="opt ${my===e?'on':''}" data-act="sex" data-v="${e}"><b>${esc(c.exits[e])}</b>${n?`<span class="chip" style="float:right">${n}</span>`:''}</button>`}).join('')}${waitList()}</div>`;return h}
+  if(ph==='sseat'){const my=mine('st',vp),A=alive();h+=narr('Мест меньше, чем людей',`<p>Пилот показывает на пальцах: ${sSeats()}. Вас ${A.length}. Одному придётся остаться и ждать второго рейса.${sHas('veh')&&sv.res.fuel>=2?` Оставшийся сможет уехать на транспорте.`:' Никто не знает, будет ли второй рейс.'}</p>`);
+    if(p&&p.alive)h+=`<div class="box"><button class="opt ${my==='me'?'on':''}" data-act="sst" data-v="me"><b>Я останусь</b><span class="tiny mute" style="display:block">Если вызовется хоть один доброволец, останется он. +3 очка за поступок.</span></button><div class="lbl" style="margin-top:8px">Или голосую, кто останется</div>${A.filter(q=>q.pid!==vp).map(q=>`<button class="opt ${my===q.pid?'on':''}" data-act="sst" data-v="${esc(q.pid)}">${esc(q.name)} <span class="tiny mute">${SPROF[q.prof].n} · ${q.hp}/${SMAXHP}</span></button>`).join('')}${waitList()}</div>`;return h}
+  if(ph==='end'){const F=S.final,w=S.win;const rows=S.players.slice().sort((a,b)=>(F.pts[b.pid]||0)-(F.pts[a.pid]||0));
+    return h+`<div class="win ${w.side==='town'?'town':'maf'}"><h1>${w.side==='town'?'Вы выбрались':'Группа не выжила'}</h1><p>${esc(w.why)}</p></div><div class="narr"><div class="k">Эпилог</div><p>${esc(F.story)}</p>${F.lines.map(t=>`<p class="small">${esc(t)}</p>`).join('')}</div>
+    <div class="box"><div class="lbl">Итоги</div>${rows.map(q=>`<div class="pl"><span class="av">${esc(q.name.slice(0,1).toUpperCase())}</span><span class="nm"><b>${esc(q.name)}</b><span class="tiny mute">${SPROF[q.prof].n} · ${F.evac.includes(q.pid)?'спасён(а)':q.alive?'остался(лась)':'погиб(ла)'} · цель ${F.goals[q.pid]?'выполнена':'нет'}: ${esc(sGoalText(q,true))}</span></span><b>${F.pts[q.pid]||0}</b></div>`).join('')}
+    ${F.awards.length?`<div class="lbl" style="margin-top:10px">Награды</div>${F.awards.map(a=>`<p class="small"><b>${esc(a.k)}</b> — ${esc(nm(a.pid))}: ${esc(a.t)}</p>`).join('')}`:''}<p class="tiny mute">Очки: спасся +4, тайная цель +3, доброволец +3, сообщения по рации после гибели до +3, личные решения.</p></div>
+    <div class="row"><button class="btn" data-act="sharecard">Поделиться итогами</button></div>${statsHtml('coop')}`}
+  return h}
+function sDossier(vp){const c=SVCAMP();return `${vp&&S.sv?sCard(vp,true):''}<div class="box"><div class="lbl">Мои записи</div>${((S.sv&&S.sv.notes[vp])||[]).slice().reverse().map(n=>`<p class="small"><span class="mute">День ${n.d}.</span> ${esc(n.t)}</p>`).join('')||'<p class="small mute">Пока пусто.</p>'}</div><div class="box"><div class="lbl">Хроника</div>${S.chron.map(x=>`<p class="small"><span class="mute">${x.d?'День '+x.d+'.':''}</span> ${esc(x.t)}</p>`).join('')}</div>`}
+function sRules(){return `<details class="box"><summary>Правила за минуту</summary><ul class="rules small">
+<li>Все в одной команде, предателей нет. Нужно продержаться выбранное число дней и выбраться. Цель по очкам у каждого своя.</li>
+<li><b>Утро.</b> Каждый получает тайную информацию: правду о сегодняшнем событии или наводку по карте. Делиться ею или нет, решаешь сам(а). Иногда утром приходит личная дилемма.</li>
+<li><b>Событие.</b> История ставит выбор. Голосуют все живые. У вариантов есть скрытые последствия, и узнать их можно только из чужих наводок.</li>
+<li><b>План дня.</b> Каждый выбирает дело: вылазка в одно из мест на карте, дежурство, лечение, отдых, мастерская или умение профессии. На вылазке сила отряда (число людей, охотник +2) против опасности места. Если отряд слабее, все ранены.</li>
+<li><b>Мастерская.</b> Ловушки и укрытие помогают ночью. Рацию нужно собрать и отнести в высокое место, тогда прилетит вертолёт. Починенный транспорт плюс 2 топлива — ещё один выход.</li>
+<li><b>Ночь.</b> Не разговаривайте. Каждый тайно реагирует на ночную сцену. Потом опасность сравнивается с обороной: дежурные, ловушки, половина укрытия, факелы. Если опасность выше, кто-то ранен.</li>
+<li><b>Здоровье.</b> У каждого 3. На нуле — смерть навсегда, но погибший остаётся голосом по рации: видит правду и раз в день отправляет живым одно сообщение. Еда тратится каждый вечер. Если еды нет, все теряют здоровье.</li>
+<li><b>Финал.</b> Вертолёт (если вызвали; места может не хватить на всех), транспорт или пешком. Очки: спасся +4, тайная цель +3, остался добровольцем +3.</li></ul></details>`}
+function sBar(){const ph=S.phase,p=P(me.pid),my=mine('go',me.pid);let lab='',btn='';
+  const L={sdeal:'Раздача',sintro:'Пролог',smorn:'Утро',sevent:'Событие',splan:'План дня',sday:'Итоги дня',snight:'Ночь',sexit:'Выход',sseat:'Кто остаётся'}[ph]||'';
+  if(S_ADV.includes(ph)){lab=`<b>${L}</b>Дальше, когда готовы все (или большинство через 25 с): ${goN()}/${pool().length}`;const dl=S.sv.dil[me.pid];const blk=ph==='smorn'&&dl&&dl.d===S.day&&dl.a==null&&mine('dl',me.pid)==null;if(p&&p.alive)btn=`<button class="btn ${my?'':'pri'}" data-act="go" ${my||blk?'disabled':''}>${my?'Жду других':blk?'Сначала дилемма':ph==='sday'?'Наступает ночь':ph==='smorn'?'К событию':'Дальше'}</button>`}
+  else{const n=sNeed();lab=`<b>${L}</b>Сделали выбор: ${n?n.filter(([q,k])=>has(q,k)).length+'/'+n.length:''}`;if(p&&p.alive&&ph!=='sdeal'&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}
+  return `<div class="hostbar"><div class="in"><div class="lab">${lab}</div>${btn}</div></div>`}
+function sLobby(){const host=isHost;const L=S.svlen||7,c=SVC[S.camp]||SVC.zone;
+  return `<div class="box"><div class="lbl">Длина партии</div><div class="row" style="gap:6px">${SLEN.map(n=>`<button class="btn sm ${L===n?'pri':'ghost'}" ${host?`data-act="slen" data-v="${n}"`:'disabled'}>${n} дней</button>`).join('')}</div><p class="tiny mute">${L===5?'Около 40 минут.':L===7?'Около часа.':'Полтора часа и больше: долгая кампания.'}${host?'':' Выбирает создатель.'}</p></div>
+  <div class="box"><div class="lbl">${esc(c.title)}</div><p class="small">${esc(c.intro)}</p></div>`}
+function survStrip(sel,act){return `<div class="strip">${Object.values(SVC).map(x=>`<button class="sc ${sel===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="${act}" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span><span class="tx"><small>${esc(x.sub)}</small><h3>${esc(x.title)}</h3></span></button>`).join('')}</div>`}
+function survHome(g){const c=SVC[ui.camp]||SVC.zone;return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
+  <div class="hero"><h1><span>Выживание</span></h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
+  <div class="lbl">Кампании</div>${survStrip(c.id,'pickCampHome')}
+  <div class="box acc"><h3>${esc(c.title)}</h3><p class="small mute">${esc(c.sub)}</p><p>${esc(c.intro)}</p><p class="small"><b>Как выбраться:</b> ${esc(Object.values(c.exits).join(' · '))}</p></div>
+  <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Например, Куаныш" value="${esc(me.name)}" autocomplete="off">
+  ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
+  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Создать игру</button></div>
+  <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
+  <p class="tiny mute">Каждый играет со своего телефона: у всех тайная информация. Надёжнее всего, когда все в одном Wi‑Fi.</p></div>
+  <details class="box"><summary>Статистика: ${esc(g.t)}</summary>${statsHtml('coop')}</details>${sRules()}`}
+function sShareText(){const F=S.final,c=SVCAMP();return `Выживание · ${c.title} · ${S.sv.len} дней\n${S.win.side==='town'?'Выбрались':'Не выжили'}: ${S.win.why}\n`+S.players.map(p=>`${p.name} (${SPROF[p.prof].n}) — ${F.evac.includes(p.pid)?'спасён(а)':p.alive?'остался(лась)':'погиб(ла)'}, ${F.pts[p.pid]||0} оч.`).join('\n')+'\n'+location.origin+location.pathname+'#survive'}
+
 /* ---------- версия и обновления ---------- */
 const CHANGELOG=[
+ {v:'2.0',d:'29.11.2026',t:'Новое Выживание',i:['Выживание переписано с нуля: сюжетная кампания с главами, цепочками событий и несколькими концовками. Мафии в режиме больше нет.','Три кампании: «Красная зона» (карантин в городе), «Ледяной перегон» (поезд в тайге в −42), «Большая вода» (наводнение, торговый центр).','Длина партии в лобби: 5, 7 или 10 дней.','Каждое утро у каждого игрока своя тайная информация: правда о скрытых последствиях события или наводка по карте. Делиться или нет — решаете сами.','Тайная цель у каждого и личные дилеммы, о которых никто не узнает. Очки за цель и за решения.','Карта района: вылазки в разные места, опасность меняется каждый день. Мастерская: ловушки, укрытие, факелы, бинты, рация и починка транспорта.','8 профессий с умениями: врач, инженер, охотник, разведчик, завхоз, связист, механик, учитель.','Ночные сцены: все молчат и тайно выбирают реакцию. Угроза растёт с каждым днём, последняя ночь — оборона.','Смерть навсегда, но погибший остаётся «голосом по рации»: видит правду и раз в день отправляет живым сообщение.','Финал с дилеммой: вертолёт (мест может не хватить — кто останется?), транспорт или пешком.']},
  {v:'1.9',d:'29.11.2026',t:'Статистика и окно обновлений',i:['Окно «Что нового»: версия сайта и список изменений. Открывается кнопкой с номером версии вверху любой страницы.','Главное меню: общий рейтинг компании по всем играм и последние партии видны сразу, без разворачивания. Пустые таблицы больше не показываются.','Выживание: из правил, описания и хроники убраны упоминания мафии.']},
  {v:'1.8',d:'28.11.2026',t:'Детектив: дело «Белая сестра»',i:['Новое дело №73 «Белая сестра»: убийство в старом санатории в новогоднюю ночь.','Допросы всех семерых участников лежат на общей доске с первой минуты.','Новая механика: повторные допросы, которые открываются только с уликой против человека.','У дела свой звук: метель, скрип, капли, лязг старого лифта.']},
  {v:'1.7',d:'28.11.2026',t:'Звук',i:['Своя атмосфера для каждого дела Детектива и каждой комнаты Побега: тайга, глубина, тюрьма, часы, озеро, старый дом.','События со звуком: обходы охраны в Алькатрасе, скачки давления в Посейдоне, ночи в Детективе.','Покер: звуки раздачи, карт, фишек, чека, фолда, выигрыша и сигнал «ваш ход».','Новые звуки для сценариев Мафии, Классики и Самозванца.']},
@@ -2929,7 +3565,7 @@ function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal" data-act=
   <p class="tiny mute" style="margin-top:12px">С каждым обновлением номер версии растёт, а здесь появляется список изменений.</p></div></div>`}
 
 /* ---------- share card ---------- */
-async function shareCard(){if(!S||!S.win)return;if(PK()||IM()){const txt=PK()?pShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function shareCard(){if(!S||!S.win)return;if(PK()||IM()||SV()){const txt=PK()?pShareText():SV()?sShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=s.bg;x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,0,50,W/2,0,900);gr.addColorStop(0,s.acc+'55');gr.addColorStop(1,'transparent');x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.fillStyle=s.acc;x.font='bold 44px Manrope, sans-serif';x.fillText((COOP()?'ВЫЖИВАНИЕ':'МАФИЯ: ВЫЖИВАНИЕ')+' · '+s.title.toUpperCase(),70,110);
   const t=COOP()?(S.win.side==='town'?'Мы выжили':'Группа не выжила'):S.win.side==='town'?'Выжившие победили':S.win.side==='man'?'Маньяк победил':s.roles.maf.pl+' победили';
@@ -2953,7 +3589,7 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   const app=$('#app');if(!app)return;
   if(pDown){pPend=true;return}
   const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart;
-  const s=(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
+  const s=SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
   let h;
   if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=gameView();
   document.body.classList.toggle('night',!!S&&S.phase==='night');
@@ -3001,7 +3637,7 @@ function hubView(){
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
   <p class="tiny mute">Код сам приведёт в нужную игру.</p></div>
   ${hubStats()}`}
-function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
+function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='surv')return survHome(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
   return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1>${isC?'<span>Выживание</span>':'Мафия:<br><span>Выживание</span>'}</h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
   <div class="lbl">Истории</div>
@@ -3034,13 +3670,13 @@ function lobbyView(){const s=sc(),host=isHost||S.local;
   ${S.players.map(p=>`<div class="pl"><span class="av">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="nm"><b>${esc(p.name)}${p.pid===me.pid&&!S.local?' (вы)':''}</b>${!S.local&&p.pid===S.hostPid?'<span class="tiny mute">создатель · играет как все</span>':''}${!S.local&&isHost&&p.pid!==me.pid&&!onlinePids().has(p.pid)?'<span class="tiny" style="color:#ff8a90">не в сети</span>':''}</span>${host&&p.pid!==S.hostPid?`<button class="btn sm ghost" data-act="kick" data-v="${esc(p.pid)}">Убрать</button>`:''}</div>`).join('')}
   ${S.local?`<div class="row"><input id="addn" maxlength="20" placeholder="Имя игрока" style="flex:1 1 160px" autocomplete="off"><button class="btn" data-act="addLocal">Добавить</button></div>`:''}
   </div></div><div class="lobb">
-  ${SVM()&&!S.local?`<div class="box"><div class="lbl">${ES()?'Комната':DT()?'Дело':BK()?'Катастрофа':'Сценарий'} · голосование</div><p class="small mute">${S.svLock?'Создатель выбирает сам. Голоса не учитываются.':'Тапните, во что хотите играть. Побеждает больше голосов, при ничьей — жребий. Создатель может начать в любой момент.'}</p>${!S.svLock&&svLeader().bv?`<p class="small">Лидирует: <b>${esc(svLeader().best.map(svTitle).join(' / '))}</b> · ${svLeader().bv} гол.</p>`:''}${S.svLock?(isHost?(ES()?erStrip(S.room,'pickRoom'):DT()?dcStrip(S.dcase,'pickDcase'):BK()?catStrip(S.cat,'pickCat'):scenStrip(S.scen,'pickScen')):''):svStrip()}${isHost?`<button class="btn sm ghost" data-act="svLock">${S.svLock?'Вернуть голосование':'Выбрать самому, без голосования'}</button>`:''}</div>`:''}
+  ${SVM()&&!S.local?`<div class="box"><div class="lbl">${SV()?'Кампания':ES()?'Комната':DT()?'Дело':BK()?'Катастрофа':'Сценарий'} · голосование</div><p class="small mute">${S.svLock?'Создатель выбирает сам. Голоса не учитываются.':'Тапните, во что хотите играть. Побеждает больше голосов, при ничьей — жребий. Создатель может начать в любой момент.'}</p>${!S.svLock&&svLeader().bv?`<p class="small">Лидирует: <b>${esc(svLeader().best.map(svTitle).join(' / '))}</b> · ${svLeader().bv} гол.</p>`:''}${S.svLock?(isHost?(SV()?survStrip(S.camp,'pickCamp'):ES()?erStrip(S.room,'pickRoom'):DT()?dcStrip(S.dcase,'pickDcase'):BK()?catStrip(S.cat,'pickCat'):scenStrip(S.scen,'pickScen')):''):svStrip()}${isHost?`<button class="btn sm ghost" data-act="svLock">${S.svLock?'Вернуть голосование':'Выбрать самому, без голосования'}</button>`:''}</div>`:''}
   ${BK()?(S.local?catStrip(S.cat,'pickCat'):'')+catDetail(S.cat):''}
   ${ES()&&S.local?`<div class="lbl">Комната — выберите</div>${erStrip(S.room,'pickRoom')}`:''}
   ${DT()&&S.local?`<div class="lbl">Дело — выберите</div>${dcStrip(S.dcase,'pickDcase')}`:''}
-  ${!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
-  ${PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
-  ${BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
+  ${!SV()&&!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
+  ${SV()?sLobby():PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
+  ${SV()||BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
   ${scenDetail(S.scen,S.mode)}`}
   <button class="btn ghost" data-act="leave" style="width:100%">Выйти из комнаты</button></div></div>`;
   return h}
@@ -3097,13 +3733,14 @@ function netBanner(){return (!S||S.local||isHost||!net.status)?'':`<div class="b
 function gameView(){return gCols(gameViewRaw())}
 function gCols(x){if(ui.tab==='rules')x=x.replace(/<details class="box">/g,'<details class="box" open>');const i=x.indexOf('<!--body-->');if(i<0)return x;const head=x.slice(0,i);let body=x.slice(i+11);const side=[];body=body.replace(/<!--side-->([\s\S]*?)<!--\/side-->/g,(m,c)=>{side.push(c);return ''});
   return head+(side.length?`<div class="gcols"><div class="gmain">${body}</div><aside class="gside">${side.join('')}</aside></div>`:`<div class="gsolo">${body}</div>`)}
-function gameViewRaw(){const vp=viewPid();let h=(PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
+function gameViewRaw(){const vp=viewPid();let h=(SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
   h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':'Досье'}</button><button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
-  if(ui.tab==='dos')return h+(PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
+  if(ui.tab==='dos')return h+(SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
   if(ui.tab==='stats')return h+statsHtml();
-  if(ui.tab==='rules')return h+(PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
+  if(ui.tab==='rules')return h+(SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
   if(S.local&&S.lq&&S.lq.i<S.lq.q.length&&!S.lq.show){const pid=S.lq.q[S.lq.i];
     return h+`<div class="pass"><p class="mute">${esc({deal:'Раздача карт',mission:'Тайный выбор отряда',night:'Ночь',reveal:'Раскрытие карт'}[S.phase]||'')} · ${S.lq.i+1} из ${S.lq.q.length}</p><p>Передай телефон</p><div class="nmx">${esc(nm(pid))}</div><button class="btn pri" data-act="lqShow">Я ${esc(nm(pid))} — показать</button><p class="tiny mute">Остальные отворачиваются</p></div>`}
+  if(SV()){h+=sPhase(vp);if(vp&&P(vp)&&S.sv&&!['sdeal','end'].includes(S.phase))h+='<!--side-->'+sCard(vp)+'<!--/side-->';return h}
   if(PK())return h+pPhase(vp);
   if(IM())return h+iPhase(vp);
   const me_=P(vp);
@@ -3145,7 +3782,7 @@ function phaseView(vp){const s=sc(),ph=S.phase,me_=P(vp),al=me_&&me_.alive;
       if(S.local&&my)h+=`<button class="btn pri" style="width:100%" data-act="lqNext">Скрыть и передать дальше</button>`}
     else h+=`<p class="mute">Отряд в деле. Остальные ждут.</p>`;
     return h+(S.local?'':waitList())}
-  case 'cres':{const r=S.crisis.res;return `<div class="narr"><div class="k">Итог кризиса</div><p>${esc(r.r)}</p>${r.full!=null?`<p><b style="color:${r.okc?'#7fe0a8':'#ff8a90'}">${r.okc?'Вылазка удалась':'Вылазка провалилась'}. Выложились полностью: ${r.full} из ${S.crisis.team.length}</b></p>`:''}${r.sab!==null?`<p><b style="color:${r.sab?'#ff8a90':'#7fe0a8'}">Саботажей в отряде: ${r.sab}</b>${r.sab?` — среди ${esc(S.crisis.team.map(nm).join(', '))} есть предатель.`:''}</p>`:''}<div class="inv">${r.eff.map(e=>`<span class="chip acc wrap">${esc(e)}</span>`).join('')}</div></div>${micPanel()}`}
+  case 'cres':{const r=S.crisis.res;return `<div class="narr"><div class="k">Итог кризиса</div><p>${esc(r.r)}</p>${r.full!=null?`<p><b style="color:${r.okc?'#7fe0a8':'#ff8a90'}">${r.okc?'Вылазка удалась':'Вылазка провалилась'}. Выложились полностью: ${r.full} из ${S.crisis.team.length}</b></p>`:''}${r.sab!==null?`<p><b style="color:${r.sab?'#ff8a90':'#7fe0a8'}">Саботажей в отряде: ${r.sab}</b>${r.sab?` — среди ${esc(S.crisis.team.map(nm).join(', '))} есть предатель.`:''}</p>`:''}<div class="inv">${r.eff.map(e=>`<span class="chip acc cwrap">${esc(e)}</span>`).join('')}</div></div>${micPanel()}`}
   case 'discuss':return `<div class="narr"><div class="k">Обсуждение · день ${S.day}</div><p>${COOP()?'Решите, кто ночью дежурит, кто лечит раненых, кто идёт искать припасы. Отыгрывайте своих персонажей: спорьте, торгуйтесь, рассказывайте истории.':`Кто из вас ${esc(s.roles.maf.n.toLowerCase())}? Оправдывайтесь, обвиняйте, вспоминайте, кто был в отряде.`}</p></div><div class="timer" id="tmr">--:--</div>${micPanel()}`;
   case 'vote':{const my=mine('vote',vp),tally={};Object.entries(S.inp).forEach(([pid,o])=>{if(o.vote)(tally[o.vote]=tally[o.vote]||[]).push(nm(pid))});const lastV=S.votes[S.votes.length-1];
     let h=`<div class="narr"><div class="k">Голосование · день ${S.day}</div><p>${S.local?'Голосуйте поднятием рук, затем отметьте, кого изгоняете.':'Голосование открытое — видно, кто за кого. Под каждым — его ключевые слова.'}</p></div>`;
@@ -3169,7 +3806,7 @@ function phaseView(vp){const s=sc(),ph=S.phase,me_=P(vp),al=me_&&me_.alive;
     if(doneAll)h+=`<p class="small mute" style="text-align:center">Выбор принят. ${S.local?'':'Положите телефон экраном вниз.'}</p>`;
     if(S.local){h+=privBox(vp);if(doneAll)h+=`<button class="btn pri" style="width:100%" data-act="lqNext">Скрыть и передать дальше</button>`}
     return h+(S.local?'':waitList())}
-  case 'morning':{const r=S.res;return `${huntBox(vp)}<div class="narr"><div class="k">Утро · день ${S.day}</div><p>${esc(r.text)}</p>${r.sus?`<p class="small">Больше всего ночных подозрений у <b>${esc(nm(r.sus.pid))}</b> (${r.sus.n}).</p>`:''}${r.nev&&r.nev.eff.length?`<div class="inv">${r.nev.eff.map(e=>`<span class="chip acc wrap">${esc(e)}</span>`).join('')}</div>`:''}</div>${S.day>=S.evac?`<div class="box acc"><b>Последний день.</b> ${COOP()?'Эвакуация утром. Продержитесь ещё одни сутки.':'Эвакуация вечером: если мафия останется среди вас, она улетит вместе со всеми.'}</div>`:''}${micPanel()}`}
+  case 'morning':{const r=S.res;return `${huntBox(vp)}<div class="narr"><div class="k">Утро · день ${S.day}</div><p>${esc(r.text)}</p>${r.sus?`<p class="small">Больше всего ночных подозрений у <b>${esc(nm(r.sus.pid))}</b> (${r.sus.n}).</p>`:''}${r.nev&&r.nev.eff.length?`<div class="inv">${r.nev.eff.map(e=>`<span class="chip acc cwrap">${esc(e)}</span>`).join('')}</div>`:''}</div>${S.day>=S.evac?`<div class="box acc"><b>Последний день.</b> ${COOP()?'Эвакуация утром. Продержитесь ещё одни сутки.':'Эвакуация вечером: если мафия останется среди вас, она улетит вместе со всеми.'}</div>`:''}${micPanel()}`}
   case 'end':{const w=S.win,F=S.final||{pts:{},goals:{},awards:[]};recordStats();
     if(COOP()){const rows=S.players.slice().sort((a,b)=>(F.pts[b.pid]||0)-(F.pts[a.pid]||0));return `<div class="win ${w.side==='town'?'town':'maf'}"><h1>${w.side==='town'?'Вы выжили':'Группа не выжила'}</h1><p>${esc(w.why)}</p></div>
     ${F.awards.length?`<div class="box acc"><div class="lbl">Награды</div>${F.awards.map(a=>`<p><b>${esc(a.k)}</b>: ${esc(nm(a.pid))}<br><span class="tiny mute">${esc(a.t)}</span></p>`).join('')}</div>`:''}
@@ -3245,6 +3882,7 @@ function playerBar(){const ph=S.phase,p=P(me.pid);let lab='',btn='';
     lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>Раздать карты</button>`}
   else if(ph==='end'){lab='<b>Партия окончена</b>'+(isHost?'Сыграть ещё раз тем же составом':'Новую партию запускает создатель');if(isHost)btn=`<button class="btn pri" data-act="again">Новая игра</button>`}
   else if(PK())return pBar();
+  else if(SV())return sBar();
   else if(IM()){lab=`<b>${PHN[ph]||''}</b>${ph==='play'?(P(me.pid)?.alive?'Ходите по отсекам, выполняйте задания':'Вы призрак — молчите'):''}${ph==='play'?'':ph==='meet'?'Говорите вслух':ph==='ivote'?'Голосуйте на экране':''}`}
   else if(ES()&&ph==='esc'){const R=ERR();lab=ePat()?`<b style="color:#ff6b80">${esc(R.evBar||'Обход охраны')}</b>Не трогайте замки`:`<b>Таймер идёт</b>Ответ может ввести любой. Ошибка −${R.wrongPen||30} с${R.maxWrong?' · '+S.esc.wrong+'/'+R.maxWrong:''}`}
   else{const can=p&&(ph==='deal'||p.alive),my=mine('go',me.pid);
@@ -3294,6 +3932,11 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const A={
   pickScenHome:v=>{ui.scen=v;render()},
   pickDcaseHome:v=>{ui.dcase=v;render()},
+  pickCampHome:v=>{ui.camp=v;render()},
+  pickCamp:v=>{if(!isHost)return;S.camp=v;ui.camp=v;commit()},
+  slen:v=>{if(!isHost||S.phase!=='lobby')return;S.svlen=+v;commit()},
+  sev:v=>send('ev',+v,me.pid),spl:v=>send('pl',v,me.pid),snx:v=>send('nx',+v,me.pid),sex:v=>send('ex',v,me.pid),sst:v=>send('st',v,me.pid),sdl:v=>send('dl',+v,me.pid),srd:v=>send('rd',v,me.pid),
+  sup:v=>{if(!v)return send('up',null,me.pid);const [i,t]=v.split('|');send('up',{i:+i,t},me.pid)},
   vopen:()=>{ui.vOpen=true;LS.set('maf.seenv',VERSION);render()},
   vclose:()=>{ui.vOpen=false;render()},
   pickRoomHome:v=>{ui.room=v;render()},
@@ -3384,7 +4027,7 @@ const A={
   toNight:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterVres();commit()},
   toDay:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterMorning();commit()},
   shot:v=>{const who=S.hunt&&S.hunt.pid;if(!who)return;if(S.local||isHost){if(input(who,'shot',v))commit()}else{send('shot',v,me.pid)}},
-  again:()=>{if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
+  again:()=>{if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
     if(IM()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.iopts;S=newState(code,loc);S.mode='imp';S.iopts=o;S.players=pl;S.kicked=k||[];ui.itask=null;ui.iwalk=null;commit();return}
     if(ES()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,rm=S.room;S=newState(code,loc);S.mode='esc';S.room=rm;S.players=pl;S.kicked=k||[];ui.ein={};ui.eDoc=null;ui.eLast=undefined;ui.eScare=undefined;commit();return}
     if(DT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,dc=S.dcase;S=newState(code,loc);S.mode='det';S.dcase=dc;S.players=pl;S.kicked=k||[];ui.dAcc={};ui.dDoc=null;commit();return}
