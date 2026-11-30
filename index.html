@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Вечер игр</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0d0f14">
 <meta name="description" content="Игры для компании: каждый со своего телефона, без регистрации и ведущего. Мафия, Бункер, Детектив, Побег из комнаты, Самозванец и другие.">
 <meta property="og:type" content="website">
@@ -203,6 +207,7 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .ehint{background:rgba(224,162,74,.08);border-left:3px solid var(--acc);padding:8px 10px;border-radius:6px;margin-top:8px}
 /* detective */
 .soonrel{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-top:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--a);color:var(--a)}.soonrel span{font-weight:800;font-size:18px}.gcard.soon .soonrel{opacity:1}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px}.brand img{width:56px;height:56px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.4);flex:none}
 .x3c.lk .pic{filter:grayscale(.5) brightness(.55)}.x3c .pic{position:relative}.x3lk{position:absolute;left:0;right:0;top:0;aspect-ratio:300/130;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#fff;font-size:13px;padding:0 10px;text-shadow:0 1px 4px #000}.x3lk span{font-size:20px;font-weight:800;color:var(--a)}.x3tip{display:none;color:var(--a);margin-top:4px}.x3c.lk:hover .x3tip,.x3c.lk:focus .x3tip{display:block}.x3note{color:var(--acc,#8fd3ff);padding:10px 12px;border:1px solid var(--line);border-radius:12px}.x3hub{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--a)}.x3hub i{display:none;font-style:normal;font-weight:400;color:var(--mute);margin-top:4px}.gcard:hover .x3hub i,.gcard:focus .x3hub i{display:block}
 .dcover{position:relative;background:linear-gradient(160deg,#2a2016,#17110b);border:1px solid #4a3a26;border-radius:16px;padding:22px 18px;margin:14px 0;color:#e9dcc1;overflow:hidden;box-shadow:inset 0 0 60px rgba(0,0,0,.6)}
 .dcover h1{font-family:'PT Mono',monospace;font-size:34px;line-height:1.05;margin:6px 0 10px;color:#f1e6cf}.dcover h1 span{font-size:22px;color:#d94a4a}
@@ -4379,6 +4384,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Date.now()<GAMES.colony.rel)&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.6',d:'01.12.2026',t:'Свой логотип',i:['У «Вечера игр» появился свой логотип: луна и игральный кубик на ночном небе. Он виден во вкладке браузера, рядом с названием на главной и на экране телефона, если добавить сайт на главный экран.']},
  {v:'3.5',d:'01.12.2026',t:'Колония: Стратегия — 16 декабря',i:['На карточке «Колония: Стратегия» появился обратный отсчёт: игра выйдет 16 декабря.']},
  {v:'3.4',d:'01.12.2026',t:'Новая обложка «Детектива 3D»',i:['У «Детектива 3D» новая обложка на главной: кадр из самой игры — ресторан из «Закрытого ужина» и заснеженная станция из «Девятого» в разрезе, как кукольный домик.','У карточки дела «Закрытый ужин» тоже теперь настоящий кадр из игры.']},
  {v:'3.3',d:'01.12.2026',t:'Трейлер дела «Девятый»',i:['У второго 3D-дела «Девятый» появился свой трейлер, снятый прямо в игре, без спойлеров. Чтобы посмотреть, выберите «Девятый» на странице «Детектива 3D».','Играть в «Девятый» можно будет с субботы, 5 декабря, 20:00. До этого кнопка «Открыть дело» для него заблокирована и показывает обратный отсчёт.']},
@@ -4473,7 +4479,7 @@ function bunkerHome(g){return `<button class="btn ghost sm" data-act="page" data
   <div class="sep"></div><div class="row"><button class="btn ghost" data-act="local">Один телефон на всех</button>${ui.resume==='bunker'?'<button class="btn ghost" data-act="localResume">Продолжить партию</button>':''}</div></div>
   <details class="box"><summary>Статистика: Бункер</summary>${statsHtml('bunker')}</details>${bRules()}`}
 function hubView(){
-  return `${vSeen()?'':`<button class="vbanner" data-act="vopen"><b>Обновление ${VERSION}</b> · ${esc(CHANGELOG[0].t)} <span>Что нового →</span></button>`}<div class="hero"><h1>${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
+  return `${vSeen()?'':`<button class="vbanner" data-act="vopen"><b>Обновление ${VERSION}</b> · ${esc(CHANGELOG[0].t)} <span>Что нового →</span></button>`}<div class="hero"><h1 class="brand"><img src="icon.svg" alt="" width="56" height="56">${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
   <div class="games">${['classic','mafia','survive','detective','det3d','bunker','escape','impostor','colony','poker'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${k==='det3d'&&x3Soon()?`<span class="x3hub" title="${esc(X3TIP)}">🔒 Новое дело «${esc(x3Soon().title)}» — в субботу, 5 декабря, в 20:00 · ${x3Left(x3Soon())}<i>${esc(X3TIP)}</i></span>`:''}${g.soon?(g.rel&&Date.now()<g.rel?`<span class="soonrel"><b>Выйдет 16 декабря</b><span>${x3Left(g)}</span></span>`:'<span class="chip" style="margin-top:8px">Скоро</span>'):`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
   <div class="box"><div class="lbl">Есть код от друзей?</div><input id="nm" maxlength="20" placeholder="Ваше имя" value="${esc(me.name)}" autocomplete="off" style="margin-bottom:8px">
   <div class="row"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn pri" data-act="join">Войти</button></div>
