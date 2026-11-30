@@ -260,6 +260,20 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .dbcard textarea,.dnote{width:100%;margin-top:8px;font:inherit;color:inherit;background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:8px}.dnote{min-height:55vh}
 .dbctl{display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap}.dbctl .dbst{flex:1}.dbev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.dbpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lnk{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
 .dbcard.st-sus{border-color:#ff8a5c}.dbcard.st-ali{border-color:#7fe0a8}.dbcard.st-out{opacity:.55}.dbcard.st-sus .dbst{background:#5a2416}.dbcard.st-ali .dbst{background:#1d4a32}
+#x3c{position:fixed;inset:0;z-index:0;display:none;background:#0b0d12}body.x3on #x3c{display:block}#x3lb{position:fixed;inset:0;pointer-events:none;z-index:1;display:none}body.x3on #x3lb{display:block}
+.x3lbl{position:absolute;left:0;top:0;font-size:12px;font-weight:700;color:#fff;background:rgba(10,12,18,.65);padding:2px 7px;border-radius:999px;white-space:nowrap;text-shadow:0 1px 2px #000}.x3lbl.me{background:color-mix(in srgb,var(--acc) 70%,#000)}.x3lbl.npc{background:rgba(60,40,20,.75);color:#ffe2b0}
+body.x3on #app{position:relative;z-index:2;pointer-events:none}body.x3on .wrap{max-width:none!important;padding:0!important}body.x3on .credit{display:none}
+.x3ui>*{pointer-events:auto}.x3top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(#0b0d12ee,#0b0d1200)}
+.x3tools{position:fixed;top:52px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}.x3tools .btn{min-width:120px}
+.x3feed{position:fixed;left:10px;top:56px;max-width:320px;pointer-events:none!important}.x3feed p{margin:3px 0;font-size:12px;color:#e8e2d6;background:rgba(10,12,18,.55);padding:3px 8px;border-radius:8px}
+.x3prompt{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x3prompt .btn{box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.x3load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,18,.85);padding:14px 18px;border-radius:14px}
+.x3panel{position:fixed;left:12px;bottom:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:rgba(14,16,22,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.x3ph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.x3pb{overflow:auto;padding:10px 12px}.x3pb .box{margin:8px 0}
+.x3intro{position:fixed;inset:0;overflow:auto;background:rgba(5,6,9,.55);display:flex;justify-content:center;align-items:flex-start;padding:24px 12px}.x3card{width:min(640px,100%)}
+.x3full{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:56px 16px 16px}
+@media (max-width:700px){.x3tools{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);right:0;left:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0 6px}.x3tools .btn{min-width:0;padding:6px 9px;font-size:13px}
+ .x3feed{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);max-width:70vw}.x3panel{left:0;right:0;bottom:0;width:100%;max-height:72vh;border-radius:16px 16px 0 0}}
 /* ---------- desktop ---------- */
 .gcols,.gmain,.gside,.gsolo,.lobcols,.loba,.lobb,.egrid,.dqgrid{min-width:0}
 @media (hover:hover){.btn:not(:disabled):hover,.opt:not(:disabled):hover,.pl:hover,.sc:hover,.gcard:not(.soon):hover,.dtile:hover,.tabs button:hover{filter:brightness(1.12)}.gcard:not(.soon):hover{transform:translateY(-2px);transition:transform .15s}.dtile:hover{transform:rotate(0) translateY(-2px)}button:not(:disabled){cursor:pointer}}
@@ -308,6 +322,7 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 
 .dsvg{display:block;width:100%;height:auto;border-radius:4px;margin:8px 0 10px;filter:sepia(.25) contrast(1.05);box-shadow:0 3px 10px rgba(0,0,0,.35)}.dsvg.sm{width:120px;float:right;margin:0 0 8px 12px}
 </style>
+<script type="importmap">{"imports":{"three":"./d3/lib/three.module.min.js"}}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1022,7 +1037,7 @@ const nm=pid=>P(pid)?.name||'—';
 const crDef=()=>sc().cr[S.crisis.i];
 const teamSize=()=>Math.max(1,Math.min(alive().length,alive().length<=6?2:3));
 const COOP=()=>S&&S.mode==='coop';
-const minP=()=>(COOP()||SV())?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
+const minP=()=>(S&&S.mode==='x3')?1:(COOP()||SV())?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
 const SPEC={grd:{n:'Телохранитель',min:5,d:'Каждую ночь закрываешь собой одного игрока, но не себя. Если на него нападут, погибнешь ты, а он выживет.'},
 jur:{n:'Журналист',min:5,d:'Один раз за игру ночью расследуешь игрока, и утром всем публикуется, из мафии он или нет. Потом просто наблюдаешь.'},
 wit:{n:'Свидетель',min:5,d:'В начале игры ты кое-что видел(а): тебе тайно назовут двоих, и один из них точно из мафии. Дальше ты обычный мирный — решай, когда об этом рассказать.'},
@@ -1062,6 +1077,7 @@ function hostOpen(code){return new Promise((res,rej)=>{let done=false;const p=ne
     c.on('data',d=>onHostData(c,d));
     const gone=()=>{net.conns.delete(c.connectionId);render()};c.on('close',gone);c.on('error',gone)})})}
 function onHostData(c,d){if(!d||typeof d!=='object'||!S)return;let e=net.conns.get(c.connectionId);if(!e){e={c,pr:{}};net.conns.set(c.connectionId,e)}
+  if(d.t==='q'){if(Array.isArray(d.p)&&d.p.length===4&&e.pr&&e.pr.pid)x3pos[e.pr.pid]=d.p.map(Number);return}
   if(d.t==='p'&&d.p&&typeof d.p==='object'){e.pr=d.p;if(d.p.code!==S.code)return;if(handlePeer(e.pr))commit();else sendState(c)}}
 function sendState(c){try{if(c.open)c.send({t:'s',S})}catch(e){}}
 function broadcast(){for(const {c} of net.conns.values())sendState(c)}
@@ -1071,7 +1087,7 @@ function clientOpen(code){return new Promise((res,rej)=>{let done=false;const fa
   const go=()=>{const c=p.connect(PFX+code,{reliable:true,serialization:'json'});net.host=c;
     const to=setTimeout(()=>fail('timeout'),12000);
     c.on('open',()=>{clearTimeout(to);done=true;net.status='';net.last=Date.now();c.send({t:'p',p:myPres});res()});
-    c.on('data',d=>{net.last=Date.now();if(d&&d.t==='s')onRemote(d.S)});
+    c.on('data',d=>{net.last=Date.now();if(d&&d.t==='s')onRemote(d.S);else if(d&&d.t==='Q'&&X3C)X3C.remote(d.P)});
     c.on('close',()=>{if(net.host===c){net.status='Связь с телефоном создателя потеряна — переподключаюсь…';render();reconnectSoon()}});
     c.on('error',()=>{});};
   p.on('error',e=>{if(e&&e.type==='peer-unavailable')fail('nohost');else if(!done)fail(e&&e.type||'error');else{net.status='Связь: '+(e&&e.type);render();reconnectSoon()}});
@@ -1091,9 +1107,10 @@ const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'h
   colony:{t:'Колония: Стратегия',soon:1,min:3,pic:'hcol',acc:'#7ccf6a',bg:'#0f130c',sub:'Строй, торгуй, побеждай',d:'Стратегия на шестиугольном поле: добывайте ресурсы, стройте поселения и дороги, торгуйтесь друг с другом. Первый, кто наберёт 10 очков, побеждает.'},
   poker:{t:'Покер',mode:'pok',min:2,pic:'hpoker',acc:'#3fbf7f',bg:'#0b1410',sub:'Техасский холдем на игровые фишки',d:'Две закрытые карты на твоём телефоне, общие карты на столе, ставки кнопками. Банк, блайнды и комбинации считаются сами. Только игровые фишки, без денег.'},
   detective:{t:'Детектив',mode:'det',min:2,pic:'hdet',acc:'#d94a4a',bg:'#0d0b0a',sub:'Настоящее дело: документы, допросы, улики',d:'Кооперативное расследование в духе true crime. У каждого на телефоне свои документы: рапорты, дневники, допросы, экспертизы. Запрашиваете улики, взламываете коды, спорите. В конце каждый тайно называет виновного.'},
+  det3d:{t:'Детектив 3D',mode:'x3',min:2,pic:'hd3d',acc:'#e8a64a',bg:'#0d0a08',sub:'Ходите по месту преступления сами',d:'Расследование в 3D: каждый ходит своим персонажем по месту преступления, вместе осматриваете улики и сами допрашиваете подозреваемых, выбирая вопросы. Лучше всего на компьютере, на телефоне управление касанием.'},
   escape:{t:'Побег из комнаты',mode:'esc',min:2,pic:'hesc',acc:'#e0a24a',bg:'#0f0d0a',sub:'Сорок минут до полуночи',d:'Кооперативный квест на время. Улики разложены по телефонам: у тебя часы на стене, у друга — записка, без которой они ничего не значат. Коды, механизмы, шифры и последняя дверь.'}};
 function pageFromHash(){const h=(location.hash||'').slice(1);return GAMES[h]&&!GAMES[h].soon?h:'hub'}
-const pageOf=md=>md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
+const pageOf=md=>md==='x3'?'det3d':md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
 function setTitle(){try{document.title=S?GAMES[pageOf(S.mode)].t:ui.page!=='hub'?GAMES[ui.page].t:SITE}catch(e){}}
 function goPage(p){ui.page=p;ui.err='';try{if(p==='hub')history.replaceState(null,'',location.pathname+location.search);else location.hash=p}catch(e){}window.scrollTo(0,0);render()}
 function initNet(){
@@ -1106,7 +1123,7 @@ function initNet(){
 }
 
 /* ---------- engine (host) ---------- */
-function newState(code,local){return {v:1,mode:ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.dcase||'quiet',camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
+function newState(code,local){return {v:1,mode:ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='det3d'?'x3':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.page==='det3d'?'dinner':(ui.dcase||'quiet'),camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
 const ADV=['intro','cres','discuss','vres','morning','inv','dnight','eintro','sintro','smorn','sday'],WAIT=['deal','crisis','team','mission','vote','night','reveal','bvote','accuse','sevent','splan','snight','sexit','sseat'];
 const pool=()=>S.phase==='deal'?S.players:alive();
 const goN=()=>pool().filter(p=>S.inp[p.pid]?.go).length;
@@ -1157,14 +1174,14 @@ function validNa(pid,v){if(COOP()){if(['guard','rest','search'].includes(v))retu
   if(p.role==='doc')return v!==S.lastHeal;
   return v!==pid}
 const SVM=()=>SV()||BK()||COOP()||DT()||ES()||(S&&S.mode==='mafia');
-const svList=()=>SV()?Object.keys(SVC):ES()?Object.keys(EROOMS):DT()?Object.keys(DCASES):BK()?BCAT.map(x=>x.id):SCEN.map(x=>x.id);
-const svTitle=id=>id==='rnd'?'Случайно':((SV()?Object.values(SVC):ES()?Object.values(EROOMS):DT()?Object.values(DCASES):BK()?BCAT:SCEN).find(x=>x.id===id)||{}).title||id;
+const svList=()=>SV()?Object.keys(SVC):ES()?Object.keys(EROOMS):X3()?Object.keys(D3CASES):DT()?Object.keys(DCASES):BK()?BCAT.map(x=>x.id):SCEN.map(x=>x.id);
+const svTitle=id=>id==='rnd'?'Случайно':((SV()?Object.values(SVC):ES()?Object.values(EROOMS):X3()?Object.values(D3CASES):DT()?Object.values(DCASES):BK()?BCAT:SCEN).find(x=>x.id===id)||{}).title||id;
 function svTally(){const c={};Object.entries(S.sv||{}).forEach(([pid,v])=>{if(P(pid))c[v]=(c[v]||0)+1});return c}
 function svLeader(){const c=svTally();let best=[],bv=0;for(const [k,v] of Object.entries(c)){if(v>bv){bv=v;best=[k]}else if(v===bv)best.push(k)}return {best,bv,c}}
 function svResolve(){S.svNote='';if(S.local||S.svLock)return;const {best,bv}=svLeader();if(!bv)return;let pick=best[Math.floor(Math.random()*best.length)],note=best.length>1?'ничья, решил жребий':'';
   if(pick==='rnd'){const L=svList();pick=L[Math.floor(Math.random()*L.length)];note='выпал случайный вариант'}
   if(SV())S.camp=pick;else if(ES())S.room=pick;else if(DT())S.dcase=pick;else if(BK())S.cat=pick;else S.scen=pick;S.svNote=`Голосование выбрало: ${svTitle(pick)}${note?' ('+note+')':''}`}
-function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=SV()?Object.values(SVC).map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):ES()?Object.values(EROOMS).map(x=>({id:x.id,t:x.title,sub:ELV[x.lvl][0]+' · '+x.min+' мин',acc:x.acc,bg:x.bg,pic:x.pic})):DT()?Object.values(DCASES).map(x=>({id:x.id,t:x.title,sub:'Дело №'+x.no,acc:x.acc,bg:x.bg,pic:x.pic})):BK()?BCAT.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):SCEN.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.id}));
+function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=SV()?Object.values(SVC).map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):ES()?Object.values(EROOMS).map(x=>({id:x.id,t:x.title,sub:ELV[x.lvl][0]+' · '+x.min+' мин',acc:x.acc,bg:x.bg,pic:x.pic})):X3()?Object.values(D3CASES).map(x=>({id:x.id,t:x.title,sub:'Дело №'+x.no,acc:x.acc,bg:x.bg,pic:x.pic})):DT()?Object.values(DCASES).map(x=>({id:x.id,t:x.title,sub:'Дело №'+x.no,acc:x.acc,bg:x.bg,pic:x.pic})):BK()?BCAT.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.pic})):SCEN.map(x=>({id:x.id,t:x.title,sub:x.sub,acc:x.acc,bg:x.bg,pic:x.id}));
   const who=id=>Object.entries(S.sv||{}).filter(([pid,v])=>v===id&&P(pid)).map(([pid])=>P(pid).name);
   const chip=id=>{const w=who(id);return w.length?`<span class="svc ${L.best.includes(id)?'lead':''}">${w.length} · ${esc(w.map(n=>n.slice(0,1).toUpperCase()).join(''))}</span>`:''};
   return `<div class="strip">${items.map(x=>`<button class="sc ${my===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="svote" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span>${chip(x.id)}<span class="tx"><small>${esc(x.sub)}</small><h3>${esc(x.t)}</h3></span></button>`).join('')}</div>
@@ -1539,7 +1556,7 @@ function catDetail(id){const x=BCAT.find(c=>c.id===id)||BCAT[0];return `<div cla
 
 /* ---------- Мафия: Классика ---------- */
 const CL=()=>!!S&&S.mode==='classic';
-const DT=()=>!!S&&S.mode==='det';
+const DT=()=>!!S&&(S.mode==='det'||S.mode==='x3');const X3=()=>!!S&&S.mode==='x3';
 const CROLE={
  maf:{n:'Мафия',ic:'mask',cls:'maf',d:'Ночью вместе с мафией выбираете жертву. Днём притворяетесь мирным.'},
  don:{n:'Дон',ic:'mask',cls:'maf',d:'Глава мафии. Ночью голосуешь за жертву вместе со своими и отдельно ищешь Комиссара: проверяешь одного игрока.'},
@@ -1677,7 +1694,7 @@ function classicHome(g){return `<button class="btn ghost sm" data-act="page" dat
   <details class="box"><summary>Статистика: Мафия: Классика</summary>${statsHtml('classic')}</details>${cRules()}`}
 
 /* ---------- Детектив: механика ---------- */
-const DD=()=>DCASES[(S&&S.mode==='det'&&S.dcase)||ui.dcase]||DCASE;
+const DD=()=>(S&&S.mode==='x3')?(D3CASES[S.dcase]||D3CASE_DINNER):(!S&&ui.page==='det3d')?D3CASE_DINNER:DCASES[(S&&S.mode==='det'&&S.dcase)||ui.dcase]||DCASE;
 const dKnown=()=>{const d=S.det;return Object.keys(d.owned).concat(d.board)};
 const dCanSee=(id,vp)=>{const d=S.det;return S.local||d.board.includes(id)||d.owned[id]===vp};
 const dHas=id=>dKnown().includes(id);
@@ -1687,14 +1704,14 @@ function dStart(){const C=DD(),n=S.players.length;
   const st=Object.entries(C.docs).filter(([,d])=>d.start&&d.start!=='board').map(([k])=>k);
   Object.entries(C.docs).forEach(([k,d])=>{if(d.start==='board')S.det.board.push(k)});
   const ps=shuf(S.players.map(p=>p.pid));shuf(st).forEach((k,i)=>{S.det.owned[k]=ps[i%ps.length];if(S.local)S.det.board.push(k)});
-  S.players.forEach(p=>{p.alive=true;p.role='inv'});
+  S.players.forEach(p=>{p.alive=true;p.role='inv'});if(C.ql){S.det.ql=C.ql;S.det.ll=C.ll||0}
   S.day=1;S.log=[];S.chron=[];S.priv={};S.votes=[];S.missions=[];S.win=null;S.res=null;S.final=null;S.meters={a:1,b:1,c:1};S.inv={};
   chron(`Дело №${C.no} «${C.title}» открыто. Следственная группа: ${n} чел.`);
   setPhase('intro')}
 function dRound(){const d=S.det;d.round++;d.ap=d.apMax;d.fails={};S.day=d.round;setPhase('inv')}
 function dAdvance(){const ph=S.phase,d=S.det;
   if(ph==='intro')dRound();
-  else if(ph==='inv'){d.iv=null;if(d.round<3){const nt=DD().nights[d.round];if(nt&&!d.board.includes(nt.doc))d.board.push(nt.doc);chron(nt.t+': '+DD().docs[nt.doc].t+'.');setPhase('dnight')}else setPhase('accuse')}
+  else if(ph==='inv'){d.iv=null;if(d.round<(DD().rounds||3)){const nt=DD().nights[d.round];if(nt&&!d.board.includes(nt.doc))d.board.push(nt.doc);chron(nt.t+': '+DD().docs[nt.doc].t+'.');setPhase('dnight')}else setPhase('accuse')}
   else if(ph==='dnight')dRound()}
 function dNeed(){if(S.phase==='accuse')return S.local?[[S.players[0].pid,'acc']]:S.players.map(p=>[p.pid,'acc']);return null}
 function dAuto(){if(!S.local&&['intro','inv','dnight'].includes(S.phase)){const g=goN(),t=pool().length;if(t&&(g>=t||(g>=goNeed()&&age()>(S.phase==='inv'?45:20))))dAdvance();return}
@@ -1703,6 +1720,11 @@ function dReqOk(id){const C=DD(),doc=C.docs[id],d=S.det;if(!doc||!doc.k||dHas(id
 function dInput(pid,k,v){const p=P(pid);if(!p)return false;const d=S.det,C=DD();
   if(v&&typeof v==='object'&&v.n!=null){if((d.nonce[pid]||{})[k]===v.n)return false;(d.nonce[pid]=d.nonce[pid]||{})[k]=v.n}
   const cn_=x=>{const c=d.cnt[pid]=d.cnt[pid]||{};c[x]=(c[x]||0)+1};
+  if(X3()&&S.phase==='inv'){const SC=C.scene;
+    if(k==='xfind'){const h=SC.hs[v&&v.h];if(!h||!h.doc||!(h.req||[]).every(dTok)||d.board.includes(h.doc))return false;d.board.push(h.doc);cn_('req');chron(`${p.name} нашёл(ла): «${C.docs[h.doc].t}».`);return true}
+    if(k==='xask'){if((d.ql||0)<=0)return false;let q=null,su=null;for(const s_ of Object.keys(C.iv)){const f=dIvAvail(s_).find(x=>x.id===(v&&v.q));if(f){q=f;su=s_;break}}if(!q)return false;d.asked[q.id]={by:pid,r:d.round,s:su};(q.fl||[]).forEach(f=>d.fl[f]=1);d.ql--;d.lastQ=q.id;cn_('ivq');chron(`${p.name} спрашивает ${C.sus[su].n}: «${q.t}»`);return true}
+    if(k==='xlab'){const id=v&&v.id,r=C.lab&&C.lab[id];if(!r||(d.ll||0)<=0||!d.board.includes(id)||d.board.includes(r))return false;d.board.push(r);d.ll--;cn_('lab');chron(`${p.name} отправил(а) в лабораторию: «${C.docs[id].t}».`);return true}
+    if(k==='xcode'){const L=C.locks[v&&v.k];if(!L||d.opened[v.k])return false;const f=d.fails[v.k]||0;if(f>=5)return false;if(String(v.val||'').trim()===L.code){d.opened[v.k]=pid;L.gives.forEach(g=>{if(!d.board.includes(g))d.board.push(g)});cn_('lock');chron(`${p.name} открыл(а): ${L.t}.`)}else{d.fails[v.k]=f+1;chron(`${p.name}: неверный код (${L.t}).`)}return true}}
   if(k==='req'&&S.phase==='inv'){const id=v&&v.id;if(d.ap<=0||!dReqOk(id))return false;d.owned[id]=pid;if(S.local)d.board.push(id);d.ap--;cn_('req');chron(`${p.name}: ${DKIND[C.docs[id].k].toLowerCase()} — «${C.docs[id].t}».`);return true}
   if(k==='ivs'&&S.phase==='inv'&&C.iv){const s_=v&&v.s;if(d.iv||d.ap<=0||!C.iv[s_])return false;d.ap--;d.iv={s:s_,left:C.ivQ||3,by:pid};cn_('iv');chron(`${p.name} начинает допрос: ${C.sus[s_].n}.`);return true}
   if(k==='ivq'&&S.phase==='inv'&&d.iv){const q=dIvAvail(d.iv.s).find(x=>x.id===(v&&v.q));if(!q)return false;d.asked[q.id]={by:pid,r:d.round,s:d.iv.s};(q.fl||[]).forEach(f=>d.fl[f]=1);(q.doc||[]).forEach(g=>{if(!d.board.includes(g))d.board.push(g)});d.iv.last=q.id;d.iv.left--;cn_('ivq');chron(`Допрос ${C.sus[d.iv.s].n}: «${q.t}»`);if(d.iv.left<=0){d.iv.done=1}return true}
@@ -2196,8 +2218,189 @@ Object.assign(DSVG,{h_plan:`<svg viewBox="0 0 320 190" class="dsvg" style="backg
 PIC.hhorse=`<rect width="300" height="130" fill="#0f0c08"/><circle cx="60" cy="30" r="14" fill="#f3e6c0" opacity=".7"/><path d="M0 112h300" stroke="#3a2e1c" stroke-width="3"/><path d="M140 108l6-34c-8-4-14-14-12-24 6 2 12 0 18-6 10-8 26-8 34 2l14 18c4 6 2 12-4 12l-10-6-6 8 4 30h-8l-6-26-14 2-6 24z" fill="#e9e2d0"/><path d="M152 44c-4-10 2-20 10-24l2 8" stroke="#e9e2d0" stroke-width="4" fill="none"/><circle cx="196" cy="58" r="2" fill="#111"/><path d="M90 70h40v40H90z" fill="none" stroke="#6a5634" stroke-width="3"/><path d="M220 70h50v40h-50z" fill="none" stroke="#6a5634" stroke-width="3"/><path d="M144 20a8 8 0 1 1 0 .1" stroke="#d9b36a" stroke-width="3" fill="none"/>`;
 
 const DCASES={quiet:DCASE,wed:DCASE_WED,san:DCASE_SAN,exp:DCASE_EXP,cin:DCASE_CIN,horse:DCASE_HORSE};
+/* ---------- Детектив 3D: дело №1 «Закрытый ужин» ---------- */
+const D3CASE_DINNER={
+id:'dinner',title:'Закрытый ужин',no:'1',sub:'Ресторан «Тамыр», Астана, 20 ноября',pic:'hd3d',acc:'#e8a64a',bg:'#0d0a08',amb:'noir',
+live:1,rounds:1,ql:26,ll:3,
+teaser:'Закрытый ужин для инвесторов в ресторане «Тамыр». Шеф ушёл за икрой для десерта и не вернулся: его нашли мёртвым в холодильной камере, запертой снаружи. Ходите по ресторану сами, осматривайте кухню, кабинет и двор, допрашивайте людей прямо на месте.',
+warn:'В деле смерть человека. Без натуралистичных подробностей.',
+opening:'20 ноября, 23:50. Ресторан «Тамыр» в Астане. Сегодня здесь был закрытый ужин: шеф и владелец Даулет Абдрахманов показывал новое сет-меню инвестору, который завтра собирался выкупить ресторан. В 23:30 гости захотели поблагодарить шефа, но его нигде не было. В 23:40 официант и посудомойщик открыли холодильную камеру: засов был задвинут снаружи, шеф лежал внутри мёртвый. Все, кто был в ресторане, на месте. Двери закрыты. Ищите улики, допрашивайте, сопоставляйте.',
+nights:{},
+sus:{
+ aid:{n:'Айдана Тлеубаева',r:'Су-шеф, 29'},
+ gau:{n:'Гаухар Абдрахманова',r:'Жена и совладелица, 41'},
+ kir:{n:'Кирилл Воробьёв',r:'Инвестор, 50'},
+ rom:{n:'Роман Пак',r:'Сомелье и бармен, 35'},
+ eld:{n:'Эльдар Нуриев',r:'Официант, 23'},
+ pol:{n:'Полина Орлова',r:'Ресторанный критик, 62'},
+ muh:{n:'Мухтар Балгабаев',r:'Посудомойщик, 58'}},
+iv:{
+ aid:[
+  {id:'a1',t:'Что происходило на кухне вечером?',a:[['Айдана','Обычный сервис. Около четверти одиннадцатого шеф сказал: «Пятую и шестую доведёшь сама», и ушёл. Я довела.']]},
+  {id:'a2',t:'Когда вы последний раз видели шефа?',a:[['Айдана','Около 22:15, у холодильной камеры. Он пошёл за икрой для десерта. Я осталась у плиты.']]},
+  {id:'a3',t:'Чьё это сет-меню?',a:[['Айдана','Шефа, конечно. …Ну, половину блюд придумала я. У нас так принято: всё, что делает кухня, — шефское.']]},
+  {id:'a4',t:'Предъявить место су-шефа: где ваша мраморная ступка?',req:['e_station'],a:[['Айдана','Не помню. Наверное, Мухтар-ага унёс мыть.']]},
+  {id:'a5',t:'Предъявить видео: в 22:16 вы вошли в камеру с шефом, в 22:21 вышли одна и задвинули засов.',req:['p_video'],a:[['Айдана','Он сказал, что завтра продаёт мой сет Воробьёву, а меня увольняет. И забрал мой блокнот к себе в карман.'],['Айдана','Больше я ничего не скажу.']]},
+  {id:'a6',t:'Предъявить шкафчик: ваш блокнот, на нём кровь.',req:['e_locker'],a:[['Айдана','Это мои рецепты. Мои. Семь лет. Он сказал: «Без моей кухни ты никто».'],['Айдана','Ступка была у меня в руке, я как раз растирала специи… Адвоката. Пожалуйста.']]}],
+ gau:[
+  {id:'g1',t:'Где вы были вечером?',a:[['Гаухар','Весь вечер за столом с гостями. Выходила только в уборную.']]},
+  {id:'g2',t:'Как шли дела у ресторана?',a:[['Гаухар','Плохо. Долги перед банком. Кирилл предлагал выкупить «Тамыр», Даулет тянул до последнего.']]},
+  {id:'g3',t:'Шеф где-то хранил документы?',a:[['Гаухар','В кабинете сейф. Код — день и месяц рождения нашей дочери. Её фото у него на столе.']]},
+  {id:'g4',t:'Предъявить иней: на двери изнутри буква «А». Ваша фамилия — Абдрахманова.',req:['e_frost'],a:[['Гаухар','Это и его фамилия, если вы не заметили. Свою фамилию умирающий писать бы не стал. Он хотел назвать кого-то другого.']]},
+  {id:'g5',t:'Предъявить договор из сейфа: вы подписали согласие на продажу.',req:['p_contract'],a:[['Гаухар','Да. В 22:05 я поднялась к мужу в кабинет, мы поругались и подписали. Я вернулась к столу в 22:12.'],['Гаухар','Мне его смерть ничего не даёт: деньги приходят только после сделки, а сделка теперь под вопросом.']]}],
+ kir:[
+  {id:'k1',t:'Зачем вы здесь?',a:[['Кирилл','Завтра я покупаю «Тамыр». Сегодня — дегустация того, что покупаю.']]},
+  {id:'k2',t:'Где вы были с 22:15 до 22:35?',a:[['Кирилл','За столом.']]},
+  {id:'k3',t:'Что именно вы покупаете?',a:[['Кирилл','Бренд, помещение и сет-меню. Без сета ресторан ничего не стоит. Шеф обещал, что все рецепты переходят мне.']]},
+  {id:'k4',t:'Предъявить окурки у чёрного входа.',req:['e_butts'],a:[['Кирилл','Ладно, выходил курить, с 22:25 до 22:35. Шёл по коридору мимо кухни.'],['Кирилл','Су-шеф стояла у мойки и тёрла что-то тяжёлое, белое, как камень. Яростно так. Я ещё подумал: нервный у них сервис.']]},
+  {id:'k5',t:'Предъявить договор: в нём пункт об увольнении су-шефа.',req:['p_contract'],a:[['Кирилл','Это было условие Даулета, не моё. Он говорил: «Она слишком много о себе думает, без неё будет проще».']]}],
+ rom:[
+  {id:'r1',t:'Где вы были вечером?',a:[['Роман','За баром весь вечер.']]},
+  {id:'r2',t:'Каким шеф был с персоналом?',a:[['Роман','Тиран. Мог швырнуть тарелку. Больше всех доставалось су-шефу.']]},
+  {id:'r3',t:'Предъявить журнал бара: пусто с 22:10 до 22:30.',req:['e_bar'],a:[['Роман','Спускался в погреб, за вином для пятой перемены.']]},
+  {id:'r4',t:'Предъявить винные полки: дорогие бутылки подменены.',req:['e_wine'],a:[['Роман','…Да. Я продавал хорошее вино налево, шеф вчера заметил. Но в погребе я был с 22:14 до 22:24, а шефа пальцем не трогал.']],fl:['cellar']},
+  {id:'r5',t:'Погреб рядом с камерой. Что вы слышали?',req:['f:cellar'],a:[['Роман','Около 22:18 за стеной говорили двое, мужчина и женщина, на повышенных тонах. Около 22:20 — глухой удар, будто ящик упал. Потом лязгнул засов.']]}],
+ eld:[
+  {id:'e1',t:'Кто выносил перемены?',a:[['Эльдар','Четвёртую шеф вынес сам, в 21:50. Пятую и шестую выносила Айдана, сказала: «Шеф доводит десерт».']]},
+  {id:'e2',t:'Бар был открыт весь вечер?',a:[['Эльдар','С десяти минут одиннадцатого до половины одиннадцатого Романа за баром не было, я сам наливал.']]},
+  {id:'e3',t:'Вы что-то скрываете?',a:[['Эльдар','…Я снимаю кухню для своего тикток-канала. Телефон стоял на полке с банками, снимал таймлапс. Шеф бы меня уволил, если бы узнал.']],fl:['phone']},
+  {id:'e4',t:'Какой пароль на телефоне?',req:['f:phone'],a:[['Эльдар','Дата открытия ресторана, день и месяц. Я сюда пошёл работать, потому что был фанатом «Тамыра».']]},
+  {id:'e5',t:'Как вы нашли тело?',a:[['Эльдар','Мы с Мухтаром-ага открыли камеру в 23:40. Засов был задвинут снаружи. Изнутри его не открыть.']]}],
+ pol:[
+  {id:'p1',t:'Зачем вы пришли?',a:[['Полина','Писать рецензию. Честную.']]},
+  {id:'p2',t:'Где вы были с 22:15 до 22:25?',a:[['Полина','В уборной.']]},
+  {id:'p3',t:'Что скажете о кухне?',a:[['Полина','Пятая и шестая перемены — лучшее за вечер. В них была душа. Первые четыре — одни амбиции. Как будто готовили разные люди.']]},
+  {id:'p4',t:'Предъявить стол шефа: конверт «Для П.О.» и ваша перчатка.',req:['e_desk'],a:[['Полина','Он сунул мне конверт за хорошую рецензию. Я поднялась вернуть, положила на стол, кабинет был пуст. С 22:15 до 22:20. Перчатку, видимо, обронила.']]}],
+ muh:[
+  {id:'m1',t:'Что вы делали вечером?',a:[['Мухтар','Посуду мыл. В 22:15 вынес мусор и курил во дворе до половины одиннадцатого.']]},
+  {id:'m2',t:'Что вы заметили, когда вернулись?',a:[['Мухтар','В сушилке лежала мраморная ступка Айданы, мокрая. Я её не мыл. В 22:40 загрузил её в машину вместе со всем.']]},
+  {id:'m3',t:'Камеру можно открыть изнутри?',a:[['Мухтар','Нет. Ручка изнутри сломана с весны, шеф всё обещал починить. Мы дверь всегда ящиком подпираем. В тот вечер ящика у двери не было.']]},
+  {id:'m4',t:'Кто бегал в раздевалку вечером?',a:[['Мухтар','Айдана. Около 22:23, перед пятой переменой. Её шкафчик — номер три. Запасные ключи от всех шкафчиков у меня, могу открыть.']],fl:['locker']},
+  {id:'m5',t:'Предъявить иней: буква «А».',req:['e_frost'],a:[['Мухтар','Шеф все заготовки подписывал. Свои — «Д.А.». А одну букву «А» он писал только на банках со специями Айданы. Больше никому.']]}]},
+qs:[
+ {k:'who',t:'Кто убил Даулета Абдрахманова?',o:[['aid','Айдана Тлеубаева'],['gau','Гаухар Абдрахманова'],['kir','Кирилл Воробьёв'],['rom','Роман Пак'],['eld','Эльдар Нуриев'],['pol','Полина Орлова'],['muh','Мухтар Балгабаев'],['acc','Никто: засов захлопнулся сам']],a:'aid'},
+ {k:'how',t:'Как это произошло?',o:[['mortar','Удар мраморной ступкой в камере, потом дверь заперли на засов снаружи'],['cold','Он замёрз сам: засов заело'],['bottle','Удар бутылкой в погребе, тело перенесли'],['pois','Отравление за ужином']],a:'mortar'},
+ {k:'why',t:'Мотив?',o:[['menu','Шеф продавал её сет-меню инвестору, увольнял её и забрал её блокнот с рецептами'],['money','Наследство и деньги от продажи'],['wine','Шеф узнал о краже вина'],['review','Шеф подкупал критика'],['debt','Долги ресторана']],a:'menu'},
+ {k:'when',t:'Когда на него напали?',o:[['2220','Около 22:20, ещё до пятой перемены'],['2150','Около 21:50, сразу после четвёртой перемены'],['2235','Во время пятой перемены, в 22:35'],['2330','После десерта, около 23:30']],a:'2220'},
+ {k:'letter',t:'Что значит буква «А» на инее?',o:[['aid','Айдана — так шеф подписывал только её банки'],['gau','Абдрахманова — жена'],['handle','«Аварийная ручка»: он пытался сказать, что она сломана'],['self','Он начал писать своё имя']],a:'aid'}],
+epilogue:[
+ 'Айдана Тлеубаева семь лет работала у Даулета Абдрахманова. Все блюда нового сета, кроме одного, придумала она. Записывала в блокнот, с которым не расставалась. На табличке, в меню и в договоре стояло только одно имя — шефа.',
+ 'Завтра Даулет продавал «Тамыр» Кириллу Воробьёву вместе с сет-меню. Отдельным пунктом договора, по его собственному условию, су-шефа увольняли в день сделки. В 22:16 он позвал Айдану в холодильную камеру и сказал ей это сам. А потом достал из её кармана блокнот с рецептами и положил к себе в китель: «Теперь это не твоё».',
+ 'В руке у неё была тяжёлая мраморная ступка: она растирала специи для пятой перемены. Около 22:20 она ударила его по затылку. Шеф упал. Айдана вырвала блокнот из его кармана, оторвав пуговицу, вышла и задвинула засов снаружи. Ручка изнутри была сломана с весны. Ящика, которым персонал всегда подпирал дверь, в тот вечер не было.',
+ 'Шеф пришёл в себя ненадолго. Пальцем на инее двери он вывел одну букву — ту, которой подписывал банки с её специями. Около 22:40 его не стало.',
+ 'В 22:22 Айдана отмыла ступку у мойки и оставила её в сушилке. Это видел из коридора Кирилл, вышедший покурить. В 22:23 она спрятала блокнот в шкафчик №3. В 22:35 она вынесла пятую перемену («шеф доводит десерт»), в 23:10 — шестую. Критик потом назовёт их лучшими блюдами вечера. Всё это время на полке с банками снимал телефон официанта, пока в 22:31 не села батарея.',
+ 'Остальные молчали о своём. Роман с 22:14 до 22:24 менял в погребе дорогое вино на дешёвое и слышал удар за стеной. Полина относила в кабинет конверт с взяткой. Гаухар подписывала с мужем согласие на продажу. Мухтар курил во дворе и, вернувшись, сам загрузил орудие убийства в посудомойку.'],
+docs:{
+ s0:{t:'Сводка следователя',ty:'report',start:'board',b:[{h:'ДЕЛО №1 · РЕСТОРАН «ТАМЫР»'},{mono:'Погибший: Абдрахманов Даулет Ерболович, 44 года, шеф и владелец ресторана. Найден в 23:40 в холодильной камере. Засов камеры был задвинут снаружи.'},{p:'Ужин из шести перемен начался в 20:00. В ресторане девять человек вместе с погибшим. Чёрный ход и главный вход заперты с 19:30.'},{red:'Ходите по ресторану и осматривайте всё, что светится. Допрашивайте людей. Вопросов у следствия ограниченное число, анализов в лаборатории — тоже.'}]},
+ e_plaque:{t:'Табличка у входа',ty:'photo',b:[{h:'РЕСТОРАН «ТАМЫР»'},{p:'Открыт 14 сентября 2019 года. Шеф — Даулет Абдрахманов.'},{tiny:'Латунная табличка у входа в зал.'}]},
+ e_menu:{t:'Меню закрытого ужина',ty:'invoice',b:[{h:'СЕТ «КОРНИ» · 20.11'},{kv:[['20:10','1. Конина, айва, тмин'],['20:40','2. Суп из баранины с курутом'],['21:15','3. Сазан, печёный в тандыре'],['21:50','4. Беспармак-тартар (выносит шеф)'],['22:35','5. Утка, облепиха, специи'],['23:10','6. Иримшик, мёд, кедр']]},{hand:'5 и 6 выносила Айдана. — Э.'}]},
+ e_table:{t:'Стол гостей',ty:'photo',b:[{p:'Длинный стол на семь персон. Карточки рассадки: Гаухар, Воробьёв, Орлова, гость-банкир (не пришёл). Стулья Воробьёва и Орловой отодвинуты.'},{p:'В пепельнице у места Воробьёва пусто. На тарелке Орловой недоеденная утка.'}]},
+ e_bar:{t:'Журнал бара',ty:'report',b:[{kv:[['21:55','Бутылка №12 — стол'],['22:08','Роман: «Спуск в погреб за вином»'],['22:30','Бутылка №7 — стол (запись Эльдара)']]},{tiny:'С 22:10 до 22:30 записей Романа нет.'}]},
+ e_station:{t:'Место су-шефа',ty:'scene',b:[{mono:'Разделочная доска, ряды банок со специями. На каждой банке маркером одна буква — «А».'},{mono:'Подставка для мраморной ступки пуста. Пестик лежит рядом, на доске рассыпаны специи.'}]},
+ e_sink:{t:'Мойка',ty:'scene',b:[{mono:'На дне мойки розоватые разводы. В ведре под мойкой мокрое полотенце с бурыми пятнами.'}]},
+ e_dish:{t:'Сушилка у посудомойки',ty:'scene',b:[{mono:'Среди чистой посуды тяжёлая мраморная ступка, килограмма три. На краю свежий скол.'},{tiny:'Посудомойку загружали в 22:40.'}]},
+ e_pass:{t:'Чеки на раздаче',ty:'invoice',b:[{kv:[['21:50','Перемена 4 · отметка «Д.А.»'],['22:35','Перемена 5 · отметка «А.Т.»'],['23:10','Перемена 6 · отметка «А.Т.»']]},{tiny:'Шеф всегда сам отмечал каждую перемену.'}]},
+ e_body:{t:'Тело шефа',ty:'photo',b:[{p:'Шеф лежит у дальней стены камеры. На затылке рана от тяжёлого тупого предмета. Правый нагрудный карман кителя надорван, пуговица вырвана с мясом.'},{p:'Пальцы правой руки в инее, будто он долго держал их у двери.'}]},
+ e_frost:{t:'Иней на двери изнутри',ty:'photo',b:[{p:'На заиндевевшей внутренней стороне двери пальцем выведена одна большая буква:'},{mono:'А'}]},
+ e_latch:{t:'Засов снаружи',ty:'scene',b:[{mono:'Засов задвигается только снаружи. Изнутри у двери аварийная ручка, она отломана, обломок давно заржавел.'},{mono:'Отпечатков на засове нет: протёрт.'}]},
+ e_wine:{t:'Винные полки',ty:'scene',b:[{mono:'Этикетки на дорогих бутылках переклеены, внутри дешёвое вино. На полу капли свежего клея.'},{mono:'Стена погреба общая с холодильной камерой, тонкая.'}]},
+ e_desk:{t:'Стол шефа',ty:'scene',b:[{mono:'Конверт с 500 000 ₸ и запиской: «Для П.О. — спасибо за понимание». Рядом тонкая женская перчатка.'},{mono:'Две ручки, бумаги о кредите банка: последний срок погашения — 1 декабря.'}]},
+ e_photo:{t:'Фото на столе',ty:'photo',b:[{p:'Девочка лет семи с тортом. Подпись на рамке:'},{hand:'Наша Алия. Родилась 3 мая 2017 года'}]},
+ e_locker:{t:'Шкафчик №3',ty:'scene',need:['f:locker'],b:[{mono:'Внутри поварской блокнот с рецептами, подписанный «А. Тлеубаева». Страницы влажные, на обложке бурый мазок.'},{mono:'Между страницами — белая пуговица от поварского кителя.'}]},
+ e_butts:{t:'Окурки у чёрного входа',ty:'scene',b:[{mono:'Три свежих окурка дорогих сигарет одной марки. Такие курит Кирилл Воробьёв.'},{mono:'Отсюда сквозь открытую дверь видна кухня и мойка.'}]},
+ e_bins:{t:'Мусорный бак',ty:'scene',b:[{mono:'Сверху лежит пара латексных перчаток, вывернутых наизнанку, в бурых пятнах.'}]},
+ l_dish:{t:'Анализ ступки',ty:'lab',b:[{mono:'В порах мрамора кровь Д.Е. Абдрахманова. Скол совпадает с формой раны.'}]},
+ l_body:{t:'Вскрытие',ty:'lab',b:[{mono:'Удар тяжёлым округлым предметом по затылку. После удара погибший был жив ещё 15–25 минут. Смерть около 22:40 от травмы и переохлаждения.'}]},
+ l_locker:{t:'Анализ блокнота',ty:'lab',b:[{mono:'Мазок на обложке — кровь Д.Е. Абдрахманова. Влага на страницах — талая вода с инеем, как в холодильной камере.'},{mono:'Пуговица оторвана от кителя погибшего.'}]},
+ l_bins:{t:'Анализ перчаток',ty:'lab',b:[{mono:'Снаружи кровь Д.Е. Абдрахманова. Внутри потожировые следы А. Тлеубаевой.'}]},
+ l_sink:{t:'Анализ полотенца',ty:'lab',b:[{mono:'Бурые пятна на полотенце — кровь Д.Е. Абдрахманова.'}]},
+ p_video:{t:'Телефон Эльдара: таймлапс кухни',ty:'phone',lockOnly:1,b:[{h:'ВИДЕО · 21:30–22:31'},{kv:[['22:12','Шеф возвращается на кухню'],['22:16','Шеф и Айдана заходят в холодильную камеру'],['22:21','Айдана выходит одна, задвигает засов, оглядывается'],['22:22','Айдана у мойки, что-то отмывает'],['22:23','Айдана уходит в коридор'],['22:31','Запись обрывается: села батарея']]}]},
+ p_contract:{t:'Сейф шефа: договор',ty:'invoice',lockOnly:1,b:[{h:'ДОГОВОР КУПЛИ-ПРОДАЖИ'},{mono:'Продавец: Абдрахманов Д.Е. Покупатель: Воробьёв К. Предмет: ресторан «Тамыр», бренд, все рецепты и сет-меню «Корни». Сделка: 21.11.'},{mono:'П. 7.2 (по условию продавца): су-шеф А. Тлеубаева увольняется в день сделки.'},{tiny:'Согласие совладельца: Г. Абдрахманова, подписано 20.11.'}]}},
+lab:{e_dish:'l_dish',e_body:'l_body',e_locker:'l_locker',e_bins:'l_bins',e_sink:'l_sink'},
+locks:{
+ phone:{t:'Телефон на полке',d:'Телефон спрятан за банками. Пароль из 4 цифр.',code:'1409',gives:['p_video'],avail:()=>true},
+ safe:{t:'Сейф в кабинете',d:'Стальной сейф. Код из 4 цифр.',code:'0305',gives:['p_contract'],avail:()=>true}},
+scene:{
+ bounds:[0,0,44,24],bg:'#0b0d12',wallH:1.9,spawn:[7,14.3],camA:0,
+ rooms:[{r:[0,0,16,16],f:'wood'},{r:[16,0,30,10],f:'tile'},{r:[30,0,36,5],f:'metal'},{r:[30,5,36,10],f:'stone'},{r:[16,10,36,12],f:'concrete'},{r:[16,12,24,20],f:'dark'},{r:[24,12,32,20],f:'lino'},{r:[32,12,44,24],f:'snow'}],
+ walls:[[0,0,16,0],[0,0,0,16],[0,16,5.6,16],[8.4,16,16,16],[16,0,16,2.6],[16,5.4,16,16],
+  [16,0,30,0],[30,0,30,1.2],[30,3.8,30,6.2],[30,8.8,30,10],[16,10,19.6,10],[22.4,10,30,10],
+  [30,0,36,0],[36,0,36,12],[30,5,36,5],[30,10,36,10],
+  [16,12,17.6,12],[20.4,12,25.6,12],[28.4,12,32.8,12],[35.2,12,36,12],
+  [16,12,16,20],[16,20,32,20],[24,12,24,20],[32,12,32,20]],
+ fences:[[36,12,44,12],[44,12,44,24],[32,24,44,24],[32,20,32,24]],
+ props:[
+  // зал
+  ['f_rug_rectangle_stripes_A',8,8,0,1.6],
+  ['f_table_medium_long',6.5,8,0,1,0,1],['f_table_medium_long',9.5,8,0,1,0,1],
+  ['f_chair_A',5.4,6.4,180],['f_chair_A',7,6.4,180],['f_chair_A',8.6,6.4,180],['f_chair_A',10.2,6.4,180],
+  ['f_chair_A',5.4,9.6,0],['f_chair_A',7,9.6,0],['f_chair_A',8.6,9.6,0],
+  ['h_candle_triple',6.5,8,0,1,1.0],['h_candle_triple',9.5,8,0,1,1.0],['r_food_dinner',5.6,7.6,0,.6,1.0],['r_food_dinner',8.6,8.4,0,.6,1.0],['r_plate',7.2,8.3,0,.6,1.0],['r_plate',10,7.6,0,.6,1.0],
+  ['r_table_round_A',3,3,0,.9,0,1],['h_candle',3,3,0,1,.9],['r_chair_A',3,4.7,0],['r_chair_A',3,1.3,180],
+  ['r_table_round_A',3,13,0,.9,0,1],['h_candle_melted',3,13,0,1,.9],['r_chair_A',4.7,13,90],['r_chair_A',1.3,13,-90],
+  ['r_table_round_A',13,13.5,0,.9,0,1],['h_candle',13,13.5,0,1,.9],['r_chair_A',11.3,13.5,-90],['r_chair_A',14.7,13.5,90],
+  ['f_cabinet_medium_decorated',12,.6,0,1,0,1],['f_cabinet_medium_decorated',14.4,.6,0,1,0,1],['r_chair_stool',12,2.2],['r_chair_stool',13.4,2.2],['r_chair_stool',14.8,2.2],
+  ['f_lamp_standing',1,15,0,.9],['f_lamp_standing',1,7,0,.9],['f_cactus_medium_A',15.2,15.2,0,.8],['f_pictureframe_large_A',8,.22,0,1,1.2],['f_pictureframe_medium',4.6,15.8,180,1,1.3],
+  ['r_wall_window_closed',4,16.05,0,.45],['r_wall_window_closed',12,16.05,0,.45],
+  // кухня
+  ['r_kitchencounter_straight_A_backsplash',17,1,0,1,0,1],['r_kitchencounter_straight_decorated',19,1,0,1,0,1],['r_stove_multi_decorated',21.1,1.1,0,1,0,1],['r_extractorhood',21,.2,0,1],['r_oven',23.2,1.1,0,1,0,1],
+  ['r_kitchencounter_straight_decorated',25.3,1,0,1,0,1],['r_kitchencounter_straight_A_backsplash',27.3,1,0,1,0,1],['r_fridge_A',29,1.2,0,.9,0,1],
+  ['r_kitchencabinet',17,.1,0,1],['r_kitchencabinet',19,.1,0,1],['r_kitchencabinet',25.3,.1,0,1],['r_kitchencabinet',27.3,.1,0,1],
+  ['r_kitchentable_A_large_decorated',20.5,5,0,1,0,1],['r_kitchentable_A_large',24.5,5,0,1,0,1],['r_cuttingboard',24.5,5,0,1,1.0],['r_jar_A_large',25.6,4.5,0,1,1.0],['r_jar_B_medium',23.4,4.6,0,1,1.0],['r_jar_C_small',25.7,5.5,0,1,1.0],['r_knife',23.8,5.3,90,1,1.0],
+  ['r_kitchentable_sink_large',24.5,9,180,1,0,1],['r_kitchentable_A_large',28,9,180,1,0,1],['r_dishrack_plates',27.6,9,0,1,1.0],['r_towelrail',26.5,9.6,180,1,0],
+  ['f_shelf_B_large_decorated',29.75,6.6,-90,1,1.1],['r_pot_large',20,5,0,.6,1.0],['r_pan_A',21.2,5.2,0,.7,1.0],
+  // холодильная камера
+  ['r_crate_steak',32,1.2,0,.6,0,1],['r_crate_cheese',34.6,1.2,0,.6,0,1],['r_fridge_B',35.2,3.4,-90,.8,0,1],['r_crate',34.6,3.6,0,.5,0,1],
+  // погреб
+  ['f_shelf_B_large_decorated',33,5.3,0,1,1.0],['f_shelf_B_large_decorated',35.75,7.6,-90,1,1.0],['f_cabinet_medium',33,5.6,0,1,0,1],['r_crate',31.6,9,0,.6,0,1],['r_crate_potatoes',34.5,9,0,.6,0,1],
+  // коридор
+  ['f_pictureframe_medium',29,10.15,180,1,1.2],
+  // кабинет
+  ['f_rug_oval_A',20,16,0,1.2],['f_table_medium',20,16,0,1,0,1],['f_chair_B',20,17.5,180],['f_armchair',17.5,18.5,45,.8,0,1],['f_shelf_B_large_decorated',23.75,15,-90,1,1.1],['f_cabinet_small',22.9,19.1,180,.9,0,1],
+  ['f_pictureframe_standing_A',20.5,15.8,180,1,1.0],['f_lamp_table',19.3,15.6,0,.6,1.0],['f_book_set',20,16.4,0,1,1.0],['f_lamp_standing',16.8,12.8,0,.9],
+  // раздевалка
+  ['f_cabinet_medium',26,19.4,180,1,0,1],['f_cabinet_medium',28.2,19.4,180,1,0,1],['f_cabinet_medium',30.4,19.4,180,1,0,1],['f_couch_pillows',27,12.9,0,.9,0,1],['h_bench',25,16,90,1,0,1],['f_cactus_medium_A',31.2,12.8,0,.7],
+  // двор
+  ['h_tree_pine_yellow_medium',41.5,21.5,0,1,0,1],['h_tree_pine_yellow_medium',42.5,15.5,0,.8,0,1],['h_tree_dead_medium',37.5,21,30,1,0,1],['h_bench',39.5,17,0,1,0,1],['h_post_lantern',36.3,13.5,0,1,0,1],
+  ['r_crate',42.6,13.4,0,.7,0,1],['r_crate',41,13.4,0,.7,0,1],['h_path_A',34,13.4],['h_path_A',34,15.3],['h_path_A',34,17.2],['h_lantern_standing',33,23,0,1],
+  ['h_fence',38,12,0,1],['h_fence',42,12,0,1],['h_fence',44,14,90,1],['h_fence',44,18,90,1],['h_fence',44,22,90,1],['h_fence',34,24,0,1],['h_fence',38,24,0,1],['h_fence',42,24,0,1],['h_fence',32,22,90,1]],
+ lights:[[6.5,3.2,8,'#ffc27a',10,10,1],[9.5,3.2,8,'#ffc27a',10,10,1],[3,3,3,'#ffb86b',5,7,1],[3,3,13,'#ffb86b',5,7,1],[13,3,13.5,'#ffb86b',5,7,1],[13.4,3,1.6,'#ff9a5a',6,7],
+  [21,3.2,4,'#fff1d6',9,12],[26,3.2,5,'#fff1d6',8,11],[33,2.6,2.5,'#9fd4ff',7,7],[33,2.6,7.5,'#ffb070',4,6,1],[26,2.8,11,'#d8e0e8',4,8],[20,2.6,16,'#ffcf8a',6,8,1],[28,2.6,16,'#e8f0ff',5,8],[36.3,3.2,14.1,'#ffd08a',6,10,1]],
+ hs:{
+  plaque:{n:'Табличка у входа',x:4.6,z:15,doc:'e_plaque'},
+  menu:{n:'Меню на столе',x:8,z:10.4,doc:'e_menu'},
+  table:{n:'Стол гостей',x:11.4,z:8,doc:'e_table'},
+  bar:{n:'Журнал бара',x:13.4,z:2.9,doc:'e_bar'},
+  pass:{n:'Раздача',x:17.6,z:6.4,doc:'e_pass'},
+  station:{n:'Место су-шефа',x:24.5,z:6.6,doc:'e_station'},
+  sink:{n:'Мойка',x:23.2,z:7.4,doc:'e_sink'},
+  dish:{n:'Сушилка у посудомойки',x:28,z:7.4,doc:'e_dish'},
+  shelf:{n:'Полка с банками',x:28.6,z:6.6,lock:'phone',look:'Банки со специями… За ними что-то светится.'},
+  latch:{n:'Засов камеры',x:29.2,z:2.5,doc:'e_latch'},
+  frost:{n:'Внутренняя сторона двери',x:30.9,z:2.5,doc:'e_frost'},
+  body:{n:'Тело шефа',x:32.6,z:3.3,doc:'e_body'},
+  wine:{n:'Винные полки',x:33.6,z:6.6,doc:'e_wine'},
+  desk:{n:'Стол шефа',x:21.4,z:16.4,doc:'e_desk'},
+  photo:{n:'Фото в рамке',x:20.5,z:14.6,doc:'e_photo'},
+  safe:{n:'Сейф',x:22.6,z:18,lock:'safe'},
+  locker:{n:'Шкафчик №3',x:30.4,z:18.2,doc:'e_locker',req:['f:locker'],look:'Шкафчик №3 заперт. Ключа у вас нет. Чей он?'},
+  butts:{n:'Окурки у чёрного входа',x:34.8,z:13.4,doc:'e_butts'},
+  bins:{n:'Мусорные баки',x:41.8,z:14.8,doc:'e_bins'}},
+ npc:{
+  body:{name:'Даулет',m:'Chef_Male',x:33.2,z:3,r:-60,dead:1},
+  aid:{name:'Айдана',m:'Chef_Female',x:26.2,z:6.8,r:180},
+  gau:{name:'Гаухар',m:'Suit_Female',x:12,z:9.6,r:-90},
+  kir:{name:'Кирилл',m:'Suit_Male',x:13.6,z:11,r:200},
+  rom:{name:'Роман',m:'OldClassy_Male',x:13.4,z:3.6,r:180},
+  eld:{name:'Эльдар',m:'Casual2_Male',x:14.6,z:6,r:-90},
+  pol:{name:'Полина',m:'OldClassy_Female',x:4,z:9.8,r:90},
+  muh:{name:'Мухтар',m:'Worker_Male',x:26.4,z:11,r:0}}}};
+const D3CASES={dinner:D3CASE_DINNER};
+const X3_MODELS=['Casual_Male','Casual_Female','Casual3_Male','Casual2_Female','Doctor_Male_Young','Casual3_Female','Worker_Female','Doctor_Female_Young'];
+PIC.hd3d=`<rect width="300" height="130" fill="#0d0a08"/><path d="M40 100L150 40l110 60-110 30z" fill="#2a1e14"/><path d="M150 40v60l110 0" fill="none" stroke="#5a4028" stroke-width="2"/><path d="M40 100l110 0" fill="none" stroke="#5a4028" stroke-width="2"/><path d="M90 78l40-22 40 22-40 22z" fill="#6b4a2f"/><circle cx="130" cy="70" r="5" fill="#ffd27a"/><circle cx="130" cy="70" r="14" fill="#ffd27a" opacity=".2"/><path d="M190 86l14-8 14 8-14 8z" fill="#9fd4ff" opacity=".6"/><path d="M118 62q12-10 24 0" stroke="#e8a64a" stroke-width="2" fill="none"/><text x="214" y="34" font-size="22" font-family="monospace" fill="#e8a64a" font-weight="700">3D</text>`;
+
 const dcStrip=(sel,act)=>`<div class="strip">${Object.values(DCASES).map(x=>`<button class="sc ${sel===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="${act}" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span><span class="tx"><small>Дело №${esc(x.no)}</small><h3>${esc(x.title)}</h3></span></button>`).join('')}</div>`;
-const dStatKey=()=>(S&&S.dcase&&S.dcase!=='quiet')?'det_'+S.dcase:'det';
+const dStatKey=()=>X3()?'x3_'+S.dcase:(S&&S.dcase&&S.dcase!=='quiet')?'det_'+S.dcase:'det';
 
 function dBlock(b){if(b.h)return `<h4 class="dh">${esc(b.h)}</h4>`;if(b.p)return `<p class="dp">${esc(b.p)}</p>`;if(b.mono)return `<p class="dm">${esc(b.mono)}</p>`;if(b.hand)return `<p class="dhand">${esc(b.hand)}</p>`;if(b.child)return `<p class="dchild">${esc(b.child)}</p>`;
   if(b.tiny)return `<p class="dtiny">${esc(b.tiny)}</p>`;if(b.red)return `<p class="dred">${esc(b.red)}</p>`;if(b.sig)return `<p class="dsig">${esc(b.sig)}</p>`;if(b.svg)return DSVG[b.svg]||'';
@@ -2205,7 +2408,7 @@ function dBlock(b){if(b.h)return `<h4 class="dh">${esc(b.h)}</h4>`;if(b.p)return
   if(b.q)return `<div class="dq">${b.q.map(([w,t])=>`<p><b>${esc(w)}:</b> ${esc(t)}</p>`).join('')}</div>`;return ''}
 function dDocView(id,vp){const doc=DD().docs[id];if(!doc)return '';const d=S.det,mine_=d.owned[id]===vp&&!d.board.includes(id)&&!S.local;
   return `<div class="dmodal" data-act="dclose"><div class="dpaper ty-${doc.ty}" data-act="noop"><div class="dtag">${esc(DICON[doc.ty]||'')}${d.board.includes(id)?' · на общей доске':' · только у вас'}</div><h3>${esc(doc.t)}</h3>${doc.b.map(dBlock).join('')}
-  <div class="row" style="margin-top:14px">${mine_?`<button class="btn pri" data-act="dshare" data-v="${id}">Выложить на общую доску</button>`:''}${DD().live?`<button class="btn" data-act="dnadd" data-v="${id}">В блокнот</button>`:''}<button class="btn" data-act="dclose">Закрыть</button></div></div></div>`}
+  <div class="row" style="margin-top:14px">${mine_?`<button class="btn pri" data-act="dshare" data-v="${id}">Выложить на общую доску</button>`:''}${X3()&&DD().lab&&DD().lab[id]&&d.board.includes(id)&&!d.board.includes(DD().lab[id])?`<button class="btn pri" data-act="x3lab" data-v="${id}" ${d.ll>0?'':'disabled'}>В лабораторию · осталось ${d.ll||0}</button>`:''}${DD().live?`<button class="btn" data-act="dnadd" data-v="${id}">В блокнот</button>`:''}<button class="btn" data-act="dclose">Закрыть</button></div></div></div>`}
 function dTile(id,vp){const doc=DD().docs[id],d=S.det,o=d.owned[id];const fresh=DD().nights&&doc.night;return `<button class="dtile ${fresh?'night':''}" data-act="dopen" data-v="${id}"><span class="tiny mute">${esc(DICON[doc.ty]||'')}${!d.board.includes(id)&&o&&o!==vp?' · у '+esc(nm(o)):''}</span><b>${esc(doc.t)}</b></button>`}
 const dNoteKey=()=>'maf.dnote.'+(S.code||'local')+'.'+S.dcase;
 function dbState(){const C=DD(),k='maf.dbd.'+(S.code||'local')+'.'+S.dcase;if(ui._dbk!==k){ui._dbk=k;const B=LS.get(k,null)||{};const all=Object.keys(C.sus||{});ui.dbd={o:(B.o||[]).filter(x=>all.includes(x)).concat(all.filter(x=>!(B.o||[]).includes(x))),st:B.st||{},ev:B.ev||{},nt:B.nt||{}}}return ui.dbd}
@@ -2233,7 +2436,7 @@ function dBoardView(vp){const C=DD(),d=S.det,B=dbState();if(!C.sus)return '<div 
    <textarea id="dbn_${k}" data-bind="dbn_${k}" rows="2" placeholder="Мои мысли о нём (о ней)…">${esc(B.nt[k]||'')}</textarea></div>`}).join('')}
 function dNoteView(){if(ui.dnote==null||ui._dnk!==dNoteKey()){ui._dnk=dNoteKey();ui.dnote=LS.get(dNoteKey(),'')}
   return `<div class="box"><div class="lbl">Мой блокнот · видите только вы</div><p class="tiny mute">Записывайте важное. В документах и допросах есть кнопка «В блокнот» — она добавит сюда строчку. Всё сохраняется на этом телефоне.</p><textarea id="dnote" data-bind="dnote" class="dnote" placeholder="Например: Санжар уезжал в 22:12…">${esc(ui.dnote||'')}</textarea></div>`}
-function dTop(){const d=S.det;return `<div class="top"><div class="t1"><b>${esc(DD().title)}</b><span class="small mute">${d&&d.round?`День ${d.round} из 3 · запросов: ${d.ap}`:''}</span>${toggles()}</div></div>`}
+function dTop(){const d=S.det;return `<div class="top"><div class="t1"><b>${esc(DD().title)}</b><span class="small mute">${X3()?(d?`Детектив 3D · вопросов осталось: ${d.ql}`:''):d&&d.round?`День ${d.round} из 3 · запросов: ${d.ap}`:''}</span>${toggles()}</div></div>`}
 function dNarr(){const C=DD(),d=S.det;switch(S.phase){case 'intro':return C.opening;case 'inv':return `День расследования ${d.round}. У группы ${d.ap} запросов.`;case 'dnight':{const n=C.nights[d.round];return n?n.x:''}case 'accuse':return 'Время назвать виновного.';case 'end':return S.win.why}return ''}
 function dPhase(vp){const C=DD(),d=S.det,ph=S.phase;let h='';
   if(ui.dDoc&&dCanSee(ui.dDoc,vp))h+=dDocView(ui.dDoc,vp);
@@ -2290,7 +2493,7 @@ function detHome(g){const C=DD();const k=C.id;return `<button class="btn ghost s
   <details class="box"><summary>Статистика: Детектив</summary>${statsHtml('det')}${statsHtml('det_wed')}${statsHtml('det_san')}${statsHtml('det_exp')}${statsHtml('det_cin')}${statsHtml('det_horse')}</details>${dRules()}
   <p class="tiny mute" style="text-align:center">Внимание: ${esc(C.warn||'')}</p>`}
 
-function dLobby(){const C=DD(),n=S.players.length;return `<div class="dcover"><div class="dstamp">Дело открыто</div><div class="tiny mute">Уголовное дело</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div>
+function dLobby(){const C=DD(),n=S.players.length;if(X3())return `<div class="dcover"><div class="dstamp">Дело открыто</div><div class="tiny mute">Детектив 3D</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div><div class="box"><p class="small">Каждый ходит своим персонажем по месту преступления. Улики и допросы общие: что нашёл один, видят все. Вопросов у следствия — ${C.ql}, анализов в лаборатории — ${C.ll}. Блокнот и доска у каждого свои.</p><p class="tiny mute">Загрузка 3D — около 6 МБ. Лучше всего на компьютере. ${esc(C.warn||'')}</p></div>`;return `<div class="dcover"><div class="dstamp">Дело открыто</div><div class="tiny mute">Уголовное дело</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div>
 <div class="box"><p class="small">${S.local?'Один телефон: все документы сразу лежат на общей доске, читайте их вслух по очереди.':'Стартовые документы раздадутся между игроками. Каждый увидит только свои — читайте вслух или выкладывайте на общую доску.'} Запросов в день: ${n>=5?5:4}. Дней: 3.</p><p class="tiny mute">${esc(C.warn||'')}</p></div>`}
 function dShareText(){const C=DD(),F=S.final||{pts:{},score:{}};return `Детектив · Дело №${C.no} «${C.title}»\n${S.win.side==='town'?'Дело раскрыто':'Дело не раскрыто'}\n`+(S.local?'':S.players.map(p=>`${p.name}: ${F.score[p.pid]||0}/${C.qs.length} верных, ${F.pts[p.pid]||0} оч.`).join('\n')+'\n')+location.origin+location.pathname+'#detective'}
 
@@ -3089,7 +3292,7 @@ function handlePeer(pr){let c=false,pl=P(pr.pid);const name=clean(pr.name).slice
   if(!pl){if(S.phase==='lobby'&&S.players.length<16&&!S.kicked.includes(pr.pid)){S.players.push({pid:pr.pid,name,alive:true});c=true;pl=P(pr.pid)}else return false}
   else if(S.phase==='lobby'&&pl.name!==name){pl.name=name;c=true}
   if(Array.isArray(pr.sp)){const ids=new Set(S.log.map(l=>l.i));for(const e of pr.sp.slice(-4)){if(e&&typeof e.i==='string'&&!ids.has(e.i)&&typeof e.t==='string'&&clean(e.t)){addLog({i:e.i,d:S.day,s:P(e.s)?e.s:pr.pid,by:pr.pid,t:clean(e.t).slice(0,280)});c=true}}}
-  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
+  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','xfind','xask','xlab','xcode','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
   return c}
 function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)return;
   S=JSON.parse(JSON.stringify(d));ui.skew=(S.hostNow||Date.now())-Date.now();
@@ -3263,8 +3466,8 @@ function recordStats(){if(!S||!S.final||!S.win)return;const st=loadStats();if(st
   S.players.forEach(p=>{const k=p.name.trim().toLowerCase();const r=M.p[k]=M.p[k]||{n:p.name,g:0,w:0,maf:0,mw:0,goals:0,pts:0,snipe:0};r.n=p.name;
     const won=S.final.won?!!S.final.won[p.pid]:SIDE(p.role)===w;r.g++;if(won)r.w++;if(BK()?!p.out:(SV()||DT()||ES()||PK())?false:IM()?p.role==='imp':SIDE(p.role)!=='town'){r.maf++;if(won)r.mw++}if(S.final.goals[p.pid])r.goals++;r.pts+=S.final.pts[p.pid]||0;r.snipe+=(S.final.snipe||{})[p.pid]||0});
   M.g.unshift({ts:Date.now(),d:new Date().toLocaleDateString('ru-RU'),t:PK()?'Техасский холдем, '+S.po.hand+' раздач':IM()?'Станция «Полярис»':ES()?ERR().title:DT()?'Дело №'+DD().no+' «'+DD().title+'»':CL()?'Классика':BK()?bcat().title:SV()?SVCAMP().title+', '+S.sv.len+' дн.':sc().title,w:SV()?(w==='town'?'выбрались '+S.final.evac.length+' из '+S.players.length:'не выжили'):PK()?'победил '+nm(pRank()[0]):IM()?(w==='town'?'победил экипаж':'победили самозванцы'):ES()?(w==='town'?'выбрались, осталось '+eFmt(S.esc.leftAt||0):'не выбрались'):DT()?(w==='town'?'дело раскрыто':'дело не раскрыто'):CL()?(w==='town'?'победил город':w==='man'?'победил маньяк':'победила мафия'):BK()?({both:'выжили все',in:'выжил бункер',out:'выжили снаружи',none:'не выжил никто'}[w]):COOP()?(w==='town'?'все выжили':'не выжили'):w==='town'?'победили выжившие':w==='man'?'победил маньяк':'победили '+sc().roles.maf.pl.toLowerCase()});M.g=M.g.slice(0,20);LS.set('maf.stats',st)}
-const STAT_MDS=['mafia','classic','coop','bunker','det','det_wed','det_san','det_exp','det_cin','det_horse','esc_radio','esc','esc_sea','esc_alcatraz','esc_mine','imp','pok'];
-function statsTitle(md){return md.startsWith('esc')?'Побег · '+((EROOMS[md==='esc'?'clock':md.slice(4)]||ER_CLOCK).title):md.startsWith('det')?'Детектив · '+((DCASES[md==='det'?'quiet':md.slice(4)]||DCASE).title):GAMES[pageOf(md)].t}
+const STAT_MDS=['mafia','classic','coop','bunker','det','det_wed','det_san','det_exp','det_cin','det_horse','x3_dinner','esc_radio','esc','esc_sea','esc_alcatraz','esc_mine','imp','pok'];
+function statsTitle(md){if(md.startsWith('x3_'))return 'Детектив 3D · '+((D3CASES[md.slice(3)]||D3CASE_DINNER).title);return md.startsWith('esc')?'Побег · '+((EROOMS[md==='esc'?'clock':md.slice(4)]||ER_CLOCK).title):md.startsWith('det')?'Детектив · '+((DCASES[md==='det'?'quiet':md.slice(4)]||DCASE).title):GAMES[pageOf(md)].t}
 function hubStats(){const st=loadStats(),mds=STAT_MDS.filter(md=>st.m[md]&&Object.keys(st.m[md].p||{}).length);
   if(!mds.length)return `<div class="box"><div class="lbl">Статистика компании</div><p class="small mute">Пока пусто. Статистика копится на том телефоне, на котором видели экран «Партия окончена». Если играли с другого телефона, она там.</p></div>`;
   const T={};let games=0;mds.forEach(md=>{const M=st.m[md];games+=M.g.length;Object.entries(M.p).forEach(([k,r])=>{const t=T[k]=T[k]||{n:r.n,g:0,w:0,pts:0};t.n=r.n;t.g+=r.g;t.w+=r.w;t.pts+=r.pts})});
@@ -3905,8 +4108,68 @@ function survHome(g){const c=SVC[ui.camp]||SVC.zone;return `<button class="btn g
   <details class="box"><summary>Статистика: ${esc(g.t)}</summary>${statsHtml('coop')}</details>${sRules()}`}
 function sShareText(){const F=S.final,c=SVCAMP();return `Выживание · ${c.title} · ${S.sv.len} дней\n${S.win.side==='town'?'Выбрались':'Не выжили'}: ${S.win.why}\n`+S.players.map(p=>`${p.name} (${SPROF[p.prof].n}) — ${F.evac.includes(p.pid)?'спасён(а)':p.alive?'остался(лась)':'погиб(ла)'}, ${F.pts[p.pid]||0} оч.`).join('\n')+'\n'+location.origin+location.pathname+'#survive'}
 
+
+/* ---------- Детектив 3D: экран и связь со сценой ---------- */
+let X3C=null,X3L=false,X3K='';const x3pos={};
+function x3Players(){return S.players.map((p,i)=>({pid:p.pid,name:p.name,model:X3_MODELS[i%X3_MODELS.length]}))}
+function x3FoundIds(){const C=DD(),d=S.det;return Object.entries(C.scene.hs).filter(([id,h])=>h.doc?d.board.includes(h.doc):h.lock?!!d.opened[h.lock]:false).map(([id])=>id)}
+function x3Move(st){if(!S)return;if(isHost)x3pos[me.pid]=st;else if(net.host&&net.host.open){try{net.host.send({t:'q',p:st})}catch(e){}}}
+setInterval(()=>{if(!S||!isHost||!X3()||S.phase!=='inv')return;for(const {c} of net.conns.values())try{if(c.open)c.send({t:'Q',P:x3pos})}catch(e){};if(X3C)X3C.remote(x3pos)},110);
+function x3Ensure(){const on=X3()&&!S.local&&['intro','inv'].includes(S.phase)&&!!P(me.pid);document.body.classList.toggle('x3on',on);
+  let host=document.getElementById('x3c');if(on&&!host){host=document.createElement('div');host.id='x3c';document.body.prepend(host);const lb=document.createElement('div');lb.id='x3lb';document.body.appendChild(lb)}
+  if(on&&!X3C&&!X3L){X3L=true;ui.x3load='Загружаем ресторан и персонажей…';
+    import('./d3/engine.js').then(m=>m.start({parent:document.getElementById('x3c'),labels:document.getElementById('x3lb'),scene:DD().scene,me:{pid:me.pid},players:x3Players(),onMove:x3Move,onNear:l=>{ui.x3near=l;render()},onPick:x3Pick}))
+    .then(c=>{X3C=c;X3L=false;ui.x3load='';render()}).catch(e=>{X3L=false;ui.x3load='Не удалось загрузить 3D: '+(e&&e.message||e);console.error(e);render()})}
+  if(!on&&X3C&&(!S||!X3()||!['intro','inv'].includes(S.phase))){X3C.dispose();X3C=null;X3K=''}
+  if(X3C){const k=S.players.map(p=>p.pid+p.name).join();if(k!==X3K){X3K=k;X3C.setPlayers(x3Players())}X3C.setFound(x3FoundIds())}}
+function x3Pick(id){const C=DD(),d=S.det;if(!S||S.phase!=='inv')return;const SC=C.scene;
+  if(SC.npc[id]){ui.x3p='talk:'+id;render();return}
+  const h=SC.hs[id];if(!h)return;
+  if(h.lock){if(d.opened[h.lock]){ui.dDoc=C.locks[h.lock].gives[0];ui.x3p=null}else ui.x3p='lock:'+h.lock;render();return}
+  if(!(h.req||[]).every(dTok)){toast(h.look||'Ничего особенного.');return}
+  if(!d.board.includes(h.doc))send('xfind',{h:id,n:rid(6)},me.pid);ui.dDoc=h.doc;ui.x3p=null;render()}
+function x3Panel(vp){const C=DD(),d=S.det,p=ui.x3p;if(!p)return '';let t='',b='';
+  if(p==='ev'){t='Улики · '+d.board.length;b=`<div class="dgrid">${d.board.map(k=>dTile(k,vp)).join('')}</div>`}
+  else if(p==='prot'){t='Протоколы допросов';const ks=Object.keys(C.sus).filter(k=>(C.iv[k]||[]).some(q=>d.asked[q.id]));b=ks.length?ks.map(k=>`<details class="box" open><summary><b>${esc(C.sus[k].n)}</b></summary>${dIvTr(k,vp)}</details>`).join(''):'<p class="small mute">Допросов ещё не было. Подойдите к человеку и нажмите «Поговорить».</p>'}
+  else if(p==='note'){t='Мой блокнот';b=dNoteView()}
+  else if(p==='board'){t='Моя доска';b=dBoardView(vp)}
+  else if(p.startsWith('talk:')){const s_=p.slice(5),su=C.sus[s_];const av=dIvAvail(s_);t='Допрос: '+su.n;
+    b=`<p class="tiny mute">${esc(su.r)} · вопросов у следствия осталось: <b>${d.ql}</b></p>${dIvTr(s_,vp,d.lastQ)}<div class="lbl" style="margin-top:10px">Спросить</div>${av.length?av.map(q=>`<button class="opt divopt ${q.req&&q.req.some(r=>!r.startsWith('q:')&&!r.startsWith('f:'))?'ev':''}" data-act="x3ask" data-v="${q.id}" ${d.ql>0?'':'disabled'}>${esc(q.t)}</button>`).join(''):'<p class="small mute">Пока спросить нечего. Найдите, что предъявить.</p>'}`}
+  else if(p.startsWith('lock:')){const k=p.slice(5),L=C.locks[k];const f=d.fails[k]||0;t=L.t;b=`<p class="small">${esc(L.d)}</p>${f>=5?'<p class="small" style="color:#ff8a90">Пять неверных попыток: замок заблокирован.</p>':`<div class="row" style="margin-top:8px"><input id="code_${k}" data-bind="c_${k}" value="${esc(ui['c_'+k]||'')}" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1 1 90px;letter-spacing:.3em;text-align:center"><button class="btn pri" data-act="x3code" data-v="${k}">Открыть</button></div>${f?`<p class="tiny mute">Неверных попыток: ${f} из 5</p>`:''}`}`}
+  return `<div class="x3panel"><div class="x3ph"><b>${esc(t)}</b><button class="ib" data-act="x3close" aria-label="Закрыть">✕</button></div><div class="x3pb">${b}</div></div>`}
+function xView(){const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
+  if(ph==='accuse'||ph==='end')return `<div class="x3full">${dTop()}${dPhase(vp)}</div>`;
+  if(!P(vp))return `<div class="x3full"><div class="box"><p>Игра уже идёт без вас.</p></div></div>`;
+  const go=mine('go',vp);
+  if(ph==='intro')return `<div class="x3ui x3intro"><div class="x3card"><div class="dcover"><div class="dstamp">Детектив 3D</div><div class="tiny mute">Дело</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div>
+    <div class="narr"><div class="k">Пролог</div><p>${esc(C.opening)}</p></div>
+    <div class="box"><div class="lbl">Управление</div><ul class="rules small"><li><b>Ходить:</b> нажмите или тапните на пол. На компьютере ещё WASD или стрелки, Shift — бег.</li><li><b>Осмотреть или поговорить:</b> подойдите к мерцающему кругу или к человеку и нажмите кнопку внизу (на компьютере — E).</li><li><b>Камера:</b> колёсико или щипок — приближение, кнопки ⟲ ⟳ или Q — поворот.</li><li>Найденные улики и ответы на допросах видят все. Блокнот и доска у каждого свои.</li><li>Вопросов у следствия ${C.ql}, анализов в лаборатории ${C.ll}. Когда будете готовы, проголосуйте «К обвинению».</li></ul></div>
+    ${ui.x3load?`<p class="small mute">${esc(ui.x3load)}</p>`:''}
+    <button class="btn pri" style="width:100%" data-act="go" ${go?'disabled':''}>${go?`Ждём остальных · ${goN()}/${pool().length}`:'Начать расследование'}</button></div></div>`;
+  const near=(ui.x3near||[]).slice(0,2);
+  const feed=S.chron.slice(-3).reverse();
+  return `<div class="x3ui">
+   <div class="x3top"><div><b>№${C.no} «${esc(C.title)}»</b><span class="tiny mute"> · вопросов ${d.ql} · анализов ${d.ll} · улик ${d.board.length}</span></div>${toggles()}</div>
+   ${ui.x3load?`<div class="x3load">${esc(ui.x3load)}</div>`:''}
+   <div class="x3tools"><button class="btn sm ${ui.x3p==='ev'?'pri':''}" data-act="x3p" data-v="ev">Улики ${d.board.length}</button><button class="btn sm ${ui.x3p==='prot'?'pri':''}" data-act="x3p" data-v="prot">Допросы</button><button class="btn sm ${ui.x3p==='note'?'pri':''}" data-act="x3p" data-v="note">Блокнот</button><button class="btn sm ${ui.x3p==='board'?'pri':''}" data-act="x3p" data-v="board">Доска</button><button class="btn sm" data-act="x3rot" data-v="-1">⟲</button><button class="btn sm" data-act="x3rot" data-v="1">⟳</button><button class="btn sm ${go?'pri':''}" data-act="go" ${go?'disabled':''}>К обвинению ${goN()}/${pool().length}</button></div>
+   <div class="x3feed">${feed.map(c=>`<p>${esc(c.t)}</p>`).join('')}</div>
+   ${near.length&&!ui.x3p&&!ui.dDoc?`<div class="x3prompt">${near.map(n=>`<button class="btn pri" data-act="x3pick" data-v="${n.id}">${n.t==='npc'?'Поговорить: ':'Осмотреть: '}${esc(n.label)}</button>`).join('')}</div>`:''}
+   ${x3Panel(vp)}
+   ${ui.dDoc?dDocView(ui.dDoc,vp):''}</div>`}
+function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
+  <div class="hero"><h1><span>Детектив 3D</span></h1><p class="mute">${esc(g.d)}</p></div>
+  <div class="dcover"><div class="dstamp">Дело №${C.no}</div><div class="tiny mute">Детектив 3D</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p><p class="small mute" style="margin-top:10px">${esc(C.teaser)}</p></div>
+  <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Например, Куаныш" value="${esc(me.name)}" autocomplete="off">
+  ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
+  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Открыть дело</button></div>
+  <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
+  <p class="tiny mute">Каждый играет со своего устройства. Загрузка около 6 МБ. Лучше всего на компьютере, на телефоне тоже работает. Надёжнее всего, когда все в одном Wi‑Fi.</p></div>
+  <details class="box"><summary>Статистика: Детектив 3D</summary>${statsHtml('x3_dinner')}</details>
+  <p class="tiny mute" style="text-align:center">Внимание: ${esc(C.warn||'')} · 3D-модели: Quaternius и Kay Lousberg (CC0).</p>`}
+
 /* ---------- версия и обновления ---------- */
 const CHANGELOG=[
+ {v:'3.0',d:'01.12.2026',t:'Новая игра: Детектив 3D',i:['На сайте новая игра «Детектив 3D»: каждый ходит своим персонажем по месту преступления, все видят друг друга.','Первое дело — №1 «Закрытый ужин»: шефа ресторана «Тамыр» нашли мёртвым в холодильной камере, запертой снаружи. Зал, бар, кухня, холодильная камера, погреб, кабинет, раздевалка и двор.','Подходите к мерцающим кругам, чтобы осмотреть улики, и к людям, чтобы допросить их: вопросы выбираете сами, ответы открывают новые линии.','Общий запас вопросов и анализов в лаборатории, два кодовых замка без подсказок, личные блокнот и доска.','Управление: клик или тап по полу, на компьютере ещё WASD, E и колёсико для приближения.','3D-модели: Quaternius и Kay Lousberg (бесплатные, CC0).']},
  {v:'2.3',d:'01.12.2026',t:'Детектив: дело «Акбозат» и новые механики',i:['Новое дело №7 «Акбозат»: владельца конезавода находят мёртвым в деннике знаменитого белого жеребца в ночь перед скачками.','Живые допросы: вы сами выбираете, кого допрашивать и какие вопросы задавать. Ответы открывают новые вопросы, новые запросы и сюжетные линии. С уликой на руках появляются вопросы «Предъявить…».','Личный блокнот: у каждого свой, записи сохраняются на телефоне. В документах и допросах есть кнопка «В блокнот».','Личная доска подозреваемых: расставляйте по порядку, отмечайте «подозреваю», «есть алиби» или «исключён», прикрепляйте улики и записывайте мысли.','В этом деле у замков нет подсказок: коды нужно найти в документах и ответах.','Пока это эксперимент в одном деле. Если понравится, перенесём в новые сюжеты.']},
  {v:'2.2.1',d:'30.11.2026',t:'Окно обновлений',i:['В окне «Что нового» теперь можно раскрыть и прочитать любое старое обновление, а не только последнее.']},
  {v:'2.2',d:'30.11.2026',t:'Имена в Детективе',i:['Во всех делах Детектива теперь разные имена: больше нет совпадений между «Тихим домом», «Белой сестрой» и другими делами.','В «Белой сестре» семья погибшего теперь Сарсеновы: Бахыт, Ирина, Арман и Мадина. Экономка — Зинаида Петровна, истопник — Нурлан Жакупов, доктор — Эдуард Рябов, санаторий называется «Кедровый бор».','В «Тихом доме» риелтор теперь Данияр Тулегенов. В «Ночном экспрессе» сына погибшего зовут Алихан, проводницу — Валентина. В «Последнем сеансе» новые имена: Анатолий Зуев, Стас Ли, Асхат Ермеков, Зоя Арнова.','Во всех делах русские и казахские имена, суммы в тенге.']},
@@ -3954,9 +4217,9 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   const app=$('#app');if(!app)return;
   if(pDown){pPend=true;return}
   const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart;
-  const s=SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
+  const s=SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(X3()||(!S&&ui.page==='det3d'))?GAMES.det3d:(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
   let h;
-  if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=gameView();
+  if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=X3()?xView():gameView();
   document.body.classList.toggle('night',!!S&&S.phase==='night');
   const credit=(!S||S.phase==='lobby'||S.phase==='end')?`<div class="credit">${verBtn()}<span>Сделано Темирланом Балбаевым</span></div>`:'';
   const scr=!S?(ui.page==='hub'?'scr-hub':'scr-home'):S.phase==='lobby'?'scr-lobby':'scr-game';
@@ -3964,7 +4227,7 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   phaseSound();ambient();pSfx();
   if(html===lastHtml)return tick();lastHtml=html;app.innerHTML=html;
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(ss!=null)el.setSelectionRange(ss,ss)}catch(e){}}}
-  tick();
+  tick();x3Ensure();
 }
 
 function scenStrip(sel,act){return `<div class="strip">${SCEN.map(x=>`<button class="sc ${sel===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="${act}" data-v="${x.id}"><span class="pic">${pic(x.id)}</span><span class="tx"><small>${esc(x.sub)}</small><h3>${esc(x.title)}</h3></span></button>`).join('')}</div>`}
@@ -3996,13 +4259,13 @@ function bunkerHome(g){return `<button class="btn ghost sm" data-act="page" data
   <details class="box"><summary>Статистика: Бункер</summary>${statsHtml('bunker')}</details>${bRules()}`}
 function hubView(){
   return `${vSeen()?'':`<button class="vbanner" data-act="vopen"><b>Обновление ${VERSION}</b> · ${esc(CHANGELOG[0].t)} <span>Что нового →</span></button>`}<div class="hero"><h1>${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
-  <div class="games">${['classic','mafia','survive','detective','bunker','escape','impostor','colony','poker'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${g.soon?'<span class="chip" style="margin-top:8px">Скоро</span>':`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
+  <div class="games">${['classic','mafia','survive','detective','det3d','bunker','escape','impostor','colony','poker'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${g.soon?'<span class="chip" style="margin-top:8px">Скоро</span>':`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
   <div class="box"><div class="lbl">Есть код от друзей?</div><input id="nm" maxlength="20" placeholder="Ваше имя" value="${esc(me.name)}" autocomplete="off" style="margin-bottom:8px">
   <div class="row"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn pri" data-act="join">Войти</button></div>
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
   <p class="tiny mute">Код сам приведёт в нужную игру.</p></div>
   ${hubStats()}`}
-function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='surv')return survHome(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
+function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='surv')return survHome(g);if(md==='x3')return x3Home(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
   return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1>${isC?'<span>Выживание</span>':'Мафия:<br><span>Выживание</span>'}</h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
   <div class="lbl">Истории</div>
@@ -4035,7 +4298,7 @@ function lobbyView(){const s=sc(),host=isHost||S.local;
   ${S.players.map(p=>`<div class="pl"><span class="av">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="nm"><b>${esc(p.name)}${p.pid===me.pid&&!S.local?' (вы)':''}</b>${!S.local&&p.pid===S.hostPid?'<span class="tiny mute">создатель · играет как все</span>':''}${!S.local&&isHost&&p.pid!==me.pid&&!onlinePids().has(p.pid)?'<span class="tiny" style="color:#ff8a90">не в сети</span>':''}</span>${host&&p.pid!==S.hostPid?`<button class="btn sm ghost" data-act="kick" data-v="${esc(p.pid)}">Убрать</button>`:''}</div>`).join('')}
   ${S.local?`<div class="row"><input id="addn" maxlength="20" placeholder="Имя игрока" style="flex:1 1 160px" autocomplete="off"><button class="btn" data-act="addLocal">Добавить</button></div>`:''}
   </div></div><div class="lobb">
-  ${SVM()&&!S.local?`<div class="box"><div class="lbl">${SV()?'Кампания':ES()?'Комната':DT()?'Дело':BK()?'Катастрофа':'Сценарий'} · голосование</div><p class="small mute">${S.svLock?'Создатель выбирает сам. Голоса не учитываются.':'Тапните, во что хотите играть. Побеждает больше голосов, при ничьей — жребий. Создатель может начать в любой момент.'}</p>${!S.svLock&&svLeader().bv?`<p class="small">Лидирует: <b>${esc(svLeader().best.map(svTitle).join(' / '))}</b> · ${svLeader().bv} гол.</p>`:''}${S.svLock?(isHost?(SV()?survStrip(S.camp,'pickCamp'):ES()?erStrip(S.room,'pickRoom'):DT()?dcStrip(S.dcase,'pickDcase'):BK()?catStrip(S.cat,'pickCat'):scenStrip(S.scen,'pickScen')):''):svStrip()}${isHost?`<button class="btn sm ghost" data-act="svLock">${S.svLock?'Вернуть голосование':'Выбрать самому, без голосования'}</button>`:''}</div>`:''}
+  ${SVM()&&!S.local?`<div class="box"><div class="lbl">${SV()?'Кампания':ES()?'Комната':DT()?'Дело':BK()?'Катастрофа':'Сценарий'} · голосование</div><p class="small mute">${S.svLock?'Создатель выбирает сам. Голоса не учитываются.':'Тапните, во что хотите играть. Побеждает больше голосов, при ничьей — жребий. Создатель может начать в любой момент.'}</p>${!S.svLock&&svLeader().bv?`<p class="small">Лидирует: <b>${esc(svLeader().best.map(svTitle).join(' / '))}</b> · ${svLeader().bv} гол.</p>`:''}${S.svLock?(isHost?(SV()?survStrip(S.camp,'pickCamp'):ES()?erStrip(S.room,'pickRoom'):X3()?'':DT()?dcStrip(S.dcase,'pickDcase'):BK()?catStrip(S.cat,'pickCat'):scenStrip(S.scen,'pickScen')):''):svStrip()}${isHost?`<button class="btn sm ghost" data-act="svLock">${S.svLock?'Вернуть голосование':'Выбрать самому, без голосования'}</button>`:''}</div>`:''}
   ${BK()?(S.local?catStrip(S.cat,'pickCat'):'')+catDetail(S.cat):''}
   ${ES()&&S.local?`<div class="lbl">Комната — выберите</div>${erStrip(S.room,'pickRoom')}`:''}
   ${DT()&&S.local?`<div class="lbl">Дело — выберите</div>${dcStrip(S.dcase,'pickDcase')}`:''}
@@ -4243,10 +4506,10 @@ function rulesHtml(){return `<details class="box"><summary>Правила за �
 <li><b>Ночные события:</b> иногда ночью всем приходит общий вопрос «да/нет», и решение большинства влияет на утро.</li></ul></details>`}
 
 const PHN={ideal:'Роли',play:'Станция',meet:'Собрание',ivote:'Голосование',ires:'Итог',eintro:'Пролог',esc:'Побег',inv:'Расследование',dnight:'Ночь',accuse:'Обвинение',reveal:'Раскрытие карт',bvote:'Голосование',deal:'Раздача',intro:'Пролог',crisis:'Кризис',team:'Отряд',mission:'Вылазка',cres:'Итог кризиса',discuss:'Обсуждение',vote:'Голосование',vres:'Итог голосования',night:'Ночь',morning:'Утро'};
-function playerBar(){const ph=S.phase,p=P(me.pid);let lab='',btn='';
+function playerBar(){if(X3()&&['intro','inv'].includes(S.phase))return '';const ph=S.phase,p=P(me.pid);let lab='',btn='';
   const tts='';
   if(ph==='lobby'){if(!isHost)return `<div class="hostbar"><div class="in"><div class="lab"><b>Ждём игроков</b>Игру начнёт создатель, когда соберутся все</div></div></div>`;
-    lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>Раздать карты</button>`}
+    lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>${DT()?'Открыть дело':'Раздать карты'}</button>`}
   else if(ph==='end'){lab='<b>Партия окончена</b>'+(isHost?'Сыграть ещё раз тем же составом':'Новую партию запускает создатель');if(isHost)btn=`<button class="btn pri" data-act="again">Новая игра</button>`}
   else if(PK())return pBar();
   else if(SV())return sBar();
@@ -4268,7 +4531,7 @@ function hostBar(){if(!S)return '';if(!S.local)return playerBar();const ph=S.pha
   const waiting=n?`${n.filter(([p,k])=>has(p,k)).length}/${n.length}`:'';
   const B=(act,t,cls='pri',dis='')=>`<button class="btn ${cls}" data-act="${act}" ${dis}>${t}</button>`;
   switch(ph){
-  case 'lobby':lab=`<b>Стол</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=B('start','Раздать карты','pri',S.players.length<minP()?'disabled':'');break;
+  case 'lobby':lab=`<b>Стол</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=B('start',DT()?'Открыть дело':'Раздать карты','pri',S.players.length<minP()?'disabled':'');break;
   case 'deal':lab=`<b>Раздача</b>Открыли карты: ${waiting}`;btn=S.local?'':B('force','Не ждать','');break;
   case 'intro':lab='<b>Пролог</b>Прочитайте вслух';btn=B('day1','Начать день 1');break;
   case 'crisis':lab=S.local?'<b>Кризис</b>Выберите вариант выше':`<b>Кризис</b>Проголосовали: ${waiting}`;btn=S.local?'':B('force','Решить сейчас','');break;
@@ -4369,6 +4632,15 @@ const A={
   dclose:()=>{ui.dDoc=null;render()},
   dshare:v=>{send('share',{id:v,n:rid(6)},viewPid()||me.pid);ui.dDoc=null;render()},
   dreq:v=>{send('req',{id:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
+  x3pick:v=>x3Pick(v),
+  x3p:v=>{ui.x3p=ui.x3p===v?null:v;render()},
+  x3close:()=>{ui.x3p=null;render()},
+  x3rot:v=>{if(X3C)X3C.rotate(+v)},
+  x3zoom:v=>{if(X3C)X3C.zoom(+v)},
+  x3ask:v=>{send('xask',{q:v,n:rid(6)},me.pid)},
+  x3lab:v=>{send('xlab',{id:v,n:rid(6)},me.pid);toast('Отправлено в лабораторию')},
+  x3code:v=>{const val=(ui['c_'+v]||'').trim();if(!/^\d{4}$/.test(val))return toast('Нужно 4 цифры');ui['c_'+v]='';send('xcode',{k:v,val,n:rid(6)},me.pid)},
+  x3walk:v=>{if(X3C)X3C.walkTo(v)},
   divs:v=>{send('ivs',{s:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
   divq:v=>{send('ivq',{q:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
   dive:()=>{send('ive',{n:rid(6)},S.local?S.players[0].pid:me.pid)},
@@ -4406,7 +4678,7 @@ const A={
   again:()=>{if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
     if(IM()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.iopts;S=newState(code,loc);S.mode='imp';S.iopts=o;S.players=pl;S.kicked=k||[];ui.itask=null;ui.iwalk=null;commit();return}
     if(ES()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,rm=S.room;S=newState(code,loc);S.mode='esc';S.room=rm;S.players=pl;S.kicked=k||[];ui.ein={};ui.eDoc=null;ui.eLast=undefined;ui.eScare=undefined;commit();return}
-    if(DT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,dc=S.dcase;S=newState(code,loc);S.mode='det';S.dcase=dc;S.players=pl;S.kicked=k||[];ui.dAcc={};ui.dDoc=null;commit();return}
+    if(DT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,dc=S.dcase;S=newState(code,loc);S.mode=X3()?'x3':'det';S.dcase=dc;S.players=pl;S.kicked=k||[];ui.dAcc={};ui.dDoc=null;commit();return}
     if(CL()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,co=S.copts;S=newState(code,loc);S.mode='classic';S.copts=co;S.players=pl;S.kicked=k||[];ui.flip={};commit();return}
     if(BK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,cat=S.cat;S=newState(code,loc);S.mode='bunker';S.cat=cat;S.players=pl;S.kicked=k||[];ui.flip={};commit();return}const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const scn=S.scen,code=S.code,loc=S.local,k=S.kicked,md=S.mode,op=S.opts;S=newState(code,loc);S.mode=md;S.opts=op||{};S.players=pl;S.scen=scn;S.kicked=k||[];ui.flip={};commit()},
   tmr:v=>{S.timer={end:Date.now()+(+v)*1000,dur:+v};commit()},

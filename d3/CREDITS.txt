@@ -1,0 +1,4 @@
+3D-модели в «Детективе 3D»:
+- Персонажи: Quaternius, Ultimate Animated Character Pack (CC0) — https://quaternius.com
+- Мебель, кухня, атмосфера: Kay Lousberg, KayKit Furniture Bits / Restaurant Bits / Halloween Bits (CC0) — https://kaylousberg.com
+- Движок: three.js (MIT) — https://threejs.org
