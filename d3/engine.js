@@ -58,7 +58,7 @@ export async function start(o){
  wrap.appendChild(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg||'#0a0c10');scene.fog=new THREE.Fog(C.bg||'#0a0c10',38,70);
  const cam=new THREE.PerspectiveCamera(38,1,.5,200);const fill=new THREE.PointLight('#ffe6c8',1.2,30,1.2);cam.add(fill);scene.add(cam);
- scene.add(new THREE.HemisphereLight('#9fb4d8','#2a2018',.55));
+ scene.add(new THREE.HemisphereLight(C.sky||'#9fb4d8',C.snow?'#5a6270':'#2a2018',C.hemi||.55));
  const moon=new THREE.DirectionalLight('#b8c8ff',.9);moon.position.set(-18,30,10);moon.castShadow=!mobile;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:80});moon.shadow.bias=-.0005;scene.add(moon);scene.add(moon.target);
  const [bx0,bz0,bx1,bz1]=C.bounds;moon.target.position.set((bx0+bx1)/2,0,(bz0+bz1)/2);moon.position.set((bx0+bx1)/2-18,30,(bz0+bz1)/2+10);
  // земля
@@ -77,10 +77,19 @@ export async function start(o){
  // реквизит
  const props=await load('m/props.glb');const lib={};props.scene.children.forEach(c=>lib[c.name]=c);
  for(const p of C.props){const src=lib[p[0]];if(!src)continue;const m=src.clone(true);m.position.set(p[1],p[5]||0,p[2]);m.rotation.y=(p[3]||0)*Math.PI/180;if(p[4])m.scale.setScalar(p[4]);
-  m.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}});scene.add(m);
+  const frost=C.snow&&/^h_(tree|fence|post|pillar|bench|path)/.test(p[0]);m.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;if(frost&&x.material){x.material=x.material.clone();const tr=/tree/.test(p[0]);x.material.color.set(tr?'#9cc8b0':'#d8e2ee');x.material.emissive=new THREE.Color('#a9bbd0');x.material.emissiveIntensity=tr?.34:.3}}});scene.add(m);
   if(p[6]){const b=new THREE.Box3().setFromObject(m);grid.fillRect(b.min.x-.35,b.min.z-.35,b.max.x+.35,b.max.z+.35,1)}}
  // свет
  const flick=[];for(const l of (C.lights||[])){const pl=new THREE.PointLight(l[3]||'#ffcf8a',l[4]||8,l[5]||9,1.6);pl.position.set(l[0],l[1],l[2]);scene.add(pl);if(l[6])flick.push(pl);pl.userData.base=pl.intensity}
+ // снег и иней
+ let snowFx=null;
+ if(C.snow){
+  const zones=C.rooms.filter(r=>r.f==='snow').map(r=>r.r);
+  if(zones.length){const N=mobile?700:1600,pos=new Float32Array(N*3),sp=new Float32Array(N);const rnd=()=>{const z=zones[Math.floor(Math.random()*zones.length)];return [z[0]+Math.random()*(z[2]-z[0]),z[1]+Math.random()*(z[3]-z[1])]};
+   for(let i=0;i<N;i++){const [x,z]=rnd();pos[i*3]=x;pos[i*3+1]=Math.random()*5;pos[i*3+2]=z;sp[i]=.8+Math.random()*1.4}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+   const pts=new THREE.Points(g,new THREE.PointsMaterial({color:'#eef4ff',size:mobile?.09:.07,transparent:true,opacity:.85,depthWrite:false}));scene.add(pts);
+   snowFx=(dt,t)=>{for(let i=0;i<N;i++){let y=pos[i*3+1]-sp[i]*dt;pos[i*3]+=Math.sin(t*.7+i)*dt*.6+dt*(C.wind||1.2);if(y<0){const [x,z]=rnd();pos[i*3]=x;pos[i*3+2]=z;y=4.5+Math.random()*.8}pos[i*3+1]=y}g.attributes.position.needsUpdate=true}}}
  // точки интереса
  const hsObj={};const ringGeo=new THREE.RingGeometry(.35,.48,32);
  for(const [id,h] of Object.entries(C.hs)){const g=new THREE.Group();g.position.set(h.x,0,h.z);const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:.0,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=(h.y||0)+.05;g.add(ring);
@@ -129,6 +138,7 @@ export async function start(o){
  let manual=false,cine=null,simT=0;
  function tick(){if(!alive||manual)return;requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);frame(dt,clock.elapsedTime)}
  function frame(dt,t){
+  if(snowFx)snowFx(dt,t);
   // движение
   const p=me.root.position;let mvx=0,mvz=0;const f=(keys.w||keys['ц']||keys.arrowup?1:0)-(keys.s||keys['ы']||keys.arrowdown?1:0),r_=(keys.d||keys['в']||keys.arrowright?1:0)-(keys.a||keys['ф']||keys.arrowleft?1:0);
   if(f||r_){me.path=null;pendingPick=null;const s=Math.sin(camA),c=Math.cos(camA);mvx=(-f*s+r_*c);mvz=(-f*c-r_*s);const l=Math.hypot(mvx,mvz);mvx/=l;mvz/=l}
@@ -172,7 +182,7 @@ export async function start(o){
   size(w,h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
   heads(){const out={};for(const [id,x] of Object.entries(npcs)){let hy=null;x.root.traverse(b=>{if(b.isBone&&/head/i.test(b.name)&&hy===null){const v=new THREE.Vector3();b.getWorldPosition(v);hy=v.y}});out[id]=hy}return out},
   dbg(){const p=me.root.position;return {p:[+p.x.toFixed(2),+p.z.toFixed(2)],path:me.path&&me.path.length,pp:pendingPick,ok:grid.ok(p.x,p.z)}},
-  dpath(x,z){const p=me.root.position;return grid.path(p.x,p.z,x,z)},
+  dgrid(){let o='';for(let j=0;j<grid.h;j++){for(let i=0;i<grid.w;i++)o+=grid.a[j*grid.w+i]?'#':'.';o+='\n'}return o},dpath(x,z){const p=me.root.position;return grid.path(p.x,p.z,x,z)},
   rotate,zoom(d){camD=Math.max(10,Math.min(32,camD+d))},
   walkTo(id){const x=hsObj[id]||npcs[id];if(!x)return;const pos=x.g?x.g.position:x.root.position;pendingPick=id;goTo(pos.x,pos.z)},
   dispose(){alive=false;removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('resize',resize);renderer.dispose();renderer.domElement.remove();labels.innerHTML=''}};
