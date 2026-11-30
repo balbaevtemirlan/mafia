@@ -2222,7 +2222,7 @@ PIC.hhorse=`<rect width="300" height="130" fill="#0f0c08"/><circle cx="60" cy="3
 const DCASES={quiet:DCASE,wed:DCASE_WED,san:DCASE_SAN,exp:DCASE_EXP,cin:DCASE_CIN,horse:DCASE_HORSE};
 /* ---------- Детектив 3D: дело №1 «Закрытый ужин» ---------- */
 const D3CASE_DINNER={
-id:'dinner',title:'Закрытый ужин',no:'1',sub:'Ресторан «Тамыр», Астана, 20 ноября',pic:'hd3d',acc:'#e8a64a',bg:'#0d0a08',amb:'noir',
+id:'dinner',title:'Закрытый ужин',no:'1',trailer:'d3/trailer.mp4',poster:'d3/trailer.jpg',sub:'Ресторан «Тамыр», Астана, 20 ноября',pic:'hd3d',acc:'#e8a64a',bg:'#0d0a08',amb:'noir',
 live:1,rounds:1,ql:26,ll:3,
 teaser:'Закрытый ужин для инвесторов в ресторане «Тамыр». Шеф ушёл за икрой для десерта и не вернулся: его нашли мёртвым в холодильной камере, запертой снаружи. Ходите по ресторану сами, осматривайте кухню, кабинет и двор, допрашивайте людей прямо на месте.',
 warn:'В деле смерть человека. Без натуралистичных подробностей.',
@@ -2398,7 +2398,7 @@ scene:{
   pol:{name:'Полина',m:'OldClassy_Female',x:4,z:9.8,r:90},
   muh:{name:'Мухтар',m:'Worker_Male',x:26.4,z:11,r:0}}}};
 const D3CASE_ICE={
-id:'ice',title:'Девятый',no:'2',sub:'Станция «Ақмұз», ледник в Жетысуском Алатау, 3 600 м, 9 января',pic:'hice',acc:'#8fd3ff',bg:'#0a1018',amb:'sanat',
+id:'ice',title:'Девятый',no:'2',trailer:'d3/trailer_ice.mp4',poster:'d3/trailer_ice.jpg',sub:'Станция «Ақмұз», ледник в Жетысуском Алатау, 3 600 м, 9 января',pic:'hice',acc:'#8fd3ff',bg:'#0a1018',amb:'sanat',
 live:1,rounds:1,ql:28,ll:3,rel:Date.UTC(2026,11,5,15,0),
 teaser:'Высокогорную станцию «Ақмұз» шесть дней заметала буря, три дня назад она перестала выходить на связь. Ваш вертолёт первым сел на ледник. Начальник станции мёртв: он лежит в тёплой радиорубке, и лицо его покрыто инеем. Семь зимовщиков живы и очень рады вас видеть. Но на станции что-то не так.',
 warn:'В деле гибель людей и немного жути. Без натуралистичных подробностей.',
@@ -3517,7 +3517,7 @@ function lqNext(){if(!S.lq)return;S.lq.i++;S.lq.show=false;if(S.lq.i>=S.lq.q.len
 
 /* ---------- rooms ---------- */
 const newCode=()=>Array.from({length:4},()=>'abcdefghjkmnpqrstuvwxyz'[Math.floor(Math.random()*23)]).join('');
-async function createGame(){if(!needName())return;if(!hasPeer()){ui.err='Не загрузился модуль связи. Проверьте интернет и обновите страницу.';return render()}
+async function createGame(){if(ui.page==='det3d'&&ui.x3case&&!x3Open(D3CASES[ui.x3case])){ui.err='Это дело откроется в субботу, 5 декабря, в 20:00.';render();return}if(!needName())return;if(!hasPeer()){ui.err='Не загрузился модуль связи. Проверьте интернет и обновите страницу.';return render()}
   ui.err='Создаю комнату…';render();let code,ok=false;
   for(let i=0;i<4&&!ok;i++){code=newCode();try{await hostOpen(code);ok=true}catch(e){if(e!=='unavailable-id'){ui.err='Не удалось создать комнату ('+e+'). Проверьте интернет.';return render()}}}
   if(!ok){ui.err='Не удалось создать комнату, попробуйте ещё раз';return render()}
@@ -4363,13 +4363,13 @@ function xView(){const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
    ${ui.dDoc?dDocView(ui.dDoc,vp):''}</div>`}
 function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1><span>Детектив 3D</span></h1><p class="mute">${esc(g.d)}</p></div>
-  <div class="x3trailer"><video src="d3/trailer.mp4" poster="d3/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video><p class="tiny mute">Трейлер снят прямо в игре. Звук включается на плеере.</p></div>
+  <div class="x3trailer"><video src="${C.trailer}" poster="${C.poster}" autoplay muted loop playsinline controls preload="metadata"></video><p class="tiny mute">Трейлер дела «${esc(C.title)}» снят прямо в игре. Звук включается на плеере.</p></div>
   <div class="lbl" style="margin-top:14px">Дело — выберите</div><div class="strip">${Object.values(D3CASES).map(x=>{const op=x3Open(x);return `<button class="sc x3c ${C.id===x.id?'on':''} ${op?'':'lk'}" style="--a:${x.acc};--b:${x.bg}" data-act="pickX3" data-v="${x.id}" ${op?'':`title="${esc(X3TIP)}"`}><span class="pic">${pic(x.pic)}</span>${op?'':`<span class="x3lk"><b>🔒 Откроется в субботу, 5 декабря, в 20:00</b><span>${x3Left(x)}</span></span>`}<span class="tx"><small>Дело №${esc(x.no)}${op?'':' · скоро'}</small><h3>${esc(x.title)}</h3>${op?'':`<span class="x3tip tiny">${esc(X3TIP)}</span>`}</span></button>`}).join('')}</div>
   ${ui.x3tip?`<p class="small x3note">🔒 ${esc(X3TIP)}</p>`:''}
   <div class="dcover"><div class="dstamp">Дело №${C.no}</div><div class="tiny mute">Детектив 3D</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p><p class="small mute" style="margin-top:10px">${esc(C.teaser)}</p></div>
   <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Например, Куаныш" value="${esc(me.name)}" autocomplete="off">
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
-  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Открыть дело</button></div>
+  <div class="sep"></div><div class="row">${x3Open(C)?`<button class="btn pri" data-act="create">Открыть дело</button>`:`<button class="btn pri" disabled title="${esc(X3TIP)}">🔒 Откроется 5 декабря в 20:00 · ${x3Left(C)}</button>`}</div>${x3Open(C)?'':`<p class="tiny mute">Трейлер уже можно посмотреть, а играть — с субботы. ${esc(X3TIP)}</p>`}
   <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
   <p class="tiny mute">Каждый играет со своего устройства. Загрузка около 6 МБ. Лучше всего на компьютере, на телефоне тоже работает. Надёжнее всего, когда все в одном Wi‑Fi.</p></div>
   <details class="box"><summary>Статистика: Детектив 3D</summary>${statsHtml('x3_'+C.id)}</details>
@@ -4378,6 +4378,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&x3Soon()&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.3',d:'01.12.2026',t:'Трейлер дела «Девятый»',i:['У второго 3D-дела «Девятый» появился свой трейлер, снятый прямо в игре, без спойлеров. Чтобы посмотреть, выберите «Девятый» на странице «Детектива 3D».','Играть в «Девятый» можно будет с субботы, 5 декабря, 20:00. До этого кнопка «Открыть дело» для него заблокирована и показывает обратный отсчёт.']},
  {v:'3.2',d:'01.12.2026',t:'Детектив 3D: дело №2 «Девятый» — в субботу',i:['Готово второе 3D-дело, «Девятый»: высокогорная станция на леднике, шесть дней бури, начальник станции мёртв в тёплой комнате, а лицо его в инее. Семь зимовщиков живы. Но на станции что-то не так.','Новое дело откроется в субботу, 5 декабря, в 20:00 — на карточке идёт обратный отсчёт. Лимиты у Claude, к сожалению, не такие большие, поэтому новые 3D-дела будут выходить раз в неделю.','На странице «Детектива 3D» теперь можно выбрать дело.','В 3D появился падающий снег и заиндевевшие ели.','Исправлено: в деле «Закрытый ужин» клик по кругу «Тело шефа» мог открыть пустой допрос.']},
  {v:'3.1',d:'01.12.2026',t:'Трейлер «Детектива 3D»',i:['На странице «Детектива 3D» появился трейлер — 32 секунды, снято прямо в игре, без спойлеров.','Персонажи в 3D теперь правильного роста рядом с мебелью, у них нормальный цвет кожи, лица больше не тёмные.','Камера в игре чуть ближе, чтобы было лучше видно персонажей.']},
  {v:'3.0',d:'01.12.2026',t:'Новая игра: Детектив 3D',i:['На сайте новая игра «Детектив 3D»: каждый ходит своим персонажем по месту преступления, все видят друг друга.','Первое дело — №1 «Закрытый ужин»: шефа ресторана «Тамыр» нашли мёртвым в холодильной камере, запертой снаружи. Зал, бар, кухня, холодильная камера, погреб, кабинет, раздевалка и двор.','Подходите к мерцающим кругам, чтобы осмотреть улики, и к людям, чтобы допросить их: вопросы выбираете сами, ответы открывают новые линии.','Общий запас вопросов и анализов в лаборатории, два кодовых замка без подсказок, личные блокнот и доска.','Управление: клик или тап по полу, на компьютере ещё WASD, E и колёсико для приближения.','3D-модели: Quaternius и Kay Lousberg (бесплатные, CC0).']},
@@ -4773,7 +4774,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const A={
   pickScenHome:v=>{ui.scen=v;render()},
   pickDcaseHome:v=>{ui.dcase=v;render()},
-  pickX3:v=>{const c=D3CASES[v];if(!c)return;if(!x3Open(c)){ui.x3tip=1;render();return}ui.x3case=v;ui.x3tip=0;render()},
+  pickX3:v=>{const c=D3CASES[v];if(!c)return;ui.x3case=v;ui.x3tip=x3Open(c)?0:1;render()},
   pickCampHome:v=>{ui.camp=v;render()},
   pickCamp:v=>{if(!isHost)return;S.camp=v;ui.camp=v;commit()},
   slen:v=>{if(!isHost||S.phase!=='lobby')return;S.svlen=+v;commit()},
