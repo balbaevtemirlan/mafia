@@ -271,6 +271,7 @@ body.x3on #app{position:relative;z-index:2;pointer-events:none}body.x3on .wrap{m
 .x3panel{position:fixed;left:12px;bottom:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:rgba(14,16,22,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .x3ph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.x3pb{overflow:auto;padding:10px 12px}.x3pb .box{margin:8px 0}
 .x3intro{position:fixed;inset:0;overflow:auto;background:rgba(5,6,9,.55);display:flex;justify-content:center;align-items:flex-start;padding:24px 12px}.x3card{width:min(640px,100%)}
+.x3trailer{margin:10px 0 14px}.x3trailer video{width:100%;display:block;border-radius:16px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
 .x3full{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:56px 16px 16px}
 @media (max-width:700px){.x3tools{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);right:0;left:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0 6px}.x3tools .btn{min-width:0;padding:6px 9px;font-size:13px}
  .x3feed{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);max-width:70vw}.x3panel{left:0;right:0;bottom:0;width:100%;max-height:72vh;border-radius:16px 16px 0 0}}
@@ -4158,6 +4159,7 @@ function xView(){const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
    ${ui.dDoc?dDocView(ui.dDoc,vp):''}</div>`}
 function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1><span>Детектив 3D</span></h1><p class="mute">${esc(g.d)}</p></div>
+  <div class="x3trailer"><video src="d3/trailer.mp4" poster="d3/trailer.jpg" autoplay muted loop playsinline controls preload="metadata"></video><p class="tiny mute">Трейлер снят прямо в игре. Звук включается на плеере.</p></div>
   <div class="dcover"><div class="dstamp">Дело №${C.no}</div><div class="tiny mute">Детектив 3D</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p><p class="small mute" style="margin-top:10px">${esc(C.teaser)}</p></div>
   <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Например, Куаныш" value="${esc(me.name)}" autocomplete="off">
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
@@ -4169,6 +4171,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 
 /* ---------- версия и обновления ---------- */
 const CHANGELOG=[
+ {v:'3.1',d:'01.12.2026',t:'Трейлер «Детектива 3D»',i:['На странице «Детектива 3D» появился трейлер — 32 секунды, снято прямо в игре, без спойлеров.','Персонажи в 3D теперь правильного роста рядом с мебелью, у них нормальный цвет кожи, лица больше не тёмные.','Камера в игре чуть ближе, чтобы было лучше видно персонажей.']},
  {v:'3.0',d:'01.12.2026',t:'Новая игра: Детектив 3D',i:['На сайте новая игра «Детектив 3D»: каждый ходит своим персонажем по месту преступления, все видят друг друга.','Первое дело — №1 «Закрытый ужин»: шефа ресторана «Тамыр» нашли мёртвым в холодильной камере, запертой снаружи. Зал, бар, кухня, холодильная камера, погреб, кабинет, раздевалка и двор.','Подходите к мерцающим кругам, чтобы осмотреть улики, и к людям, чтобы допросить их: вопросы выбираете сами, ответы открывают новые линии.','Общий запас вопросов и анализов в лаборатории, два кодовых замка без подсказок, личные блокнот и доска.','Управление: клик или тап по полу, на компьютере ещё WASD, E и колёсико для приближения.','3D-модели: Quaternius и Kay Lousberg (бесплатные, CC0).']},
  {v:'2.3',d:'01.12.2026',t:'Детектив: дело «Акбозат» и новые механики',i:['Новое дело №7 «Акбозат»: владельца конезавода находят мёртвым в деннике знаменитого белого жеребца в ночь перед скачками.','Живые допросы: вы сами выбираете, кого допрашивать и какие вопросы задавать. Ответы открывают новые вопросы, новые запросы и сюжетные линии. С уликой на руках появляются вопросы «Предъявить…».','Личный блокнот: у каждого свой, записи сохраняются на телефоне. В документах и допросах есть кнопка «В блокнот».','Личная доска подозреваемых: расставляйте по порядку, отмечайте «подозреваю», «есть алиби» или «исключён», прикрепляйте улики и записывайте мысли.','В этом деле у замков нет подсказок: коды нужно найти в документах и ответах.','Пока это эксперимент в одном деле. Если понравится, перенесём в новые сюжеты.']},
  {v:'2.2.1',d:'30.11.2026',t:'Окно обновлений',i:['В окне «Что нового» теперь можно раскрыть и прочитать любое старое обновление, а не только последнее.']},

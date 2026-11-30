@@ -39,10 +39,14 @@ class Grid{constructor(b,cs){this.x0=b[0];this.z0=b[1];this.cs=cs;this.w=Math.ce
   const out=[];let cx=ax,cz=az;for(let i=0;i<pts.length;i++){const nx=pts[i+1];if(nx&&this.los(cx,cz,nx[0],nx[1]))continue;out.push(pts[i]);[cx,cz]=pts[i]}return out}}
 
 /* ---------- персонаж ---------- */
-async function makeChar(model,H=1.8){const g=await load('m/'+model+'.glb');const o=SkeletonUtils.clone(g.scene);
- o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false;if(m.material){m.material=m.material.clone();m.material.roughness=.8}}});
- const box=new THREE.Box3().setFromObject(o);const h=box.max.y-box.min.y||1;const s=H/h;o.scale.setScalar(s);o.position.y=-box.min.y*s;
+const SKIN=['#efc9a8','#e2b089','#d39a72','#c48760','#f2d2b6'];
+async function makeChar(model,H=2.2){const g=await load('m/'+model+'.glb');const o=SkeletonUtils.clone(g.scene);
+ o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.frustumCulled=false;if(m.material){m.material=m.material.clone();m.material.roughness=.85;m.material.metalness=0;if(/skin/i.test(m.material.name))m.material.color.set(SKIN[[...model].reduce((a,c)=>a+c.charCodeAt(0),0)%SKIN.length])}}});
  const root=new THREE.Group();root.add(o);const mixer=new THREE.AnimationMixer(o);const acts={};for(const c of g.animations)acts[c.name]=mixer.clipAction(c);
+ if(acts.Idle){acts.Idle.play();mixer.update(0)}o.updateMatrixWorld(true);
+ const box=new THREE.Box3();o.traverse(m=>{if(m.isSkinnedMesh){m.computeBoundingBox();box.union(m.boundingBox.clone().applyMatrix4(m.matrixWorld))}else if(m.isMesh){box.expandByObject(m)}});
+ if(acts.Idle)acts.Idle.stop();
+ const h=(box.max.y-box.min.y)||1;const s=H/h;o.scale.multiplyScalar(s);o.position.y=-box.min.y*s;
  let cur=null;const play=(n,fade=.2)=>{const a=acts[n];if(!a||cur===a)return;a.reset().fadeIn(fade).play();if(cur)cur.fadeOut(fade);cur=a};
  return {root,mixer,acts,play}}
 
@@ -53,7 +57,7 @@ export async function start(o){
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  wrap.appendChild(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg||'#0a0c10');scene.fog=new THREE.Fog(C.bg||'#0a0c10',38,70);
- const cam=new THREE.PerspectiveCamera(38,1,.5,200);
+ const cam=new THREE.PerspectiveCamera(38,1,.5,200);const fill=new THREE.PointLight('#ffe6c8',1.2,30,1.2);cam.add(fill);scene.add(cam);
  scene.add(new THREE.HemisphereLight('#9fb4d8','#2a2018',.55));
  const moon=new THREE.DirectionalLight('#b8c8ff',.9);moon.position.set(-18,30,10);moon.castShadow=!mobile;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:80});moon.shadow.bias=-.0005;scene.add(moon);scene.add(moon.target);
  const [bx0,bz0,bx1,bz1]=C.bounds;moon.target.position.set((bx0+bx1)/2,0,(bz0+bz1)/2);moon.position.set((bx0+bx1)/2-18,30,(bz0+bz1)/2+10);
@@ -94,7 +98,7 @@ export async function start(o){
  const npcLb={};for(const [id,n] of Object.entries(C.npc)){if(n.dead)continue;const lb=document.createElement('div');lb.className='x3lbl npc';lb.textContent=n.name;labels.appendChild(lb);npcLb[id]=lb}
  const me=players[myId];
  // камера
- let camA=C.camA||0,camD=mobile?20:22,camAt=me.root.position.clone();
+ let camA=C.camA||0,camD=mobile?16:18,camAt=me.root.position.clone();
  const resize=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);renderer.domElement.style.width=w+'px';renderer.domElement.style.height=h+'px';cam.aspect=w/h;cam.updateProjectionMatrix()};resize();addEventListener('resize',resize);
  // ввод
  const keys={};const ray=new THREE.Raycaster();const v2=new THREE.Vector2();let pendingPick=null;
@@ -122,7 +126,9 @@ export async function start(o){
  const remote={};
  // цикл
  const clock=new THREE.Clock();let sendT=0,lastSent='',alive=true,found=new Set(),dark=0;const tmp=new THREE.Vector3();
- function tick(){if(!alive)return;requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ let manual=false,cine=null,simT=0;
+ function tick(){if(!alive||manual)return;requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);frame(dt,clock.elapsedTime)}
+ function frame(dt,t){
   // движение
   const p=me.root.position;let mvx=0,mvz=0;const f=(keys.w||keys['ц']||keys.arrowup?1:0)-(keys.s||keys['ы']||keys.arrowdown?1:0),r_=(keys.d||keys['в']||keys.arrowright?1:0)-(keys.a||keys['ф']||keys.arrowleft?1:0);
   if(f||r_){me.path=null;pendingPick=null;const s=Math.sin(camA),c=Math.cos(camA);mvx=(-f*s+r_*c);mvz=(-f*c-r_*s);const l=Math.hypot(mvx,mvz);mvx/=l;mvz/=l}
@@ -139,18 +145,19 @@ export async function start(o){
   for(const x of Object.values(npcs)){if(x.n.dead)continue;let best=null,bd=4;for(const pl of Object.values(players)){const d=pl.root.position.distanceTo(x.root.position);if(d<bd){bd=d;best=pl}}const ta=best?Math.atan2(best.root.position.x-x.root.position.x,best.root.position.z-x.root.position.z):x.baseR;let da=ta-x.root.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));x.root.rotation.y+=da*Math.min(1,dt*4)}
   for(const pl of Object.values(players))pl.mixer.update(dt);for(const x of Object.values(npcs))if(!x.n.dead)x.mixer.update(dt);
   // точки интереса
-  for(const [id,x] of Object.entries(hsObj)){const d=Math.hypot(x.h.x-p.x,x.h.z-p.z);const done=found.has(id);const target=d<7?(done?.18:.55+.3*Math.sin(t*3)):0;x.ring.material.opacity+=(target-x.ring.material.opacity)*Math.min(1,dt*6);x.ring.material.color.set(done?'#9aa4b0':'#ffd27a');x.ring.scale.setScalar(1+.08*Math.sin(t*3))}
+  for(const [id,x] of Object.entries(hsObj)){const d=Math.hypot(x.h.x-p.x,x.h.z-p.z);const done=found.has(id);const target=cine?0:d<7?(done?.18:.55+.3*Math.sin(t*3)):0;x.ring.material.opacity+=(target-x.ring.material.opacity)*Math.min(1,dt*6);x.ring.material.color.set(done?'#9aa4b0':'#ffd27a');x.ring.scale.setScalar(1+.08*Math.sin(t*3))}
   if(mkT>0){mkT-=dt*1.6;mk.material.opacity=Math.max(0,mkT)*.8;mk.scale.setScalar(1+(1-mkT))}
   for(const l of flick)l.intensity=l.userData.base*(1-dark)*(.85+.15*Math.sin(t*13+l.position.x)*Math.sin(t*7.3));
   // камера
-  camAt.lerp(p,Math.min(1,dt*5));const h=camD*.95,hd=camD*.78;cam.position.set(camAt.x+Math.sin(camA)*hd,h,camAt.z+Math.cos(camA)*hd);cam.lookAt(camAt.x,1,camAt.z);
+  fill.intensity=cine?5:1.2;if(cine){cam.position.set(...cine.pos);cam.lookAt(...cine.look);cam.fov=cine.fov||38;cam.updateProjectionMatrix()}else{camAt.lerp(p,Math.min(1,dt*5));const h=camD*.95,hd=camD*.78;cam.position.set(camAt.x+Math.sin(camA)*hd,h,camAt.z+Math.cos(camA)*hd);cam.lookAt(camAt.x,1,camAt.z)}
   // стены, закрывающие игрока, становятся прозрачными
-  tmp.set(p.x,1,p.z);const dir=tmp.clone().sub(cam.position);const len=dir.length();dir.normalize();ray.set(cam.position,dir);ray.far=len;const wh=new Set(ray.intersectObjects(walls,false).map(h=>h.object));
+  if(cine)tmp.set(cine.look[0],1,cine.look[2]);else tmp.set(p.x,1,p.z);const dir=tmp.clone().sub(cam.position);const len=dir.length();dir.normalize();ray.set(cam.position,dir);ray.far=len;const wh=new Set(ray.intersectObjects(walls,false).map(h=>h.object));
   for(const w of walls){const tgt=wh.has(w)?.18:1;w.material.opacity+=(tgt-w.material.opacity)*Math.min(1,dt*8);w.children[0].material.opacity=w.material.opacity;w.material.depthWrite=w.material.opacity>.9}
   calcNear();
   renderer.render(scene,cam);
   // подписи
   const W=wrap.clientWidth,H=wrap.clientHeight;const place=(root,lb,y)=>{tmp.copy(root.position);tmp.y+=y;tmp.project(cam);if(tmp.z>1){lb.style.display='none';return}lb.style.display='';lb.style.transform=`translate(-50%,-100%) translate(${(tmp.x*.5+.5)*W}px,${(-tmp.y*.5+.5)*H}px)`};
+  labels.style.visibility=cine?'hidden':'';
   for(const pl of Object.values(players))place(pl.root,pl.lb,2.35);for(const [id,lb] of Object.entries(npcLb))place(npcs[id].root,lb,2.35);
  }
  tick();
@@ -159,6 +166,11 @@ export async function start(o){
   remote(P){for(const [pid,v] of Object.entries(P||{}))if(pid!==myId)remote[pid]=v},
   setFound(ids){found=new Set(ids)},
   setDark(v){dark=v},
+  cinema(on){manual=!!on;if(!on){cine=null;tick()}},
+  shot(c,dt=1/24){cine=c;simT+=dt;frame(dt,simT);return renderer.domElement.toDataURL('image/jpeg',.92)},
+  place(pid,x,z,r,anim){const pl=players[pid];if(!pl)return;pl.root.position.set(x,0,z);pl.root.rotation.y=r;pl.play(anim||'Idle')},
+  size(w,h){renderer.setPixelRatio(1);renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
+  heads(){const out={};for(const [id,x] of Object.entries(npcs)){let hy=null;x.root.traverse(b=>{if(b.isBone&&/head/i.test(b.name)&&hy===null){const v=new THREE.Vector3();b.getWorldPosition(v);hy=v.y}});out[id]=hy}return out},
   dbg(){const p=me.root.position;return {p:[+p.x.toFixed(2),+p.z.toFixed(2)],path:me.path&&me.path.length,pp:pendingPick,ok:grid.ok(p.x,p.z)}},
   dpath(x,z){const p=me.root.position;return grid.path(p.x,p.z,x,z)},
   rotate,zoom(d){camD=Math.max(10,Math.min(32,camD+d))},
