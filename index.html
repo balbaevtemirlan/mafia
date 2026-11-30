@@ -242,7 +242,7 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .verib{width:auto!important;padding:0 9px!important;font-size:12px;font-weight:800}
 .vbanner{display:block;width:100%;text-align:left;font:inherit;margin:44px 0 0;padding:12px 16px;border-radius:14px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 14%,#0b0e13);color:inherit;cursor:pointer}.vbanner span{float:right;color:var(--acc);font-weight:700}
 .vmodal{position:fixed;inset:0;z-index:80;background:rgba(3,5,8,.72);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
-.vbox{background:#11151c;border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:86vh;overflow:auto;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.vbg{position:absolute;inset:0}.vbox{position:relative;background:#11151c;border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:86vh;overflow:auto;padding:18px 18px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
 .vhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}.vhead h2{margin:2px 0 0;font-size:24px}
 .vitem{border-top:1px solid var(--line);padding:10px 0}.vitem summary{cursor:pointer;line-height:1.4}.vitem summary .tiny{margin-left:8px;white-space:nowrap}.vitem ul{margin:8px 0 0;padding-left:20px}.vitem li{margin:4px 0;font-size:14.5px;line-height:1.45}
 @media (max-width:520px){.credit>span{display:none}}
@@ -3747,6 +3747,7 @@ function sShareText(){const F=S.final,c=SVCAMP();return `Выживание · $
 
 /* ---------- версия и обновления ---------- */
 const CHANGELOG=[
+ {v:'2.2.1',d:'30.11.2026',t:'Окно обновлений',i:['В окне «Что нового» теперь можно раскрыть и прочитать любое старое обновление, а не только последнее.']},
  {v:'2.2',d:'30.11.2026',t:'Имена в Детективе',i:['Во всех делах Детектива теперь разные имена: больше нет совпадений между «Тихим домом», «Белой сестрой» и другими делами.','В «Белой сестре» семья погибшего теперь Сарсеновы: Бахыт, Ирина, Арман и Мадина. Экономка — Зинаида Петровна, истопник — Нурлан Жакупов, доктор — Эдуард Рябов, санаторий называется «Кедровый бор».','В «Тихом доме» риелтор теперь Данияр Тулегенов. В «Ночном экспрессе» сына погибшего зовут Алихан, проводницу — Валентина. В «Последнем сеансе» новые имена: Анатолий Зуев, Стас Ли, Асхат Ермеков, Зоя Арнова.','Во всех делах русские и казахские имена, суммы в тенге.']},
  {v:'2.1',d:'29.11.2026',t:'Два новых дела и шахта',i:['Детектив: дело №58 «Ночной экспресс». Застройщика находят мёртвым в запертом купе спального вагона по дороге на суд. Семь пассажиров, у каждого своя ложь.','Детектив: дело №19 «Последний сеанс». Киномеханик погибает во время прощального показа в старом кинотеатре, хотя фильм идёт до самого конца. В зале шепчут о девочке, сгоревшей здесь в 1987 году.','В обоих делах допросы всех участников лежат на доске с первой минуты, есть повторные допросы, экспертизы, замки и ночные события.','Побег: новая комната уровня Unreal — «Шахта «Глубокая»». Обвал на глубине 800 метров, 50 минут воздуха, толчки, без подсказок, три ошибки — и вас завалит.']},
  {v:'2.0',d:'29.11.2026',t:'Новое Выживание',i:['Выживание переписано с нуля: сюжетная кампания с главами, цепочками событий и несколькими концовками. Мафии в режиме больше нет.','Три кампании: «Красная зона» (карантин в городе), «Ледяной перегон» (поезд в тайге в −42), «Большая вода» (наводнение, торговый центр).','Длина партии в лобби: 5, 7 или 10 дней.','Каждое утро у каждого игрока своя тайная информация: правда о скрытых последствиях события или наводка по карте. Делиться или нет — решаете сами.','Тайная цель у каждого и личные дилеммы, о которых никто не узнает. Очки за цель и за решения.','Карта района: вылазки в разные места, опасность меняется каждый день. Мастерская: ловушки, укрытие, факелы, бинты, рация и починка транспорта.','8 профессий с умениями: врач, инженер, охотник, разведчик, завхоз, связист, механик, учитель.','Ночные сцены: все молчат и тайно выбирают реакцию. Угроза растёт с каждым днём, последняя ночь — оборона.','Смерть навсегда, но погибший остаётся «голосом по рации»: видит правду и раз в день отправляет живым сообщение.','Финал с дилеммой: вертолёт (мест может не хватить — кто останется?), транспорт или пешком.']},
@@ -3763,8 +3764,8 @@ const CHANGELOG=[
 const VERSION=CHANGELOG[0].v;
 const vSeen=()=>LS.get('maf.seenv','')===VERSION;
 function verBtn(){return `<button class="verbtn ${vSeen()?'':'new'}" data-act="vopen" title="Что нового">v${VERSION}${vSeen()?'':' · новое'}</button>`}
-function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal" data-act="vclose"><div class="vbox" data-act="noop"><div class="vhead"><div><div class="lbl">Вечер игр</div><h2>Версия ${VERSION}</h2></div><button class="ib" data-act="vclose" aria-label="Закрыть">✕</button></div>
-  ${CHANGELOG.map((c,i)=>`<details class="vitem" ${i===0?'open':''}><summary><b>${esc(c.v)}</b> · ${esc(c.t)} <span class="tiny mute">${esc(c.d)}</span></summary><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
+function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal"><div class="vbg" data-act="vclose"></div><div class="vbox"><div class="vhead"><div><div class="lbl">Вечер игр</div><h2>Версия ${VERSION}</h2></div><button class="ib" data-act="vclose" aria-label="Закрыть">✕</button></div>
+  ${CHANGELOG.map((c,i)=>`<details class="vitem" data-v="${esc(c.v)}" ${(ui.vExp&&c.v in ui.vExp?ui.vExp[c.v]:i===0)?'open':''}><summary><b>${esc(c.v)}</b> · ${esc(c.t)} <span class="tiny mute">${esc(c.d)}</span></summary><ul>${c.i.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('')}
   <p class="tiny mute" style="margin-top:12px">С каждым обновлением номер версии растёт, а здесь появляется список изменений.</p></div></div>`}
 
 /* ---------- share card ---------- */
@@ -4267,6 +4268,7 @@ const A={
   mic:()=>micToggle(),
 };
 function needNameSoft(){const v=clean($('#nm')?.value).slice(0,20);if(v){me.name=v;LS.set('maf.name',v)}}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('vitem')){(ui.vExp=ui.vExp||{})[d.dataset.v]=d.open}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v)}});
 document.addEventListener('input',e=>{const b=e.target.dataset&&e.target.dataset.bind;if(b)ui[b]=e.target.value;if(e.target.id==='nm'){me.name=clean(e.target.value).slice(0,20)}if(e.target.id==='code')ui.code=e.target.value});
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA');
