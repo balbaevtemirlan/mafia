@@ -255,6 +255,11 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .sradio{border-style:dashed}.snight{background:linear-gradient(180deg,#05070b,color-mix(in srgb,var(--acc) 6%,#05070b))}
 .sfx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sloc b{overflow-wrap:anywhere;hyphens:auto}
 .sres1{border-top:1px solid var(--line);padding:8px 0}.sacc{color:var(--acc)}
+.dsus{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.dsu{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--acc) 5%,#0b0e13)}.dsu .btn{margin-top:4px}
+.divqa{border-top:1px solid var(--line);padding:8px 0}.divqa.last{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:10px;padding:8px}.divq{font-weight:700;color:var(--acc)}.divqa p{margin:4px 0}.divopt{text-align:left;margin:6px 0;min-height:0;padding:10px 14px}.divopt.ev{border-color:var(--acc)}
+.dbcard textarea,.dnote{width:100%;margin-top:8px;font:inherit;color:inherit;background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:8px}.dnote{min-height:55vh}
+.dbctl{display:flex;gap:6px;margin-top:8px;flex-wrap:nowrap}.dbctl .dbst{flex:1}.dbev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.dbpick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lnk{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.dbcard.st-sus{border-color:#ff8a5c}.dbcard.st-ali{border-color:#7fe0a8}.dbcard.st-out{opacity:.55}.dbcard.st-sus .dbst{background:#5a2416}.dbcard.st-ali .dbst{background:#1d4a32}
 /* ---------- desktop ---------- */
 .gcols,.gmain,.gside,.gsolo,.lobcols,.loba,.lobb,.egrid,.dqgrid{min-width:0}
 @media (hover:hover){.btn:not(:disabled):hover,.opt:not(:disabled):hover,.pl:hover,.sc:hover,.gcard:not(.soon):hover,.dtile:hover,.tabs button:hover{filter:brightness(1.12)}.gcard:not(.soon):hover{transform:translateY(-2px);transition:transform .15s}.dtile:hover{transform:rotate(0) translateY(-2px)}button:not(:disabled){cursor:pointer}}
@@ -1676,8 +1681,9 @@ const DD=()=>DCASES[(S&&S.mode==='det'&&S.dcase)||ui.dcase]||DCASE;
 const dKnown=()=>{const d=S.det;return Object.keys(d.owned).concat(d.board)};
 const dCanSee=(id,vp)=>{const d=S.det;return S.local||d.board.includes(id)||d.owned[id]===vp};
 const dHas=id=>dKnown().includes(id);
+const dTok=t=>t.startsWith('f:')?!!(S.det.fl||{})[t.slice(2)]:t.startsWith('q:')?!!(S.det.asked||{})[t.slice(2)]:dHas(t);
 function dStart(){const C=DD(),n=S.players.length;
-  S.det={round:0,ap:0,apMax:n>=5?5:4,owned:{},board:[],opened:{},fails:{},acc:{},cnt:{},nonce:{}};
+  S.det={round:0,ap:0,apMax:C.ap||(n>=5?5:4),owned:{},board:[],opened:{},fails:{},acc:{},cnt:{},nonce:{},fl:{},asked:{},iv:null};
   const st=Object.entries(C.docs).filter(([,d])=>d.start&&d.start!=='board').map(([k])=>k);
   Object.entries(C.docs).forEach(([k,d])=>{if(d.start==='board')S.det.board.push(k)});
   const ps=shuf(S.players.map(p=>p.pid));shuf(st).forEach((k,i)=>{S.det.owned[k]=ps[i%ps.length];if(S.local)S.det.board.push(k)});
@@ -1688,21 +1694,25 @@ function dStart(){const C=DD(),n=S.players.length;
 function dRound(){const d=S.det;d.round++;d.ap=d.apMax;d.fails={};S.day=d.round;setPhase('inv')}
 function dAdvance(){const ph=S.phase,d=S.det;
   if(ph==='intro')dRound();
-  else if(ph==='inv'){if(d.round<3){const nt=DD().nights[d.round];if(nt&&!d.board.includes(nt.doc))d.board.push(nt.doc);chron(nt.t+': '+DD().docs[nt.doc].t+'.');setPhase('dnight')}else setPhase('accuse')}
+  else if(ph==='inv'){d.iv=null;if(d.round<3){const nt=DD().nights[d.round];if(nt&&!d.board.includes(nt.doc))d.board.push(nt.doc);chron(nt.t+': '+DD().docs[nt.doc].t+'.');setPhase('dnight')}else setPhase('accuse')}
   else if(ph==='dnight')dRound()}
 function dNeed(){if(S.phase==='accuse')return S.local?[[S.players[0].pid,'acc']]:S.players.map(p=>[p.pid,'acc']);return null}
 function dAuto(){if(!S.local&&['intro','inv','dnight'].includes(S.phase)){const g=goN(),t=pool().length;if(t&&(g>=t||(g>=goNeed()&&age()>(S.phase==='inv'?45:20))))dAdvance();return}
   if(S.phase==='accuse'){const n=dNeed();if(n.every(([pid,k])=>has(pid,k)))dFinish();else if(!S.local&&goN()>=goNeed()&&age()>60)dFinish()}}
-function dReqOk(id){const C=DD(),doc=C.docs[id],d=S.det;if(!doc||!doc.k||dHas(id))return false;return (doc.need||[]).every(dHas)}
+function dReqOk(id){const C=DD(),doc=C.docs[id],d=S.det;if(!doc||!doc.k||dHas(id))return false;return (doc.need||[]).every(dTok)}
 function dInput(pid,k,v){const p=P(pid);if(!p)return false;const d=S.det,C=DD();
   if(v&&typeof v==='object'&&v.n!=null){if((d.nonce[pid]||{})[k]===v.n)return false;(d.nonce[pid]=d.nonce[pid]||{})[k]=v.n}
   const cn_=x=>{const c=d.cnt[pid]=d.cnt[pid]||{};c[x]=(c[x]||0)+1};
   if(k==='req'&&S.phase==='inv'){const id=v&&v.id;if(d.ap<=0||!dReqOk(id))return false;d.owned[id]=pid;if(S.local)d.board.push(id);d.ap--;cn_('req');chron(`${p.name}: ${DKIND[C.docs[id].k].toLowerCase()} — «${C.docs[id].t}».`);return true}
+  if(k==='ivs'&&S.phase==='inv'&&C.iv){const s_=v&&v.s;if(d.iv||d.ap<=0||!C.iv[s_])return false;d.ap--;d.iv={s:s_,left:C.ivQ||3,by:pid};cn_('iv');chron(`${p.name} начинает допрос: ${C.sus[s_].n}.`);return true}
+  if(k==='ivq'&&S.phase==='inv'&&d.iv){const q=dIvAvail(d.iv.s).find(x=>x.id===(v&&v.q));if(!q)return false;d.asked[q.id]={by:pid,r:d.round,s:d.iv.s};(q.fl||[]).forEach(f=>d.fl[f]=1);(q.doc||[]).forEach(g=>{if(!d.board.includes(g))d.board.push(g)});d.iv.last=q.id;d.iv.left--;cn_('ivq');chron(`Допрос ${C.sus[d.iv.s].n}: «${q.t}»`);if(d.iv.left<=0){d.iv.done=1}return true}
+  if(k==='ive'&&S.phase==='inv'&&d.iv){d.iv=null;return true}
   if(k==='share'){const id=v&&v.id;if(d.owned[id]!==pid||d.board.includes(id))return false;d.board.push(id);cn_('share');return true}
   if(k==='code'&&S.phase==='inv'){const L=C.locks[v&&v.k];if(!L||d.opened[v.k]||!L.avail(dKnown()))return false;const f=(d.fails[v.k]=d.fails[v.k]||0);if(f>=3)return false;
     if(String(v.val||'').trim()===L.code){d.opened[v.k]=pid;L.gives.forEach(g=>{d.owned[g]=pid;if(S.local)d.board.push(g)});cn_('lock');chron(`${p.name} открыл(а): ${L.t}.`)}else{d.fails[v.k]=f+1;chron(`Неверный код: ${L.t} (попытка ${f+1} из 3 на сегодня).`)}return true}
   if(k==='acc'&&S.phase==='accuse'&&v&&typeof v==='object'){const a={};C.qs.forEach(q=>{if(q.o.some(o=>o[0]===v[q.k]))a[q.k]=v[q.k]});if(Object.keys(a).length!==C.qs.length)return false;if(JSON.stringify((S.inp[pid]||{}).acc)===JSON.stringify(a))return false;S.inp[pid]={...(S.inp[pid]||{}),acc:a};dAuto();return true}
   return false}
+function dIvAvail(s_){const C=DD(),d=S.det;const grp={};(C.iv[s_]||[]).forEach(q=>{if(q.grp&&d.asked[q.id])grp[q.grp]=1});return (C.iv[s_]||[]).filter(q=>!d.asked[q.id]&&!(q.grp&&grp[q.grp])&&(q.req||[]).every(dTok))}
 function dFinish(){const C=DD(),pts={},won={},score={},awards=[];const subs=S.players.filter(p=>S.inp[p.pid]?.acc);
   const team={};C.qs.forEach(q=>{const c={};subs.forEach(p=>{const v=S.inp[p.pid].acc[q.k];c[v]=(c[v]||0)+1});let b=null,bv=0;for(const [k,v] of Object.entries(c))if(v>bv){bv=v;b=k}team[q.k]=b});
   S.players.forEach(p=>{const a=S.inp[p.pid]?.acc||(S.local?team:null);let s=0;if(a)C.qs.forEach(q=>{if(a[q.k]===q.a)s++});score[p.pid]=s;pts[p.pid]=s*2+(s===C.qs.length?2:0);won[p.pid]=!!a&&a.who===C.qs[0].a});
@@ -2062,7 +2072,130 @@ c_plan:`<svg viewBox="0 0 320 200" class="dsvg" style="background:#151010"><rect
 PIC.hexp=`<rect width="300" height="130" fill="#0d0b12"/><circle cx="240" cy="30" r="12" fill="#f3e6c0" opacity=".8"/><path d="M0 104h300" stroke="#3a3040" stroke-width="3"/><path d="M0 110h300" stroke="#2a2230" stroke-width="2"/><rect x="20" y="66" width="250" height="36" rx="4" fill="#2a2420"/><g fill="#ffb454" opacity=".85">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${32+i*30}" y="74" width="18" height="12"/>`).join('')}</g><rect x="122" y="74" width="18" height="12" fill="#3a1010"/><rect x="20" y="96" width="250" height="4" fill="#4a3a2a"/><g fill="#111">${[40,90,180,230].map(x=>`<circle cx="${x}" cy="104" r="5"/>`).join('')}</g><g fill="#fff" opacity=".5">${[[30,20],[80,40],[150,14],[200,50],[270,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1"/>`).join('')}</g>`;
 PIC.hcin=`<rect width="300" height="130" fill="#0e0909"/><rect x="40" y="16" width="220" height="70" fill="#f3ead6" opacity=".9"/><path d="M290 10L150 50 290 90z" fill="#fff6d0" opacity=".08"/><rect x="276" y="44" width="16" height="12" fill="#3a2a2a"/><g fill="#1a1010">${[0,1,2,3,4,5,6,7,8].map(i=>`<circle cx="${50+i*25}" cy="104" r="9"/><rect x="${41+i*25}" y="104" width="18" height="26"/>`).join('')}</g><path d="M150 30q6 14 0 40q-6-26 0-40" fill="#d8d0c0" opacity=".25"/><text x="104" y="58" font-size="14" font-family="monospace" fill="#8a2a2a" opacity=".5">КОНЕЦ</text>`;
 
-const DCASES={quiet:DCASE,wed:DCASE_WED,san:DCASE_SAN,exp:DCASE_EXP,cin:DCASE_CIN};
+/* ---------- Детектив: дело №7 «Акбозат» (живые допросы, блокнот, своя доска) ---------- */
+const DCASE_HORSE={
+id:'horse',title:'Акбозат',no:'7',sub:'Конезавод под Талгаром, ночь перед скачками, 13 октября',pic:'hhorse',acc:'#d9b36a',bg:'#0f0c08',amb:'house',nightSnd:'knock3',
+live:1,ap:6,ivQ:4,
+teaser:'Владельца конезавода находят мёртвым в деннике знаменитого белого жеребца. Конь злой, все говорят: несчастный случай. Новое в этом деле: допросы ведёте вы сами и выбираете вопросы, а ответы открывают новые линии. У каждого свой блокнот и своя доска подозреваемых. Подсказок на замках нет.',
+warn:'В деле смерть человека. Без натуралистичных подробностей.',
+opening:'13 октября, 06:10. Конезавод «Акбозат» под Талгаром. Сегодня в Алматы большие скачки, и фаворит — белый жеребец Акбозат, гордость завода. В половине шестого старший конюх пришёл кормить лошадей и нашёл хозяина, Болата Ибраева, мёртвым в деннике Акбозата. На виске рана, похожая на удар копытом. Конь стоит спокойно. Все уверены: этот злой жеребец наконец кого-то убил. Через ворота за ночь проходили только те, кто записан на камеру. Все, кто был на заводе, — перед вами. Допрашивайте сами.',
+nights:{
+ 1:{t:'Ночь первая',x:'Ночью на заводе беспокойно ржали лошади. Утром конюх, разгребая навозную кучу за конюшней, нашёл то, что туда явно спрятали.',doc:'n1'},
+ 2:{t:'Ночь вторая',x:'В четыре утра в аэропорту Алматы пограничники остановили Фархада Юсупова. Он пытался улететь в Дубай первым рейсом.',doc:'n2'}},
+sus:{
+ saule:{n:'Сауле Ибраева',r:'Жена погибшего, 47'},
+ sanzh:{n:'Санжар Абенов',r:'Жокей завода, 22'},
+ grom:{n:'Виталий Громов',r:'Главный тренер, 52'},
+ yus:{n:'Фархад Юсупов',r:'Покупатель лошадей, 45'},
+ igor:{n:'Игорь Савчук',r:'Старший конюх, 61'},
+ kam:{n:'Камила Ибраева',r:'Дочь, ветеринар завода, 26'},
+ oks:{n:'Оксана Мельник',r:'Управляющая заводом, 39'}},
+iv:{
+ saule:[
+  {id:'sq1',t:'Где вы были ночью?',a:[['Сауле','Дома. Легла в одиннадцать. В конюшню я не хожу, с детства боюсь лошадей. А этого зверя тем более.']]},
+  {id:'sq2',t:'Каким был муж вечером?',a:[['Сауле','Злым. В половине десятого кричал на кого-то в общежитии. В дела завода я не вмешиваюсь.']]},
+  {id:'sq3',t:'Кто мог желать ему зла?',a:[['Сауле','Громов. Болат хотел уволить его после скачек. И этот Юсупов, который год выпрашивает Акбозата. Но это ведь конь, разве нет?']]},
+  {id:'sq4',t:'Какие у вас отношения с жокеем Санжаром?',a:[['Сауле','Хороший мальчик, сирота. Я его подкармливаю, жалко. Это преступление?']]},
+  {id:'sq5',t:'Предъявить звонки: в 23:01 вы звонили Санжару. Зачем?',req:['a4'],a:[['Сауле','Пожелать удачи перед скачкой. Четыре минуты — это много?']]},
+  {id:'sq6',t:'Предъявить свидетельство о рождении: Санжар — ваш сын?',req:['a2'],a:[['Сауле','…Да. Мне было девятнадцать. Я отдала его сестре в Шымкент. Болат не знал. Он бы никогда не принял чужого ребёнка.'],['Сауле','Больше я ничего не скажу о сыне.']],fl:['mother']},
+  {id:'sq7',t:'Предъявить веранду: ваши сапоги в опилках, а фонарь с веранды висел в конюшне.',req:['o4'],a:[['Сауле','…Я ходила к мужу. Просить за Санжара. Около половины двенадцатого.'],['Сауле','Он стоял в проходе, был жив. Сказал: «Твой щенок сгниёт в тюрьме», и отвернулся. Я ушла. Всё.']],fl:['saule_stable']},
+  {id:'sq8',t:'Предъявить сообщение «Не бойся. Он больше никому не расскажет. Мама».',req:['p2'],a:[['Сауле','(долгое молчание) Над дверью висела маленькая подкова. На счастье. Я не помню, как её сняла.'],['Сауле','Потом подумала: все знают, какой злой этот конь. Все поверят. Я затащила его в денник… А конь даже не шелохнулся.'],['Сауле','Адвоката. Пожалуйста.']]}],
+ sanzh:[
+  {id:'zq1',t:'Где вы были ночью?',a:[['Санжар','В общежитии. Лёг в десять, утром же скачка.']]},
+  {id:'zq2',t:'Почему хозяин кричал на вас в половине десятого?',req:['q:iq2'],a:[['Санжар','Из-за веса. Я перебрал полкило. Орал, что я его опозорю.']]},
+  {id:'zq3',t:'Кто ваши родители?',a:[['Санжар','Вырос у тёти в Шымкенте. Маму не помню, отца тоже. Тётя Сауле, хозяйка, всегда ко мне добра. Не знаю почему. Каждую неделю домашнее приносит.']],fl:['mother_hint']},
+  {id:'zq4',t:'Как Акбозат шёл на последних тренировках?',a:[['Санжар','Странно. Последние два дня его как подменили: смирный, ход короче. Я сказал Громову, а он: «Нервы перед стартом, не лезь».']],fl:['swap_hint']},
+  {id:'zq5',t:'Предъявить запись ворот: вы выехали в 22:12 и вернулись в 23:58.',req:['a1'],a:[['Санжар','…Ладно. Ездил на трассу, в кафе «Береке». Надо было вернуть деньги одному человеку.']]},
+  {id:'zq6',t:'Предъявить конверт «2 000 000 · на 3-е место».',req:['o2'],a:[['Санжар','Мне заплатили, чтобы я пришёл третьим. Хозяин нашёл конверт и слышал мой звонок. Сказал, утром пойдёт в федерацию: пожизненная дисквалификация, может, и суд.'],['Санжар','Я поехал вернуть деньги. Клянусь, вернул. Когда вернулся, в конюшне было темно.']],fl:['bribe']},
+  {id:'zq7',t:'Предъявить звонки: о чём вы говорили с Сауле Ибраевой в 23:01?',req:['a4'],a:[['Санжар','Сказал ей, что всё пропало, хозяин меня сдаст. Она сказала: «Ничего не делай. Я с ним поговорю». Я не думал… Я не знаю, что было потом.']]},
+  {id:'zq8',t:'Предъявить свидетельство о рождении.',req:['a2'],a:[['Санжар','(смотрит долго) Абенова Сауле Маратовна… Это она? Хозяйка — моя мать?'],['Санжар','Она всё это время… Почему она ничего не сказала?']]}],
+ grom:[
+  {id:'gq1',t:'Где вы были ночью?',a:[['Громов','С Юсуповым в гостинице в Талгаре. Обсуждали скачку. Вернулись в половине второго.']]},
+  {id:'gq2',t:'Мог Акбозат убить хозяина?',a:[['Громов','Ещё как. В двадцать третьем он конюху руку сломал. Бешеный жеребец. Хозяин сам виноват, полез к нему ночью.']]},
+  {id:'gq3',t:'Хозяин собирался вас уволить?',a:[['Громов','Болтовня. Мы двадцать лет вместе.']]},
+  {id:'gq4',t:'Предъявить звонки: в 22:50 вы говорили с «Хоргос перевозка».',req:['a4'],a:[['Громов','Конский транспорт. Возим кобыл на выставки. Обычное дело.']]},
+  {id:'gq5',t:'Предъявить проверку чипа: в деннике стоит не Акбозат.',req:['l3'],a:[['Громов','…Это Ақжел, его полубрат. Настоящего Акбозата два дня назад купил Юсупов, деньги пополам. Хозяин не знал.'],['Громов','Но я его не убивал. Зачем? Всё и так уже было сделано.']],fl:['swap_conf']},
+  {id:'gq6',t:'Мог ли Ақжел ударить человека?',req:['q:gq5'],a:[['Громов','Ақжел? Это ягнёнок, его хоть за хвост таскай. Если хозяина нашли в деннике, это не лошадь.'],['Громов','Кто это подстроил, думал, что там стоит злой Акбозат. Значит, о подмене он не знал. Мы с Юсуповым знали.']],fl:['not_horse']},
+  {id:'gq7',t:'Предъявить договор купли-продажи на 950 миллионов.',req:['a5'],a:[['Громов','Доверенность хозяин подписал сам, весной. Формально всё чисто. А по-человечески — да, я его обокрал. Это не убийство.']]}],
+ yus:[
+  {id:'yq1',t:'Зачем вы приехали?',a:[['Юсупов','Хотел купить Акбозата. Болат отказывал. Приехал посмотреть скачку.']]},
+  {id:'yq2',t:'Где вы были ночью?',a:[['Юсупов','С Громовым в гостинице в Талгаре.']]},
+  {id:'yq3',t:'Что думаете о смерти Болата?',a:[['Юсупов','Странно. Акбозат подпускал к себе только хозяина и жокея. Хозяина он бы не тронул.']]},
+  {id:'yq4',t:'Предъявить старый сарай: там два дня прятали белого коня.',req:['o5'],a:[['Юсупов','Я купил лошадь у законного представителя завода. Доверенность у Громова есть. Остальное — с адвокатом.']],fl:['sale']},
+  {id:'yq5',t:'Громов во всём признался.',req:['q:gq5'],a:[['Юсупов','Тогда вы знаете. В 23:40 мы с ним стояли на заправке у Талгара и грузили настоящего Акбозата в коневоз. Там камера.'],['Юсупов','Мы жулики, а не убийцы.']],fl:['gy_alibi']}],
+ igor:[
+  {id:'iq1',t:'Как вы нашли тело?',a:[['Игорь','В полшестого пошёл кормить. Хозяин лежит в деннике Акбозата. А конь стоит смирно, будто ничего не было. Я сорок лет с лошадьми: после такого конь бы бесился.']]},
+  {id:'iq2',t:'Что вы слышали вечером?',a:[['Игорь','В половине десятого хозяин орал в общежитии на Санжара: «Утром — в федерацию! Больше в седло не сядешь!»']]},
+  {id:'iq3',t:'Где вы были ночью?',a:[['Игорь','Спал в шорной, с десяти.']]},
+  {id:'iq4',t:'Хозяйка часто бывает в конюшне?',a:[['Игорь','Никогда, боится. Зато Санжару каждую неделю домашнее носит, как мать родная.']],fl:['mother_hint']},
+  {id:'iq5',t:'Акбозат вёл себя странно последние дни?',a:[['Игорь','Смирный стал, как подменили. Громов сказал: новые таблетки от нервов. Мне заплатили, чтоб не болтал… ой.']],fl:['swap_hint']},
+  {id:'iq6',t:'Предъявить осмотр конюшни: в шорной пустая бутылка, а фонарь с веранды висел у входа.',req:['o1'],a:[['Игорь','Выпил, каюсь. Около без четверти двенадцать проснулся: конь коротко заржал, хлопнула дверь.'],['Игорь','В окно видел: кто-то с фонарём пошёл к главному дому. В длинном пальто, в платке. Подумал — привиделось.']],fl:['woman_lantern']},
+  {id:'iq7',t:'Что висело над дверью конюшни?',req:['o1'],a:[['Игорь','Подкова на счастье. Маленькая, пони-подкова, хозяин её с первой своей лошадки снял. Двадцать лет там висела. А утром гвоздь пустой.']]}],
+ kam:[
+  {id:'kq1',t:'Где вы были ночью?',a:[['Камила','В Алматы, у подруги. Вернулась на такси около часа. Отец с половины двенадцатого не отвечал на звонки.']]},
+  {id:'kq2',t:'Акбозат опасен?',a:[['Камила','Для чужих — очень. Отца и Санжара подпускал. Если отец погиб от его копыта, значит, его что-то страшно напугало.']]},
+  {id:'kq3',t:'С кем ссорился отец?',a:[['Камила','С Громовым, собирался его уволить. С мамой они давно живут как соседи, но без скандалов. Мама везде ставит пароли на какую-то дату, не нашу семейную. Я всегда думала, чья она.']]},
+  {id:'kq4',t:'Посмотрите на фото раны.',req:['s3'],a:[['Камила','Это не копыто Акбозата. Его подкова — тринадцать сантиметров, а дуга здесь сантиметров девять. Так бьёт пони.'],['Камила','Или человек, у которого в руке подкова.']],fl:['small_shoe']},
+  {id:'kq5',t:'Можете проверить жеребца?',req:['f:swap_hint'],a:[['Камила','Сканер чипов у меня в сумке. Запросите проверку чипа, я сделаю.']],fl:['chip']},
+  {id:'kq6',t:'Вы знали, что Санжар — сын вашей матери?',req:['f:mother'],a:[['Камила','Догадывалась. Мама всегда смотрела на него по-особенному. Отец бы ей этого никогда не простил. Никогда.']]}],
+ oks:[
+  {id:'oq1',t:'Где вы были ночью?',a:[['Оксана','Дома, в посёлке. Уехала в восемь вечера.']]},
+  {id:'oq2',t:'Предъявить запись ворот: ваша машина всю ночь стояла у конторы.',req:['a1'],grp:'oxo',a:[['Оксана','…Хорошо. Мы с Болатом встречались. Полгода. В 23:30 он должен был прийти в кабинет. Не пришёл. Я ждала до четверти первого.']],fl:['oks_office']},
+  {id:'oq3',t:'Предъявить кабинет: ваша заколка и две чашки.',req:['o3'],grp:'oxo',a:[['Оксана','…Хорошо. Мы с Болатом встречались. Полгода. В 23:30 он должен был прийти в кабинет. Не пришёл. Я ждала до четверти первого.']],fl:['oks_office']},
+  {id:'oq4',t:'Окно кабинета выходит на тропу к конюшне. Что вы видели?',req:['f:oks_office'],a:[['Оксана','В 23:35 кто-то прошёл к конюшне с фонарём. В 23:55 обратно, к главному дому, быстро. Длинное пальто, платок. Походка женская.'],['Оксана','Я подумала: Сауле что-то заподозрила и идёт к нему. И испугалась.']],fl:['woman_lantern']},
+  {id:'oq5',t:'Что вы знаете о продаже Акбозата?',a:[['Оксана','Юсупов предлагал миллиард, Болат отказал. Но весной Болат подписал Громову доверенность на перевозку и продажу лошадей, для выставок. Я её оформляла.']],fl:['sale']},
+  {id:'oq6',t:'Хозяин хранил что-то важное?',a:[['Оксана','В кабинете сейф. Код — год, когда он купил завод. Он этим годом гордился больше, чем свадьбой.']]}]},
+qs:[
+ {k:'who',t:'Кто убил Болата Ибраева?',o:[['saule','Сауле Ибраева'],['sanzh','Санжар Абенов'],['grom','Виталий Громов'],['yus','Фархад Юсупов'],['igor','Игорь Савчук'],['kam','Камила Ибраева'],['oks','Оксана Мельник'],['horse','Никто: его убил конь']],a:'saule'},
+ {k:'how',t:'Как он погиб?',o:[['shoe','Удар маленькой подковой «на счастье» в проходе, потом тело затащили в денник'],['kick','Удар копытом Акбозата'],['hammer','Удар ковочным молотком прямо в деннике'],['fall','Упал и ударился о кормушку']],a:'shoe'},
+ {k:'why',t:'Мотив?',o:[['son','Спасти сына от тюрьмы и пожизненной дисквалификации'],['money','Наследство и деньги за коня'],['jeal','Ревность к любовнице'],['swap','Хозяин узнал о подмене коня'],['fire','Месть за увольнение']],a:'son'},
+ {k:'swap',t:'Что случилось с настоящим Акбозатом?',o:[['sold','Громов и Юсупов подменили его полубратом и вывезли'],['here','Он стоит в деннике, это и есть Акбозат'],['sick','Его спрятали из-за болезни перед скачкой'],['owner','Его тайно продал сам хозяин']],a:'sold'},
+ {k:'key',t:'Почему ясно, что это не несчастный случай?',o:[['akzhel','В деннике стоял смирный Ақжел, а рана меньше конской подковы'],['blood','На копытах коня кровь'],['camera','Камера в конюшне всё сняла'],['door','Дверь денника была заперта снаружи']],a:'akzhel'}],
+epilogue:[
+ 'Санжар Абенов вырос у тётки в Шымкенте и не знал, кто его мать. А мать знала. Сауле Ибраева родила его в девятнадцать, ещё до брака, и все эти годы молчала. Когда Санжар пришёл жокеем на завод её мужа, она каждую неделю носила ему домашнюю еду.',
+ 'Перед скачками букмекеры дали Санжару два миллиона тенге, чтобы он пришёл третьим. В 21:30 Болат нашёл конверт и услышал звонок. Он кричал на весь двор: утром пойдёт в федерацию, и Санжар больше никогда не сядет в седло. В 22:12 Санжар уехал возвращать деньги, а в 23:01 позвонил Сауле и сказал, что всё пропало.',
+ 'Каждую ночь в половине двенадцатого Болат заходил к Акбозату. В 23:35 Сауле взяла фонарь с веранды и впервые за много лет пошла в конюшню. Она просила за сына. Болат ответил: «Твой щенок сгниёт в тюрьме» — и отвернулся. Над дверью висела маленькая подкова на счастье, с его первой лошадки. Около 23:44 Сауле ударила его ею в висок.',
+ 'Потом она сделала то, что показалось ей разумным. Все знали, какой злой Акбозат: он сломал руку конюху. Она затащила мужа в денник, подкову сунула в навозную кучу, а в 23:55 вернулась в дом. Кровь в проходе она не заметила. Того, что конь в деннике даже не шелохнулся, — тоже.',
+ 'А конь был не тот. За два дня до этого тренер Громов и покупатель Юсупов подменили Акбозата его смирным полубратом Ақжелом. Настоящего коня продали за 950 миллионов тенге по старой доверенности. В 23:40 они грузили его в коневоз на заправке у Талгара. Подмена, которая должна была остаться их главной тайной, и выдала убийцу: подстроить «удар копытом» мог только тот, кто о подмене не знал.',
+ 'Остальные молчали о своём. Оксана Мельник полгода встречалась с Болатом и до полуночи ждала его в кабинете, глядя на тропу к конюшне. Конюх Игорь пил в шорной и брал деньги за молчание. Камила вернулась в час ночи, когда всё уже случилось. Санжар вернул букмекерам деньги и узнал, кто его мать, только на допросе.'],
+docs:{
+s0:{t:'Сводка следователя',ty:'report',start:'board',b:[
+ {h:'УГОЛОВНЫЙ РОЗЫСК · ДЕЛО №7'},{mono:'Погибший: Ибраев Болат Сагатович, 58 лет, владелец конезавода «Акбозат». Найден в 05:30 13 октября в деннике №3 главной конюшни.'},
+ {p:'Завод огорожен забором 2,5 м с электропастухом. Въезд только через ворота с камерой. Чужих на территории не было.'},
+ {h:'Кто был на заводе'},
+ {kv:[['Сауле Ибраева, 47','Жена.'],['Камила Ибраева, 26','Дочь, ветеринар завода.'],['Санжар Абенов, 22','Жокей. Сегодня должен был скакать на Акбозате.'],['Виталий Громов, 52','Главный тренер.'],['Фархад Юсупов, 45','Покупатель лошадей, гость.'],['Игорь Савчук, 61','Старший конюх.'],['Оксана Мельник, 39','Управляющая.']]},
+ {red:'Допросы ведёте вы сами: каждый допрос стоит один запрос, в нём можно задать несколько вопросов. Новые вопросы появляются, когда у вас есть, что предъявить.'}]},
+s1:{t:'Рапорт участкового',ty:'report',start:1,b:[{h:'РАПОРТ · 13.10, 06:40'},{tl:[['19:00','Ужин в главном доме.'],['21:30','Крики у общежития жокеев (слышал конюх).'],['23:30','По словам персонала, хозяин каждую ночь в это время заходит к Акбозату.'],['05:30','Конюх находит тело в деннике №3.']]},{mono:'Жеребец спокоен, к людям подходит. Хозяйка дома, в шоке, к конюшне не подходит.'}]},
+s2:{t:'Схема конезавода',ty:'plan',start:1,b:[{svg:'h_plan'},{mono:'На воротах кованая табличка: «Конезавод «Акбозат». Основан Болатом Ибраевым в 2004 году».'}]},
+s3:{t:'Фото денника №3',ty:'photo',start:1,b:[{p:'Тело в углу денника, на соломе. На левом виске рана дугой, будто от удара копытом. Белый жеребец стоит рядом, спокойно жуёт сено.'},{p:'Солома в деннике почти чистая. Дверь денника открыта.'},{tiny:'Снимал участковый в 06:20.'}]},
+s4:{t:'Газета: «Самый злой фаворит»',ty:'news',start:1,b:[{h:'АКБОЗАТ ИДЁТ НА РЕКОРД'},{p:'Белый жеребец Болата Ибраева — фаворит завтрашних скачек и самый норовистый конь страны. В 2023 году он сломал руку конюху, а чужих не подпускает даже на метр. «Он признаёт только меня и жокея», — смеётся хозяин.'},{tiny:'«Спорт-Экспресс Казахстан», 12 октября.'}]},
+a1:{t:'Запись камеры на воротах',ty:'report',k:'arch',d:'Въезд и выезд за ночь',b:[{h:'ВОРОТА · 12–13 ОКТЯБРЯ'},{kv:[['22:12','Выезд: машина Санжара Абенова'],['22:35','Выезд: машина Юсупова (Юсупов, Громов)'],['23:58','Въезд: машина Санжара Абенова'],['01:02','Въезд: такси (Камила Ибраева)'],['01:40','Въезд: машина Юсупова (Юсупов, Громов)']]},{mono:'Машина О. Мельник стоит у конторы с 08:00, за ночь не выезжала.'}]},
+a2:{t:'Свидетельство о рождении',ty:'report',k:'arch',d:'Запрос в ЗАГС Шымкента',need:['f:mother_hint'],b:[{h:'СВИДЕТЕЛЬСТВО О РОЖДЕНИИ'},{kv:[['Ребёнок','Абенов Санжар'],['Дата рождения','11.03.2003'],['Мать','Абенова Сауле Маратовна'],['Отец','—']]},{tiny:'Справка ЗАГС: Абенова С.М. в 2006 году вступила в брак, фамилия по мужу — Ибраева.'}]},
+a3:{t:'Ветеринарный паспорт Акбозата',ty:'report',k:'arch',d:'Республиканская племенная книга',b:[{kv:[['Кличка','Акбозат, 7 лет, белая масть'],['Чип','643 094 000 380 918'],['Особые приметы','Шрам 6 см на левой лопатке'],['Подковы','13 см'],['Характер','Агрессивен к посторонним']]},{tiny:'У завода есть ещё один белый жеребец: Ақжел, 6 лет, полубрат Акбозата.'}]},
+a4:{t:'Детализация звонков',ty:'report',k:'arch',d:'Телефоны семьи и тренера',b:[{kv:[['22:05 · Болат → Федерация конного спорта','Голосовое: «Утром буду у вас. Важное заявление о жокее»'],['22:50 · Громов ↔ «Хоргос перевозка»','6 мин'],['23:01 · Сауле → Санжар','4 мин'],['23:58 · Сауле → Санжар','SMS, текст удалён']]}]},
+a5:{t:'Договор купли-продажи',ty:'invoice',k:'arch',d:'Из нотариальной конторы Талгара',need:['f:sale'],b:[{h:'ДОГОВОР КУПЛИ-ПРОДАЖИ ЛОШАДИ'},{mono:'Продавец: конезавод «Акбозат» в лице В. Громова по доверенности от 14.03. Покупатель: Юсупов Ф. Предмет: жеребец Акбозат, чип …380 918. Цена: 950 000 000 ₸. Дата: 11.10.'}]},
+l1:{t:'Вскрытие',ty:'lab',k:'lab',d:'Судебно-медицинская экспертиза',b:[{h:'ЗАКЛЮЧЕНИЕ №19'},{mono:'Удар в левый висок предметом с узким дугообразным металлическим краем, ширина дуги около 9 см. Смерть почти мгновенная, между 23:30 и 00:15.'},{mono:'Тело перемещали после смерти: на спине и пятках следы волочения.'}]},
+l2:{t:'Замер подков жеребца',ty:'lab',k:'lab',d:'Жеребец из денника №3',need:['o1'],b:[{mono:'Подковы жеребца из денника №3 — 12,5 см. Дуга раны — около 9 см, такую оставляет подкова пони.'},{mono:'На копытах и подковах жеребца нет ни крови, ни волос.'}]},
+l3:{t:'Проверка чипа',ty:'lab',k:'lab',d:'Сканирование жеребца, делает Камила',need:['f:chip'],b:[{mono:'Чип жеребца из денника №3: 643 094 000 382 271 — Ақжел, 6 лет. Шрама на левой лопатке нет.'},{mono:'Это не Акбозат.'}]},
+l4:{t:'Экспертиза сапог и перчаток',ty:'lab',k:'lab',d:'Вещи с веранды главного дома',need:['o4'],b:[{mono:'На подошве резиновых сапог 37 размера опилки и навоз, как на полу главной конюшни.'},{mono:'На правой кожаной перчатке из кармана пальто кровь Б.Н. Ибраева.'}]},
+o1:{t:'Осмотр главной конюшни',ty:'scene',k:'scene',d:'Проход и денник №3',b:[{mono:'Кровь в проходе у двери денника. По опилкам от прохода в денник тянется полоса волочения длиной четыре метра.'},{mono:'Над входной дверью торчит пустой гвоздь. У входа на крючке висит фонарь «летучая мышь» с биркой «веранда».'},{mono:'В шорной — пустая бутылка водки.'}]},
+o2:{t:'Осмотр комнаты жокея',ty:'scene',k:'scene',d:'Общежитие',b:[{mono:'В мусорном ведре пустой конверт с надписью от руки: «2 000 000 · на 3-е место».'},{mono:'Постель не разобрана.'}]},
+o3:{t:'Осмотр кабинета хозяина',ty:'scene',k:'scene',d:'Контора',b:[{mono:'На столе две чашки и недопитая бутылка вина, на диване женская заколка. Окно выходит на тропу от главного дома к конюшне.'},{mono:'В стене стальной сейф с кодовым замком на 4 цифры.'}]},
+o4:{t:'Осмотр веранды главного дома',ty:'scene',k:'scene',d:'Веранда',need:['f:woman_lantern'],b:[{mono:'Мокрые резиновые сапоги 37 размера с опилками на подошве. На вешалке длинное пальто и платок, в кармане перчатки (изъяты).'},{mono:'Пустой крючок для фонаря. На полке телефон Сауле Ибраевой, заблокирован.'}]},
+o5:{t:'Осмотр старого сарая',ty:'scene',k:'scene',d:'Сарай за выгулом',need:['f:swap_hint'],b:[{mono:'Пустой денник со свежим сеном. Следы подков около 13 см. На балке белая конская шерсть.'},{mono:'Похоже, здесь пару дней прятали белого коня. На двери — замок, ключ, по словам конюха, только у Громова.'}]},
+p1:{t:'Сейф Болата',ty:'diary',lockOnly:1,b:[{hand:'Черновик в федерацию: «Жокей С. Абенов получил деньги за проигрыш. Прошу отстранить пожизненно». — Б.'},{hand:'Акбозат два дня сам не свой. Смирный, ход короткий. После скачек проверить чип. Громову не говорить.'}]},
+p2:{t:'Телефон Сауле',ty:'phone',lockOnly:1,b:[{h:'ЧАТ «САНЖАР»'},{smi:'23:03 Санжар: Он меня сдаст. Всё кончено.'},{sms:'23:04 Сауле: Ничего не делай. Я с ним поговорю.'},{sms:'23:58 Сауле: Не бойся. Он больше никому не расскажет. Удали этот чат. Мама.'}]},
+n1:{t:'Находка в навозной куче',ty:'photo',night:1,b:[{mono:'Маленькая подкова, такие ставят пони. На краю бурые следы и волосы.'},{hand:'Подкова со старым ржавым гвоздём, будто её сняли со стены. — конюх'}]},
+n2:{t:'Протокол задержания Юсупова',ty:'report',night:1,b:[{kv:[['Время','15.10, 04:10'],['Где','Аэропорт Алматы'],['При себе','Ветеринарный паспорт жеребца Акбозат (чип …380 918), договор купли-продажи'],['Заявление','«Коня я купил честно. Хозяина мы не трогали: в момент смерти нас на заводе не было»']]}]}
+},
+locks:{
+ safe:{t:'Сейф в кабинете Болата',d:'Стальной сейф, код из 4 цифр.',code:'2004',gives:['p1'],avail:k=>k.includes('o3')},
+ phone:{t:'Телефон Сауле',d:'Найден на веранде. Пароль из 4 цифр.',code:'1103',gives:['p2'],avail:k=>k.includes('o4')}
+}};
+Object.assign(DSVG,{h_plan:`<svg viewBox="0 0 320 190" class="dsvg" style="background:#16120c"><rect x="8" y="8" width="304" height="174" fill="none" stroke="#7a6a48" stroke-width="2" stroke-dasharray="6 3"/><text x="14" y="22" font-size="8" font-family="monospace" fill="#c9b48a">забор 2,5 м · электропастух</text><rect x="140" y="170" width="40" height="12" fill="#d9b36a"/><text x="143" y="179" font-size="8" font-family="monospace" fill="#16120c">ВОРОТА</text><rect x="20" y="40" width="90" height="50" fill="#2a2216" stroke="#7a6a48"/><text x="26" y="62" font-size="9" font-family="monospace" fill="#f3ead6">ГЛАВНЫЙ ДОМ</text><text x="26" y="76" font-size="8" font-family="monospace" fill="#c9b48a">веранда</text><rect x="200" y="36" width="104" height="60" fill="#2a2216" stroke="#7a6a48"/><text x="208" y="56" font-size="9" font-family="monospace" fill="#f3ead6">ГЛАВНАЯ КОНЮШНЯ</text><text x="208" y="70" font-size="8" font-family="monospace" fill="#c9b48a">денник №3, шорная</text><rect x="130" y="110" width="60" height="34" fill="#2a2216" stroke="#7a6a48"/><text x="136" y="130" font-size="9" font-family="monospace" fill="#f3ead6">КОНТОРА</text><rect x="20" y="120" width="80" height="36" fill="#2a2216" stroke="#7a6a48"/><text x="24" y="140" font-size="8" font-family="monospace" fill="#f3ead6">ОБЩЕЖИТИЕ</text><rect x="230" y="120" width="70" height="36" fill="#211b12" stroke="#7a6a48"/><text x="236" y="140" font-size="8" font-family="monospace" fill="#f3ead6">СТАРЫЙ САРАЙ</text><path d="M110 64Q160 70 200 66" stroke="#d9b36a" stroke-width="2" stroke-dasharray="4 3" fill="none"/><text x="128" y="60" font-size="7" font-family="monospace" fill="#d9b36a">тропа</text><text x="150" y="106" font-size="7" font-family="monospace" fill="#c9b48a">окно ↑</text></svg>`});
+PIC.hhorse=`<rect width="300" height="130" fill="#0f0c08"/><circle cx="60" cy="30" r="14" fill="#f3e6c0" opacity=".7"/><path d="M0 112h300" stroke="#3a2e1c" stroke-width="3"/><path d="M140 108l6-34c-8-4-14-14-12-24 6 2 12 0 18-6 10-8 26-8 34 2l14 18c4 6 2 12-4 12l-10-6-6 8 4 30h-8l-6-26-14 2-6 24z" fill="#e9e2d0"/><path d="M152 44c-4-10 2-20 10-24l2 8" stroke="#e9e2d0" stroke-width="4" fill="none"/><circle cx="196" cy="58" r="2" fill="#111"/><path d="M90 70h40v40H90z" fill="none" stroke="#6a5634" stroke-width="3"/><path d="M220 70h50v40h-50z" fill="none" stroke="#6a5634" stroke-width="3"/><path d="M144 20a8 8 0 1 1 0 .1" stroke="#d9b36a" stroke-width="3" fill="none"/>`;
+
+const DCASES={quiet:DCASE,wed:DCASE_WED,san:DCASE_SAN,exp:DCASE_EXP,cin:DCASE_CIN,horse:DCASE_HORSE};
 const dcStrip=(sel,act)=>`<div class="strip">${Object.values(DCASES).map(x=>`<button class="sc ${sel===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="${act}" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span><span class="tx"><small>Дело №${esc(x.no)}</small><h3>${esc(x.title)}</h3></span></button>`).join('')}</div>`;
 const dStatKey=()=>(S&&S.dcase&&S.dcase!=='quiet')?'det_'+S.dcase:'det';
 
@@ -2072,24 +2205,51 @@ function dBlock(b){if(b.h)return `<h4 class="dh">${esc(b.h)}</h4>`;if(b.p)return
   if(b.q)return `<div class="dq">${b.q.map(([w,t])=>`<p><b>${esc(w)}:</b> ${esc(t)}</p>`).join('')}</div>`;return ''}
 function dDocView(id,vp){const doc=DD().docs[id];if(!doc)return '';const d=S.det,mine_=d.owned[id]===vp&&!d.board.includes(id)&&!S.local;
   return `<div class="dmodal" data-act="dclose"><div class="dpaper ty-${doc.ty}" data-act="noop"><div class="dtag">${esc(DICON[doc.ty]||'')}${d.board.includes(id)?' · на общей доске':' · только у вас'}</div><h3>${esc(doc.t)}</h3>${doc.b.map(dBlock).join('')}
-  <div class="row" style="margin-top:14px">${mine_?`<button class="btn pri" data-act="dshare" data-v="${id}">Выложить на общую доску</button>`:''}<button class="btn" data-act="dclose">Закрыть</button></div></div></div>`}
+  <div class="row" style="margin-top:14px">${mine_?`<button class="btn pri" data-act="dshare" data-v="${id}">Выложить на общую доску</button>`:''}${DD().live?`<button class="btn" data-act="dnadd" data-v="${id}">В блокнот</button>`:''}<button class="btn" data-act="dclose">Закрыть</button></div></div></div>`}
 function dTile(id,vp){const doc=DD().docs[id],d=S.det,o=d.owned[id];const fresh=DD().nights&&doc.night;return `<button class="dtile ${fresh?'night':''}" data-act="dopen" data-v="${id}"><span class="tiny mute">${esc(DICON[doc.ty]||'')}${!d.board.includes(id)&&o&&o!==vp?' · у '+esc(nm(o)):''}</span><b>${esc(doc.t)}</b></button>`}
+const dNoteKey=()=>'maf.dnote.'+(S.code||'local')+'.'+S.dcase;
+function dbState(){const C=DD(),k='maf.dbd.'+(S.code||'local')+'.'+S.dcase;if(ui._dbk!==k){ui._dbk=k;const B=LS.get(k,null)||{};const all=Object.keys(C.sus||{});ui.dbd={o:(B.o||[]).filter(x=>all.includes(x)).concat(all.filter(x=>!(B.o||[]).includes(x))),st:B.st||{},ev:B.ev||{},nt:B.nt||{}}}return ui.dbd}
+function dbSave(){LS.set('maf.dbd.'+(S.code||'local')+'.'+S.dcase,ui.dbd)}
+const DBST=[['—',''],['Подозреваю','sus'],['Есть алиби','ali'],['Исключён','out']];
+function dIvTr(s_,vp,lastId){const C=DD(),d=S.det;const qs=(C.iv[s_]||[]).filter(q=>d.asked[q.id]);if(!qs.length)return '<p class="small mute">Вопросов ещё не задавали.</p>';
+  return qs.map(q=>`<div class="divqa ${q.id===lastId?'last':''}"><p class="divq">${esc(q.t)} <span class="tiny mute">· спросил(а) ${esc(nm(d.asked[q.id].by))}, день ${d.asked[q.id].r}</span></p>${q.a.map(([w,t])=>`<p><b>${esc(w)}:</b> ${esc(t)}</p>`).join('')}<button class="btn sm ghost" data-act="dnadd" data-v="q:${q.id}">В блокнот</button></div>`).join('')}
+function dIvPanel(vp){const C=DD(),d=S.det;if(!C.iv)return '';
+  if(d.iv){const s_=d.iv.s,su=C.sus[s_],av=dIvAvail(s_);
+    return `<div class="box acc divbox"><div class="lbl">Идёт допрос · ${esc(su.n)} <span class="mute">· ${esc(su.r)}</span></div>
+    ${dIvTr(s_,vp,d.iv.last)}
+    ${d.iv.done||!av.length?`<p class="small">${d.iv.done?'Вопросы на этот допрос закончились.':'Больше спросить нечего. Нужны новые улики.'}</p>`:`<div class="lbl" style="margin-top:10px">Задать вопрос · осталось ${d.iv.left}</div>${av.map(q=>`<button class="opt divopt ${q.req&&q.req.some(r=>!r.startsWith('q:')&&!r.startsWith('f:'))?'ev':''}" data-act="divq" data-v="${q.id}">${esc(q.t)}</button>`).join('')}`}
+    <button class="btn" style="margin-top:8px" data-act="dive">${d.iv.done||!av.length?'Закрыть допрос':'Закончить допрос досрочно'}</button></div>`}
+  return `<div class="box"><div class="lbl">Допросы · один допрос стоит 1 запрос, в нём ${C.ivQ||3} вопроса</div><div class="dsus">${Object.entries(C.sus).map(([k,su])=>{const n=(C.iv[k]||[]).filter(q=>d.asked[q.id]).length,av=dIvAvail(k).length;
+    return `<div class="dsu"><b>${esc(su.n)}</b><span class="tiny mute">${esc(su.r)}</span><span class="tiny">${n?`Задано вопросов: ${n}`:'Ещё не допрашивали'}${av?` · есть что спросить`:' · пока нечего спросить'}</span><button class="btn sm ${av&&d.ap>0?'pri':''}" data-act="divs" data-v="${k}" ${av&&d.ap>0?'':'disabled'}>Допросить</button></div>`}).join('')}</div>
+    <p class="tiny mute">Протоколы всех допросов — во вкладке «Досье». Новые вопросы появляются, когда находите, что предъявить.</p></div>`}
+function dBoardView(vp){const C=DD(),d=S.det,B=dbState();if(!C.sus)return '<div class="box"><p class="small">В этом деле нет личной доски.</p></div>';
+  const known=Object.keys(C.docs).filter(k=>dHas(k)&&dCanSee(k,vp));
+  return `<div class="box"><div class="lbl">Моя доска · видите только вы</div><p class="tiny mute">Расставьте подозреваемых по порядку, отметьте статус, прикрепите к каждому улики и запишите мысли. Всё сохраняется на вашем телефоне.</p></div>`+
+  B.o.map((k,i)=>{const su=C.sus[k],st=B.st[k]||0,ev=(B.ev[k]||[]).filter(id=>C.docs[id]);
+   return `<div class="box dbcard st-${DBST[st][1]}"><div><b>${i+1}. ${esc(su.n)}</b><span class="tiny mute" style="display:block">${esc(su.r)}</span></div>
+   <div class="dbctl"><button class="btn sm ghost" data-act="dbmv" data-v="${k}|-1" ${i?'':'disabled'}>↑</button><button class="btn sm ghost" data-act="dbmv" data-v="${k}|1" ${i<B.o.length-1?'':'disabled'}>↓</button><button class="btn sm dbst" data-act="dbst" data-v="${k}">${DBST[st][0]}</button></div>
+   <div class="dbev">${ev.map(id=>`<span class="chip"><button class="lnk" data-act="dopen" data-v="${id}">${esc(C.docs[id].t)}</button> <button class="lnk" data-act="dbrm" data-v="${k}|${id}">✕</button></span>`).join('')}<button class="btn sm ghost" data-act="dbpick" data-v="${k}">${ui.dbPick===k?'Готово':'+ улика'}</button></div>
+   ${ui.dbPick===k?`<div class="dbpick">${known.filter(id=>!ev.includes(id)).map(id=>`<button class="btn sm ghost" data-act="dbatt" data-v="${k}|${id}">${esc(C.docs[id].t)}</button>`).join('')||'<span class="tiny mute">Нет улик, чтобы прикрепить.</span>'}</div>`:''}
+   <textarea id="dbn_${k}" data-bind="dbn_${k}" rows="2" placeholder="Мои мысли о нём (о ней)…">${esc(B.nt[k]||'')}</textarea></div>`}).join('')}
+function dNoteView(){if(ui.dnote==null||ui._dnk!==dNoteKey()){ui._dnk=dNoteKey();ui.dnote=LS.get(dNoteKey(),'')}
+  return `<div class="box"><div class="lbl">Мой блокнот · видите только вы</div><p class="tiny mute">Записывайте важное. В документах и допросах есть кнопка «В блокнот» — она добавит сюда строчку. Всё сохраняется на этом телефоне.</p><textarea id="dnote" data-bind="dnote" class="dnote" placeholder="Например: Санжар уезжал в 22:12…">${esc(ui.dnote||'')}</textarea></div>`}
 function dTop(){const d=S.det;return `<div class="top"><div class="t1"><b>${esc(DD().title)}</b><span class="small mute">${d&&d.round?`День ${d.round} из 3 · запросов: ${d.ap}`:''}</span>${toggles()}</div></div>`}
 function dNarr(){const C=DD(),d=S.det;switch(S.phase){case 'intro':return C.opening;case 'inv':return `День расследования ${d.round}. У группы ${d.ap} запросов.`;case 'dnight':{const n=C.nights[d.round];return n?n.x:''}case 'accuse':return 'Время назвать виновного.';case 'end':return S.win.why}return ''}
 function dPhase(vp){const C=DD(),d=S.det,ph=S.phase;let h='';
   if(ui.dDoc&&dCanSee(ui.dDoc,vp))h+=dDocView(ui.dDoc,vp);
   if(ph==='intro')return h+`<div class="dcover"><div class="dstamp">Совершенно секретно</div><div class="tiny mute">Уголовное дело</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div>
     <div class="narr"><div class="k">Пролог</div><p>${esc(C.opening)}</p></div>
-    <div class="box"><div class="lbl">Как вести расследование</div><ul class="rules small"><li>Вы — следственная группа. У каждого на телефоне свои документы, другие их не видят. Читайте вслух, пересказывайте или выкладывайте на общую доску.</li><li>Каждый день у группы ограниченное число запросов: архив, допросы, лаборатория, осмотр места. Некоторые запросы откроются только после других улик.</li><li>Некоторые улики заперты кодом. Ответ спрятан в бумагах, возможно, у кого-то другого.</li><li>Через 3 дня каждый тайно отвечает на вопросы следствия. Затем — правда.</li></ul></div>`;
+    <div class="box"><div class="lbl">Как вести расследование</div><ul class="rules small"><li>Вы — следственная группа. У каждого на телефоне свои документы, другие их не видят. Читайте вслух, пересказывайте или выкладывайте на общую доску.</li><li>Каждый день у группы ограниченное число запросов: архив, допросы, лаборатория, осмотр места. Некоторые запросы откроются только после других улик.</li><li>Некоторые улики заперты кодом. Ответ спрятан в бумагах, возможно, у кого-то другого.</li><li>Через 3 дня каждый тайно отвечает на вопросы следствия. Затем — правда.</li>${C.live?`<li><b>Допросы ведёте сами.</b> Выберите человека, потратьте один запрос и задайте ${C.ivQ||3} вопроса из списка. Ответы открывают новые вопросы и новые запросы. Если у вас есть улика против человека, появится вопрос «Предъявить…».</li><li><b>Блокнот и доска.</b> У каждого свой блокнот и своя доска подозреваемых (вкладки сверху). Их видите только вы.</li><li><b>Подсказок нет.</b> Коды замков ищите в документах и ответах.</li>`:''}</ul></div>`;
   if(ph==='dnight'){const n=C.nights[d.round];return h+`<div class="dnight"><div class="k">${esc(n.t)}</div><p>${esc(n.x)}</p><button class="btn" data-act="dopen" data-v="${n.doc}">Открыть: ${esc(C.docs[n.doc].t)}</button></div>`}
   if(ph==='inv'){const mine_=Object.keys(d.owned).filter(k=>d.owned[k]===vp&&!d.board.includes(k));
     h+=`<div class="narr"><div class="k">День ${d.round} из 3</div><p>У группы осталось запросов: <b>${d.ap}</b> из ${d.apMax}. Обсуждайте, что запрашивать: всего не успеть. Когда всё обсудили, нажмите «Завершить день».</p></div>`;
     h+=`<div class="box"><div class="lbl">Общая доска · ${d.board.length}</div><div class="dgrid">${d.board.map(k=>dTile(k,vp)).join('')}</div></div>`;
+    h+=dIvPanel(vp);
     if(!S.local)h+=`<div class="box acc"><div class="lbl">Мои документы · видите только вы · ${mine_.length}</div>${mine_.length?`<div class="dgrid">${mine_.map(k=>dTile(k,vp)).join('')}</div>`:'<p class="small mute">Всё, что было, вы уже выложили на доску.</p>'}</div>`;
     const others=Object.keys(d.owned).filter(k=>d.owned[k]!==vp&&!d.board.includes(k));
     if(!S.local&&others.length)h+=`<p class="small mute">У других игроков на руках ещё ${others.length} документ(ов), которые вы не видели: ${others.map(k=>esc(nm(d.owned[k]))).filter((v,i,a)=>a.indexOf(v)===i).join(', ')}.</p>`;
     h+=dLocks(vp);
-    h+=`<!--side--><div class="box"><div class="lbl">Запросы · осталось ${d.ap}</div>${Object.entries(DKIND).map(([kk,kn])=>{const items=Object.entries(C.docs).filter(([,x])=>x.k===kk);return `<div class="lbl" style="margin-top:10px">${kn}</div>`+items.map(([id,x])=>{const got=dHas(id),ok=dReqOk(id);const needTxt=(x.need||[]).filter(n=>!dHas(n)).map(n=>'«'+C.docs[n].t+'»').join(', ');
+    h+=`<!--side--><div class="box"><div class="lbl">Запросы · осталось ${d.ap}</div>${Object.entries(DKIND).map(([kk,kn])=>{const items=Object.entries(C.docs).filter(([,x])=>x.k===kk);if(!items.length)return '';return `<div class="lbl" style="margin-top:10px">${kn}</div>`+items.map(([id,x])=>{const got=dHas(id),ok=dReqOk(id);const needTxt=[...new Set((x.need||[]).filter(n=>!dTok(n)).map(n=>C.docs[n]?'«'+C.docs[n].t+'»':'новая зацепка из допросов'))].join(', ');
       return `<div class="dreq ${got?'got':''}"><div><b>${esc(x.t)}</b><span class="tiny mute" style="display:block">${got?'Получено: '+esc(nm(d.owned[id])):esc(x.d||'')}${!got&&needTxt?' · сначала нужно: '+needTxt:''}</span></div>${got?'':`<button class="btn sm ${ok&&d.ap>0?'pri':''}" data-act="dreq" data-v="${id}" ${ok&&d.ap>0?'':'disabled'}>Запросить</button>`}</div>`}).join('')}).join('')}</div><!--/side-->`;
     return h+micPanel()}
   if(ph==='accuse'){const my=(S.inp[vp]||{}).acc||ui.dAcc||{};const sent=!!(S.inp[vp]||{}).acc||(!S.local&&ui.dSent===S.pk);
@@ -2101,7 +2261,7 @@ function dPhase(vp){const C=DD(),d=S.det,ph=S.phase;let h='';
   return h}
 function waitListAcc(){const miss=S.players.filter(p=>!(S.inp[p.pid]||{}).acc).map(p=>p.name);return miss.length?`<p class="tiny mute">Ждём: ${esc(miss.join(', '))}</p>`:''}
 function dLocks(vp){const C=DD(),d=S.det;const ls=Object.entries(C.locks).filter(([k,L])=>L.avail(dKnown()));if(!ls.length)return '';
-  return `<div class="box"><div class="lbl">Запертые улики</div>${ls.map(([k,L])=>{const op=d.opened[k];const f=d.fails[k]||0;return `<div class="dlock ${op?'open':''}"><b>${esc(L.t)}</b><span class="tiny mute" style="display:block">${esc(L.d)} Подсказка: ${esc(L.hint)}</span>${op?`<span class="tiny" style="color:#7fe0a8">Открыто: ${esc(nm(op))}</span>`:f>=3?'<span class="tiny" style="color:#ff8a90">Три неверные попытки — замок заблокирован до завтра.</span>':`<div class="row" style="margin-top:6px"><input id="code_${k}" data-bind="c_${k}" value="${esc(ui['c_'+k]||'')}" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1 1 90px;letter-spacing:.3em;text-align:center"><button class="btn sm" data-act="dcode" data-v="${k}">Открыть</button></div>${f?`<span class="tiny mute">Неверных попыток сегодня: ${f} из 3</span>`:''}`}</div>`}).join('')}</div>`}
+  return `<div class="box"><div class="lbl">Запертые улики</div>${ls.map(([k,L])=>{const op=d.opened[k];const f=d.fails[k]||0;return `<div class="dlock ${op?'open':''}"><b>${esc(L.t)}</b><span class="tiny mute" style="display:block">${esc(L.d)}${L.hint?' Подсказка: '+esc(L.hint):''}</span>${op?`<span class="tiny" style="color:#7fe0a8">Открыто: ${esc(nm(op))}</span>`:f>=3?'<span class="tiny" style="color:#ff8a90">Три неверные попытки — замок заблокирован до завтра.</span>':`<div class="row" style="margin-top:6px"><input id="code_${k}" data-bind="c_${k}" value="${esc(ui['c_'+k]||'')}" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1 1 90px;letter-spacing:.3em;text-align:center"><button class="btn sm" data-act="dcode" data-v="${k}">Открыть</button></div>${f?`<span class="tiny mute">Неверных попыток сегодня: ${f} из 3</span>`:''}`}</div>`}).join('')}</div>`}
 function dEndView(vp){const C=DD(),F=S.final||{pts:{},score:{},team:{},awards:[]};recordStats();const solved=S.win.side==='town';
   const rows=S.players.slice().sort((a,b)=>(F.pts[b.pid]||0)-(F.pts[a.pid]||0));const my=(S.inp[vp]||{}).acc;
   return `<div class="win ${solved?'town':'maf'}"><h1>${solved?'Дело раскрыто':'Дело не раскрыто'}</h1><p>${solved?'Группа верно назвала виновного и мотив.':'Группа ошиблась. Но правда всё равно выйдет наружу.'}</p></div>
@@ -2111,7 +2271,7 @@ function dEndView(vp){const C=DD(),F=S.final||{pts:{},score:{},team:{},awards:[]
   ${F.awards.length?`<div class="box acc"><div class="lbl">Награды</div>${F.awards.map(a=>`<p><b>${esc(a.k)}</b>: ${esc(nm(a.pid))}<br><span class="tiny mute">${esc(a.t)}</span></p>`).join('')}</div>`:''}
   ${S.local?'':`<div class="box"><div class="lbl">Очки</div>${rows.map(p=>`<p class="small"><b>${esc(p.name)}</b> · ${F.pts[p.pid]||0} оч. <span class="mute">· верных ответов ${F.score[p.pid]||0} из ${C.qs.length}</span></p>`).join('')}<p class="tiny mute">Очки: верный ответ +2, все ответы верны +2, награда +1.</p></div>`}
   <div class="row"><button class="btn pri" data-act="shareCard">Поделиться итогами</button><button class="btn" data-act="tab" data-v="stats">Статистика</button></div>`}
-function dDossier(vp){const d=S.det,C=DD();const vis=Object.keys(C.docs).filter(k=>dHas(k)&&dCanSee(k,vp));return (ui.dDoc&&dCanSee(ui.dDoc,vp)?dDocView(ui.dDoc,vp):'')+`<div class="box"><div class="lbl">Все документы, которые вам доступны · ${vis.length}</div><div class="dgrid">${vis.map(k=>dTile(k,vp)).join('')}</div></div><div class="box"><div class="lbl">Журнал следствия</div>${S.chron.map(c=>`<p class="small"><b>Д${c.d}</b> ${esc(c.t)}</p>`).join('')}</div>`}
+function dDossier(vp){const d=S.det,C=DD();const vis=Object.keys(C.docs).filter(k=>dHas(k)&&dCanSee(k,vp));return (ui.dDoc&&dCanSee(ui.dDoc,vp)?dDocView(ui.dDoc,vp):'')+`<div class="box"><div class="lbl">Все документы, которые вам доступны · ${vis.length}</div><div class="dgrid">${vis.map(k=>dTile(k,vp)).join('')}</div></div>${C.iv?Object.keys(C.sus).filter(k=>(C.iv[k]||[]).some(q=>d.asked[q.id])).map(k=>`<details class="box"><summary><b>Протокол допроса: ${esc(C.sus[k].n)}</b></summary>${dIvTr(k,vp)}</details>`).join(''):''}<div class="box"><div class="lbl">Журнал следствия</div>${S.chron.map(c=>`<p class="small"><b>Д${c.d}</b> ${esc(c.t)}</p>`).join('')}</div>`}
 function dRules(){return `<details class="box"><summary>Правила за минуту</summary><ul class="rules small">
 <li>Кооперативное расследование от 2 игроков. Вы — следственная группа, ведёте одно дело.</li>
 <li>У каждого свои документы на телефоне. Делитесь голосом или выкладывайте на общую доску.</li>
@@ -2127,7 +2287,7 @@ function detHome(g){const C=DD();const k=C.id;return `<button class="btn ghost s
   <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
   <p class="tiny mute">Телефоны соединяются напрямую. Надёжнее всего, когда все в одном Wi‑Fi.</p>
   <div class="sep"></div><div class="row"><button class="btn ghost" data-act="local">Один телефон на всех</button>${ui.resume==='det'?'<button class="btn ghost" data-act="localResume">Продолжить дело</button>':''}</div></div>
-  <details class="box"><summary>Статистика: Детектив</summary>${statsHtml('det')}${statsHtml('det_wed')}${statsHtml('det_san')}${statsHtml('det_exp')}${statsHtml('det_cin')}</details>${dRules()}
+  <details class="box"><summary>Статистика: Детектив</summary>${statsHtml('det')}${statsHtml('det_wed')}${statsHtml('det_san')}${statsHtml('det_exp')}${statsHtml('det_cin')}${statsHtml('det_horse')}</details>${dRules()}
   <p class="tiny mute" style="text-align:center">Внимание: ${esc(C.warn||'')}</p>`}
 
 function dLobby(){const C=DD(),n=S.players.length;return `<div class="dcover"><div class="dstamp">Дело открыто</div><div class="tiny mute">Уголовное дело</div><h1>№${C.no}<br><span>${esc(C.title)}</span></h1><p class="small">${esc(C.sub)}</p></div>
@@ -2929,7 +3089,7 @@ function handlePeer(pr){let c=false,pl=P(pr.pid);const name=clean(pr.name).slice
   if(!pl){if(S.phase==='lobby'&&S.players.length<16&&!S.kicked.includes(pr.pid)){S.players.push({pid:pr.pid,name,alive:true});c=true;pl=P(pr.pid)}else return false}
   else if(S.phase==='lobby'&&pl.name!==name){pl.name=name;c=true}
   if(Array.isArray(pr.sp)){const ids=new Set(S.log.map(l=>l.i));for(const e of pr.sp.slice(-4)){if(e&&typeof e.i==='string'&&!ids.has(e.i)&&typeof e.t==='string'&&clean(e.t)){addLog({i:e.i,d:S.day,s:P(e.s)?e.s:pr.pid,by:pr.pid,t:clean(e.t).slice(0,280)});c=true}}}
-  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
+  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
   return c}
 function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)return;
   S=JSON.parse(JSON.stringify(d));ui.skew=(S.hostNow||Date.now())-Date.now();
@@ -3103,7 +3263,7 @@ function recordStats(){if(!S||!S.final||!S.win)return;const st=loadStats();if(st
   S.players.forEach(p=>{const k=p.name.trim().toLowerCase();const r=M.p[k]=M.p[k]||{n:p.name,g:0,w:0,maf:0,mw:0,goals:0,pts:0,snipe:0};r.n=p.name;
     const won=S.final.won?!!S.final.won[p.pid]:SIDE(p.role)===w;r.g++;if(won)r.w++;if(BK()?!p.out:(SV()||DT()||ES()||PK())?false:IM()?p.role==='imp':SIDE(p.role)!=='town'){r.maf++;if(won)r.mw++}if(S.final.goals[p.pid])r.goals++;r.pts+=S.final.pts[p.pid]||0;r.snipe+=(S.final.snipe||{})[p.pid]||0});
   M.g.unshift({ts:Date.now(),d:new Date().toLocaleDateString('ru-RU'),t:PK()?'Техасский холдем, '+S.po.hand+' раздач':IM()?'Станция «Полярис»':ES()?ERR().title:DT()?'Дело №'+DD().no+' «'+DD().title+'»':CL()?'Классика':BK()?bcat().title:SV()?SVCAMP().title+', '+S.sv.len+' дн.':sc().title,w:SV()?(w==='town'?'выбрались '+S.final.evac.length+' из '+S.players.length:'не выжили'):PK()?'победил '+nm(pRank()[0]):IM()?(w==='town'?'победил экипаж':'победили самозванцы'):ES()?(w==='town'?'выбрались, осталось '+eFmt(S.esc.leftAt||0):'не выбрались'):DT()?(w==='town'?'дело раскрыто':'дело не раскрыто'):CL()?(w==='town'?'победил город':w==='man'?'победил маньяк':'победила мафия'):BK()?({both:'выжили все',in:'выжил бункер',out:'выжили снаружи',none:'не выжил никто'}[w]):COOP()?(w==='town'?'все выжили':'не выжили'):w==='town'?'победили выжившие':w==='man'?'победил маньяк':'победили '+sc().roles.maf.pl.toLowerCase()});M.g=M.g.slice(0,20);LS.set('maf.stats',st)}
-const STAT_MDS=['mafia','classic','coop','bunker','det','det_wed','det_san','det_exp','det_cin','esc_radio','esc','esc_sea','esc_alcatraz','esc_mine','imp','pok'];
+const STAT_MDS=['mafia','classic','coop','bunker','det','det_wed','det_san','det_exp','det_cin','det_horse','esc_radio','esc','esc_sea','esc_alcatraz','esc_mine','imp','pok'];
 function statsTitle(md){return md.startsWith('esc')?'Побег · '+((EROOMS[md==='esc'?'clock':md.slice(4)]||ER_CLOCK).title):md.startsWith('det')?'Детектив · '+((DCASES[md==='det'?'quiet':md.slice(4)]||DCASE).title):GAMES[pageOf(md)].t}
 function hubStats(){const st=loadStats(),mds=STAT_MDS.filter(md=>st.m[md]&&Object.keys(st.m[md].p||{}).length);
   if(!mds.length)return `<div class="box"><div class="lbl">Статистика компании</div><p class="small mute">Пока пусто. Статистика копится на том телефоне, на котором видели экран «Партия окончена». Если играли с другого телефона, она там.</p></div>`;
@@ -3747,6 +3907,7 @@ function sShareText(){const F=S.final,c=SVCAMP();return `Выживание · $
 
 /* ---------- версия и обновления ---------- */
 const CHANGELOG=[
+ {v:'2.3',d:'01.12.2026',t:'Детектив: дело «Акбозат» и новые механики',i:['Новое дело №7 «Акбозат»: владельца конезавода находят мёртвым в деннике знаменитого белого жеребца в ночь перед скачками.','Живые допросы: вы сами выбираете, кого допрашивать и какие вопросы задавать. Ответы открывают новые вопросы, новые запросы и сюжетные линии. С уликой на руках появляются вопросы «Предъявить…».','Личный блокнот: у каждого свой, записи сохраняются на телефоне. В документах и допросах есть кнопка «В блокнот».','Личная доска подозреваемых: расставляйте по порядку, отмечайте «подозреваю», «есть алиби» или «исключён», прикрепляйте улики и записывайте мысли.','В этом деле у замков нет подсказок: коды нужно найти в документах и ответах.','Пока это эксперимент в одном деле. Если понравится, перенесём в новые сюжеты.']},
  {v:'2.2.1',d:'30.11.2026',t:'Окно обновлений',i:['В окне «Что нового» теперь можно раскрыть и прочитать любое старое обновление, а не только последнее.']},
  {v:'2.2',d:'30.11.2026',t:'Имена в Детективе',i:['Во всех делах Детектива теперь разные имена: больше нет совпадений между «Тихим домом», «Белой сестрой» и другими делами.','В «Белой сестре» семья погибшего теперь Сарсеновы: Бахыт, Ирина, Арман и Мадина. Экономка — Зинаида Петровна, истопник — Нурлан Жакупов, доктор — Эдуард Рябов, санаторий называется «Кедровый бор».','В «Тихом доме» риелтор теперь Данияр Тулегенов. В «Ночном экспрессе» сына погибшего зовут Алихан, проводницу — Валентина. В «Последнем сеансе» новые имена: Анатолий Зуев, Стас Ли, Асхат Ермеков, Зоя Арнова.','Во всех делах русские и казахские имена, суммы в тенге.']},
  {v:'2.1',d:'29.11.2026',t:'Два новых дела и шахта',i:['Детектив: дело №58 «Ночной экспресс». Застройщика находят мёртвым в запертом купе спального вагона по дороге на суд. Семь пассажиров, у каждого своя ложь.','Детектив: дело №19 «Последний сеанс». Киномеханик погибает во время прощального показа в старом кинотеатре, хотя фильм идёт до самого конца. В зале шепчут о девочке, сгоревшей здесь в 1987 году.','В обоих делах допросы всех участников лежат на доске с первой минуты, есть повторные допросы, экспертизы, замки и ночные события.','Побег: новая комната уровня Unreal — «Шахта «Глубокая»». Обвал на глубине 800 метров, 50 минут воздуха, толчки, без подсказок, три ошибки — и вас завалит.']},
@@ -3938,7 +4099,9 @@ function gameView(){return gCols(gameViewRaw())}
 function gCols(x){if(ui.tab==='rules')x=x.replace(/<details class="box">/g,'<details class="box" open>');const i=x.indexOf('<!--body-->');if(i<0)return x;const head=x.slice(0,i);let body=x.slice(i+11);const side=[];body=body.replace(/<!--side-->([\s\S]*?)<!--\/side-->/g,(m,c)=>{side.push(c);return ''});
   return head+(side.length?`<div class="gcols"><div class="gmain">${body}</div><aside class="gside">${side.join('')}</aside></div>`:`<div class="gsolo">${body}</div>`)}
 function gameViewRaw(){const vp=viewPid();let h=(SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
-  h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':'Досье'}</button><button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
+  h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':'Досье'}</button>${DT()&&DD().live?`<button class="${ui.tab==='dbd'?'on':''}" data-act="tab" data-v="dbd">Доска</button><button class="${ui.tab==='dnote'?'on':''}" data-act="tab" data-v="dnote">Блокнот</button>`:''}<button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
+  if(DT()&&ui.tab==='dbd')return h+(ui.dDoc&&dCanSee(ui.dDoc,vp)?dDocView(ui.dDoc,vp):'')+dBoardView(vp);
+  if(DT()&&ui.tab==='dnote')return h+dNoteView();
   if(ui.tab==='dos')return h+(SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
   if(ui.tab==='stats')return h+statsHtml();
   if(ui.tab==='rules')return h+(SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
@@ -4206,6 +4369,15 @@ const A={
   dclose:()=>{ui.dDoc=null;render()},
   dshare:v=>{send('share',{id:v,n:rid(6)},viewPid()||me.pid);ui.dDoc=null;render()},
   dreq:v=>{send('req',{id:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
+  divs:v=>{send('ivs',{s:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
+  divq:v=>{send('ivq',{q:v,n:rid(6)},S.local?S.players[0].pid:me.pid)},
+  dive:()=>{send('ive',{n:rid(6)},S.local?S.players[0].pid:me.pid)},
+  dnadd:v=>{const C=DD();let line='';if(v.startsWith('q:')){const id=v.slice(2);for(const [s_,qs] of Object.entries(C.iv||{})){const q=qs.find(x=>x.id===id);if(q)line=`${C.sus[s_].n} — «${q.t}»: ${q.a.map(x=>x[1]).join(' ')}`}}else{const doc=C.docs[v];if(doc)line=`[${doc.t}] `}if(!line)return;const k=dNoteKey();const cur=LS.get(k,'');const nv=(cur?cur.replace(/\s*$/,'')+'\n':'')+line;LS.set(k,nv);ui.dnote=nv;toast('Добавлено в блокнот')},
+  dbst:v=>{const B=dbState();B.st[v]=((B.st[v]||0)+1)%4;dbSave();render()},
+  dbmv:v=>{const B=dbState();const [k,dir]=v.split('|');const i=B.o.indexOf(k),j=i+(+dir);if(i<0||j<0||j>=B.o.length)return;[B.o[i],B.o[j]]=[B.o[j],B.o[i]];dbSave();render()},
+  dbpick:v=>{ui.dbPick=ui.dbPick===v?null:v;render()},
+  dbatt:v=>{const B=dbState();const [k,id]=v.split('|');const a=B.ev[k]=B.ev[k]||[];if(!a.includes(id))a.push(id);dbSave();render()},
+  dbrm:v=>{const B=dbState();const [k,id]=v.split('|');B.ev[k]=(B.ev[k]||[]).filter(x=>x!==id);dbSave();render()},
   dcode:v=>{const val=(ui['c_'+v]||'').trim();if(!/^\d{4}$/.test(val))return toast('Нужно 4 цифры');ui['c_'+v]='';send('code',{k:v,val,n:rid(6)},S.local?S.players[0].pid:me.pid)},
   dans:v=>{const [q,a]=v.split(':');ui.dAcc=ui.dAcc||{};ui.dAcc[q]=a;render()},
   dsend:()=>{const a={...(ui.dAcc||{})};if(!DD().qs.every(q=>a[q.k]))return;if(!S.local)ui.dSent=S.pk;send('acc',a,S.local?S.players[0].pid:me.pid)},
@@ -4270,7 +4442,7 @@ const A={
 function needNameSoft(){const v=clean($('#nm')?.value).slice(0,20);if(v){me.name=v;LS.set('maf.name',v)}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('vitem')){(ui.vExp=ui.vExp||{})[d.dataset.v]=d.open}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset.v)}});
-document.addEventListener('input',e=>{const b=e.target.dataset&&e.target.dataset.bind;if(b)ui[b]=e.target.value;if(e.target.id==='nm'){me.name=clean(e.target.value).slice(0,20)}if(e.target.id==='code')ui.code=e.target.value});
+document.addEventListener('input',e=>{const b=e.target.dataset&&e.target.dataset.bind;if(b)ui[b]=e.target.value;if(b==='dnote'&&S&&DT())LS.set(dNoteKey(),e.target.value);if(b&&b.startsWith('dbn_')&&S&&DT()){dbState().nt[b.slice(4)]=e.target.value;dbSave()}if(e.target.id==='nm'){me.name=clean(e.target.value).slice(0,20)}if(e.target.id==='code')ui.code=e.target.value});
 document.addEventListener('keydown',e=>{const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA');
   if(e.key==='Escape'){if(ui.vOpen){ui.vOpen=false;render();return}if(ui.dDoc){ui.dDoc=null;render();return}if(ui.eDoc){ui.eDoc=null;render();return}}
   if(!S||e.ctrlKey||e.metaKey||e.altKey)return;
