@@ -2319,6 +2319,7 @@ docs:{
  e_desk:{t:'Стол шефа',ty:'scene',b:[{mono:'Конверт с 500 000 ₸ и запиской: «Для П.О. — спасибо за понимание». Рядом тонкая женская перчатка.'},{mono:'Две ручки, бумаги о кредите банка: последний срок погашения — 1 декабря.'}]},
  e_photo:{t:'Фото на столе',ty:'photo',b:[{p:'Девочка лет семи с тортом. Подпись на рамке:'},{hand:'Наша Алия. Родилась 3 мая 2017 года'}]},
  e_locker:{t:'Шкафчик №3',ty:'scene',need:['f:locker'],b:[{mono:'Внутри поварской блокнот с рецептами, подписанный «А. Тлеубаева». Страницы влажные, на обложке бурый мазок.'},{mono:'Между страницами — белая пуговица от поварского кителя.'}]},
+ e_coat:{t:'Пальто шефа',ty:'photo',xs:1,b:[{p:'В кармане чёрного кашемирового пальто — плотная чёрная визитка. Ни имени, ни телефона. Только маленький ключ, оттиснутый серебром.'},{hand:'Даулет, за «Корни» даю 20 000 000 ₸. Но только мне и только целиком. Решите до 21-го. — К.'}]},
  e_butts:{t:'Окурки у чёрного входа',ty:'scene',b:[{mono:'Три свежих окурка дорогих сигарет одной марки. Такие курит Кирилл Воробьёв.'},{mono:'Отсюда сквозь открытую дверь видна кухня и мойка.'}]},
  e_bins:{t:'Мусорный бак',ty:'scene',b:[{mono:'Сверху лежит пара латексных перчаток, вывернутых наизнанку, в бурых пятнах.'}]},
  l_dish:{t:'Анализ ступки',ty:'lab',b:[{mono:'В порах мрамора кровь Д.Е. Абдрахманова. Скол совпадает с формой раны.'}]},
@@ -2371,7 +2372,7 @@ scene:{
   ['f_rug_oval_A',20,16,0,1.2],['f_table_medium',20,16,0,1,0,1],['f_chair_B',20,17.5,180],['f_armchair',17.5,18.5,45,.8,0,1],['f_shelf_B_large_decorated',23.75,15,-90,1,1.1],['f_cabinet_small',22.9,19.1,180,.9,0,1],
   ['f_pictureframe_standing_A',20.5,15.8,180,1,1.0],['f_lamp_table',19.3,15.6,0,.6,1.0],['f_book_set',20,16.4,0,1,1.0],['f_lamp_standing',16.8,12.8,0,.9],
   // раздевалка
-  ['f_cabinet_medium',26,19.4,180,1,0,1],['f_cabinet_medium',28.2,19.4,180,1,0,1],['f_cabinet_medium',30.4,19.4,180,1,0,1],['f_couch_pillows',27,12.9,0,.9,0,1],['h_bench',25,16,90,1,0,1],['f_cactus_medium_A',31.2,12.8,0,.7],
+  ['f_cabinet_medium',26,19.4,180,1,0,1],['f_cabinet_medium',28.2,19.4,180,1,0,1],['f_cabinet_medium',30.4,19.4,180,1,0,1],['f_couch_pillows',30.2,12.9,0,.9,0,1],['h_bench',25,16,90,1,0,1],['f_cactus_medium_A',31.2,12.8,0,.7],
   // двор
   ['h_tree_pine_yellow_medium',41.5,21.5,0,1,0,1],['h_tree_pine_yellow_medium',42.5,15.5,0,.8,0,1],['h_tree_dead_medium',37.5,21,30,1,0,1],['h_bench',39.5,17,0,1,0,1],['h_post_lantern',36.3,13.5,0,1,0,1],
   ['r_crate',42.6,13.4,0,.7,0,1],['r_crate',41,13.4,0,.7,0,1],['h_path_A',34,13.4],['h_path_A',34,15.3],['h_path_A',34,17.2],['h_lantern_standing',33,23,0,1],
@@ -2395,6 +2396,7 @@ scene:{
   desk:{n:'Стол шефа',x:21.4,z:16.4,doc:'e_desk'},
   photo:{n:'Фото в рамке',x:20.5,z:14.6,doc:'e_photo'},
   safe:{n:'Сейф',x:22.6,z:18,lock:'safe'},
+  coat:{n:'Пальто шефа на вешалке',x:28.6,z:15.4,doc:'e_coat'},
   locker:{n:'Шкафчик №3',x:30.4,z:18.2,doc:'e_locker',req:['f:locker'],look:'Шкафчик №3 заперт. Ключа у вас нет. Чей он?'},
   butts:{n:'Окурки у чёрного входа',x:34.8,z:13.4,doc:'e_butts'},
   bins:{n:'Мусорные баки',x:41.8,z:14.8,doc:'e_bins'}},
@@ -2406,7 +2408,7 @@ scene:{
   rom:{name:'Роман',m:'OldClassy_Male',x:13.4,z:3.6,r:180},
   eld:{name:'Эльдар',m:'Casual2_Male',x:14.6,z:6,r:-90},
   pol:{name:'Полина',m:'OldClassy_Female',x:4,z:9.8,r:90},
-  muh:{name:'Мухтар',m:'Worker_Male',x:26.4,z:11,r:0}}}};
+  muh:{name:'Мухтар',m:'Worker_Male',x:38.6,z:15.2,r:-100}}}};
 const D3CASE_ICE={
 id:'ice',title:'Девятый',no:'2',trailer:'d3/trailer_ice.mp4',poster:'d3/trailer_ice.jpg',sub:'Станция «Ақмұз», ледник в Жетысуском Алатау, 3 600 м, 9 января',pic:'hice',acc:'#8fd3ff',bg:'#0a1018',amb:'sanat',
 live:1,rounds:1,ql:28,ll:3,rel:Date.UTC(2026,11,5,15,0),
@@ -2502,6 +2504,7 @@ docs:{
  e_tracks:{t:'Снег под окном лаборатории',ty:'scene',b:[{mono:'Под окном снег вдавлен широкой бесформенной полосой, будто что-то волокли. Полоса уходит на север, к метеомачте.'},{mono:'Обратно от мачты к станции ведёт одна цепочка следов: человеческие ботинки, шаг глубокий, будто человек нёс тяжёлое.'}]},
  e_mast:{t:'Метеомачта',ty:'scene',b:[{mono:'Анемометр очищен от льда. У подножия мачты снег перекопан, будто здесь кто-то долго боролся.'},{mono:'Из сугроба торчит оранжевая варежка с вышитыми буквами «Ш.Е.» и разбитый термос.'}]},
  e_drill:{t:'Буровая',ty:'invoice',b:[{h:'ЖУРНАЛ БУРЕНИЯ'},{kv:[['Разрешено','до 100 м'],['28.12','96–100 м'],['02.01','120–132 м'],['03.01','132–140 м']]},{mono:'К журналу скрепкой приколота визитка иностранной лаборатории: «5 000 000 ₸ за ящик глубже 120 м».'}]},
+ e_card:{t:'Тумбочка Бауыржана',ty:'photo',xs:1,b:[{p:'Под журналом с кроссвордами — чёрная визитка без имени и телефона. Только маленький ключ, оттиснутый серебром.'},{hand:'Ящик с самой глубины — мне, а не лаборатории. Плачу вдвое. Никому ни слова. — К.'}]},
  e_plaque:{t:'Табличка у входа',ty:'photo',b:[{h:'СТАНЦИЯ «АҚМҰЗ»'},{p:'Основана 21 марта 1974 года. Высота 3 600 м.'},{tiny:'Табличка обледенела, буквы видно, если стереть иней рукавом.'}]},
  l_twin:{t:'Экспертиза тела из склада',ty:'lab',b:[{mono:'Отпечатки пальцев и шрам совпадают с личным делом Есеновой Ш. Это Шолпан Есенова.'},{mono:'Смерть от переохлаждения, ориентировочно в ночь на 5 января. Тело перенесли с улицы в склад уже после смерти.'}]},
  l_body:{t:'Вскрытие начальника',ty:'lab',b:[{mono:'Смерть 7 января около 02:15. Ткани промёрзли быстро, за минуты, как будто холод шёл изнутри. Ран и ядов нет.'},{mono:'Под ногтями — клетки, которые не принадлежат ни человеку, ни известному животному.'}]},
@@ -2589,6 +2592,7 @@ scene:{
   box:{n:'Шкатулка на полке',x:16.9,z:16.6,lock:'box'},
   bed:{n:'Койка Шолпан',x:9.4,z:20.8,doc:'e_bed'},
   cam:{n:'Тепловизор на столе',x:6,z:20.8,lock:'cam'},
+  stand:{n:'Тумбочка у койки',x:3.4,z:21.2,doc:'e_card'},
   lab:{n:'Лабораторный стол',x:23.6,z:20.5,doc:'e_lab'},
   window:{n:'Окно лаборатории',x:26.5,z:22.1,doc:'e_window'},
   tracks:{n:'Снег под окном',x:26.5,z:24.6,doc:'e_tracks'},
@@ -4355,7 +4359,9 @@ function x3Panel(vp){const C=DD(),d=S.det,p=ui.x3p;if(!p)return '';let t='',b=''
     b=`<p class="tiny mute">${esc(su.r)} · вопросов у следствия осталось: <b>${d.ql}</b></p>${dIvTr(s_,vp,d.lastQ)}<div class="lbl" style="margin-top:10px">Спросить</div>${av.length?av.map(q=>`<button class="opt divopt ${q.req&&q.req.some(r=>!r.startsWith('q:')&&!r.startsWith('f:'))?'ev':''}" data-act="x3ask" data-v="${q.id}" ${d.ql>0?'':'disabled'}>${esc(q.t)}</button>`).join(''):'<p class="small mute">Пока спросить нечего. Найдите, что предъявить.</p>'}`}
   else if(p.startsWith('lock:')){const k=p.slice(5),L=C.locks[k];const f=d.fails[k]||0;t=L.t;b=`<p class="small">${esc(L.d)}</p>${f>=5?'<p class="small" style="color:#ff8a90">Пять неверных попыток: замок заблокирован.</p>':`<div class="row" style="margin-top:8px"><input id="code_${k}" data-bind="c_${k}" value="${esc(ui['c_'+k]||'')}" inputmode="numeric" maxlength="4" placeholder="••••" style="flex:1 1 90px;letter-spacing:.3em;text-align:center"><button class="btn pri" data-act="x3code" data-v="${k}">Открыть</button></div>${f?`<p class="tiny mute">Неверных попыток: ${f} из 5</p>`:''}`}`}
   return `<div class="x3panel"><div class="x3ph"><b>${esc(t)}</b><button class="ib" data-act="x3close" aria-label="Закрыть">✕</button></div><div class="x3pb">${b}</div></div>`}
-function xView(){const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
+function x3Season(){if(!S||!S.det||S.mode!=='x3')return;const C=DD();const st=LS.get('maf.coinc',{})||{};if(st[C.id])return;const k=S.det.board.find(k=>C.docs[k]&&C.docs[k].xs);if(k){st[C.id]={k,t:Date.now()};LS.set('maf.coinc',st)}}
+function x3Coinc(){const st=LS.get('maf.coinc',{})||{};const it=Object.values(D3CASES).filter(c=>st[c.id]&&c.docs[st[c.id].k]);if(!it.length)return '';return `<details class="box"><summary>Странные совпадения · ${it.length}</summary>${it.map(c=>{const d=c.docs[st[c.id].k];return `<div class="sep"></div><div class="tiny mute">Дело №${c.no} · ${esc(c.title)}</div><b>${esc(d.t)}</b>${d.b.map(x=>x.p?`<p class="small">${esc(x.p)}</p>`:x.hand?`<p class="small" style="font-style:italic">${esc(x.hand)}</p>`:'').join('')}`}).join('')}</details>`}
+function xView(){x3Season();const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
   if(ph==='accuse'||ph==='end')return `<div class="x3full">${dTop()}${dPhase(vp)}</div>`;
   if(!P(vp))return `<div class="x3full"><div class="box"><p>Игра уже идёт без вас.</p></div></div>`;
   const go=mine('go',vp);
@@ -4385,12 +4391,13 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
   <div class="sep"></div><div class="row">${x3Open(C)?`<button class="btn pri" data-act="create">Открыть дело</button>`:`<button class="btn pri" disabled title="${esc(X3TIP)}">🔒 Откроется 5 декабря в 20:00 · ${x3Left(C)}</button>`}</div>${x3Open(C)?'':`<p class="tiny mute">Трейлер уже можно посмотреть, а играть — с субботы. ${esc(X3TIP)}</p>`}
   <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
   <p class="tiny mute">Каждый играет со своего устройства. Загрузка около 6 МБ. Лучше всего на компьютере, на телефоне тоже работает. Надёжнее всего, когда все в одном Wi‑Fi.</p></div>
-  <details class="box"><summary>Статистика: Детектив 3D</summary>${statsHtml('x3_'+C.id)}</details>
+  ${x3Coinc()}<details class="box"><summary>Статистика: Детектив 3D</summary>${statsHtml('x3_'+C.id)}</details>
   <p class="tiny mute" style="text-align:center">Внимание: ${esc(C.warn||'')} · 3D-модели: Quaternius и Kay Lousberg (CC0).</p>`}
 
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.10',d:'01.12.2026',t:'Мелкие правки в «Детективе 3D»',i:['В «Закрытом ужине» и «Девятом» добавлено по одной новой точке для осмотра.','На странице «Детектива 3D» могут появляться заметки о том, что вы нашли в делах.','Исправлено: в «Закрытом ужине» посудомойщик Мухтар стоял в узком коридоре и не пускал в раздевалку и во двор. Теперь он курит во дворе, как и рассказывает, а диван больше не загораживает дверь в раздевалку.']},
  {v:'3.9',d:'01.12.2026',t:'Даты выхода новых игр',i:['«Побег 3D», «Детектив: Убийца среди нас» и «Ограбление» выйдут 22 декабря — на карточках идёт отсчёт.','Отсчёт до «Колонии: Стратегии» (16 декабря) теперь выглядит аккуратнее, как у нового дела в «Детективе 3D».']},
  {v:'3.8',d:'01.12.2026',t:'Скоро на «Вечере игр»',i:['На главной появились карточки трёх будущих игр: «Побег 3D», «Детектив: Убийца среди нас» и «Ограбление». Пока с пометкой «Скоро».']},
  {v:'3.7',d:'01.12.2026',t:'Ровные карточки на главной',i:['Картинки игр на главной теперь у всех стоят одинаково, вплотную к верху карточки, ничего не съезжает.','Кнопки «Открыть» в каждом ряду выровнены по одной линии.']},
