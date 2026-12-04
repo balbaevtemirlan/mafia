@@ -1087,7 +1087,7 @@ function hostOpen(code){return new Promise((res,rej)=>{let done=false;const p=ne
     const gone=()=>{net.conns.delete(c.connectionId);render()};c.on('close',gone);c.on('error',gone)})})}
 function onHostData(c,d){if(!d||typeof d!=='object'||!S)return;let e=net.conns.get(c.connectionId);if(!e){e={c,pr:{}};net.conns.set(c.connectionId,e)}
   if(d.t==='q'){if(Array.isArray(d.p)&&d.p.length===4&&e.pr&&e.pr.pid)x3pos[e.pr.pid]=d.p.map(Number);return}
-  if(d.t==='p'&&d.p&&typeof d.p==='object'){e.pr=d.p;if(d.p.code!==S.code)return;if(handlePeer(e.pr))commit();else sendState(c)}}
+  if(d.t==='p'&&d.p&&typeof d.p==='object'){e.pr=d.p;if(d.p.code!==S.code)return;let ack=false;const sq=+d.p.seq||0,pid=d.p.pid;if(sq&&typeof pid==='string'&&P(pid)){S.ack=S.ack||{};if(sq!==S.ack[pid]){S.ack[pid]=sq;ack=true}}if(handlePeer(e.pr)||ack)commit();else sendState(c)}}
 function sendState(c){try{if(c.open)c.send({t:'s',S})}catch(e){}}
 function broadcast(){for(const {c} of net.conns.values())sendState(c)}
 function onlinePids(){return new Set([...net.conns.values()].map(e=>e.pr&&e.pr.pid).filter(Boolean))}
@@ -1104,7 +1104,11 @@ function clientOpen(code){return new Promise((res,rej)=>{let done=false;const fa
   if(p.open)go();else p.on('open',go)})}
 function reconnectSoon(){if(net.retry||!S||isHost||S.local)return;net.retry=setTimeout(async()=>{net.retry=null;if(!S||isHost)return;
   if(net.host&&net.host.open)return;try{await clientOpen(net.code);render()}catch(e){net.status='Телефон создателя не отвечает — пробую снова…';render();reconnectSoon()}},2500)}
-function hbTick(){if(!S||S.local)return;
+function resendPending(){if(!S||S.local||isHost||mode!=='net')return;const pend=(myPres.seq||0)>((S.ack||{})[me.pid]||0);
+  if(!pend){net.unack=0;return}net.unack=(net.unack||0)+1;
+  if(net.unack>=4&&!net.retry){net.unack=0;net.status='Создатель не получает ваши ходы — переподключаюсь…';try{net.host&&net.host.close()}catch(e){}net.host=null;render();reconnectSoon();return}
+  const c=net.host;if(c&&c.open)try{c.send({t:'p',p:myPres})}catch(e){}}
+function hbTick(){if(!S||S.local)return;resendPending();
   if(isHost){for(const {c} of net.conns.values())try{if(c.open)c.send({t:'h'})}catch(e){}if(net.peer&&net.peer.disconnected&&!net.peer.destroyed)try{net.peer.reconnect()}catch(e){}return}
   const quiet=net.last?Date.now()-net.last:0,chOpen=!!(net.host&&net.host.open);
   if(mode==='net'&&net.host&&quiet>8000&&chOpen&&quiet<40000){if(!net.status){net.status='Телефон создателя молчит — жду…';render()}return}
@@ -3528,7 +3532,7 @@ function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)retur
   if(myPk!==S.pk){myPk=S.pk;myA={};ui.teamSel=[];pres({pk:myPk,a:{}})}
   const ids=new Set(S.log.map(l=>l.i));ui.pend=ui.pend.filter(e=>!ids.has(e.i));
   speak();render()}
-function pres(o){Object.assign(myPres,o);for(const k in o)if(o[k]===null)delete myPres[k];const c=net.host;if(c&&c.open)try{c.send({t:'p',p:myPres})}catch(e){}}
+function pres(o){Object.assign(myPres,o);myPres.seq=(myPres.seq||0)+1;for(const k in o)if(o[k]===null)delete myPres[k];const c=net.host;if(c&&c.open)try{c.send({t:'p',p:myPres})}catch(e){}}
 
 function send(k,v,vp){
   if(S.local){if(input(vp,k,v)){if(k==='ready')lqNext(true);commit()}return}
@@ -4319,7 +4323,7 @@ function sRules(){return `<details class="box"><summary>Правила за ми
 function sBar(){const ph=S.phase,p=P(me.pid),my=mine('go',me.pid);let lab='',btn='';
   const L={sdeal:'Раздача',sintro:'Пролог',smorn:'Утро',sevent:'Событие',splan:'План дня',sday:'Итоги дня',snight:'Ночь',sexit:'Выход',sseat:'Кто остаётся'}[ph]||'';
   if(S_ADV.includes(ph)){lab=`<b>${L}</b>Дальше, когда готовы все (или большинство через 25 с): ${goN()}/${pool().length}`;const dl=S.sv.dil[me.pid];const blk=ph==='smorn'&&dl&&dl.d===S.day&&dl.a==null&&mine('dl',me.pid)==null;if(p&&p.alive)btn=`<button class="btn ${my?'':'pri'}" data-act="go" ${my||blk?'disabled':''}>${my?'Жду других':blk?'Сначала дилемма':ph==='sday'?'Наступает ночь':ph==='smorn'?'К событию':'Дальше'}</button>`}
-  else{const n=sNeed();lab=`<b>${L}</b>Сделали выбор: ${n?n.filter(([q,k])=>has(q,k)).length+'/'+n.length:''}`;if(p&&p.alive&&ph!=='sdeal'&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}
+  else{const n=sNeed();lab=`<b>${L}</b>Сделали выбор: ${n?n.filter(([q,k])=>has(q,k)).length+'/'+n.length:''}`;if(isHost&&age()>60)btn=`<button class="btn sm pri" data-act="force" title="Решить по тем, кто уже выбрал">Дальше без них</button>`;else if(p&&p.alive&&ph!=='sdeal'&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}
   return `<div class="hostbar"><div class="in"><div class="lab">${lab}</div>${btn}</div></div>`}
 function sLobby(){const host=isHost;const L=S.svlen||7,c=SVC[S.camp]||SVC.zone;
   return `<div class="box"><div class="lbl">Длина партии</div><div class="row" style="gap:6px">${SLEN.map(n=>`<button class="btn sm ${L===n?'pri':'ghost'}" ${host?`data-act="slen" data-v="${n}"`:'disabled'}>${n} дней</button>`).join('')}</div><p class="tiny mute">${L===5?'Около 40 минут.':L===7?'Около часа.':'Полтора часа и больше: долгая кампания.'}${host?'':' Выбирает создатель.'}</p></div>
@@ -4404,6 +4408,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.14',d:'05.12.2026',t:'Голоса больше не теряются',i:['Исправлено зависание на голосовании (например, «Исповедь Степана» в «Ледяном перегоне»): после сбоя связи голос игрока мог не дойти до создателя, хотя на экране игрока он был виден. Теперь телефон игрока сам повторяет отправку, пока создатель не подтвердит, а если подтверждения нет — переподключается.','Если ход ждёт кого-то дольше минуты, у создателя появляется кнопка «Дальше без них»: игра решит по тем, кто уже выбрал.']},
  {v:'3.13',d:'05.12.2026',t:'Игру можно спасти, даже если создатель пропал',i:['Если связь с создателем игры пропала больше чем на 20 секунд, у игроков появляется кнопка «Продолжить игру у себя». Игра продолжится с последнего хода на этом телефоне, остальные подключатся к нему сами по тому же коду.','Если создатель потом вернётся, он просто войдёт в игру как обычный игрок.']},
  {v:'3.12',d:'05.12.2026',t:'Связь стала надёжнее',i:['Если у создателя игры телефон ненадолго уснул или вкладка ушла в фон, у остальных больше не обрывается связь: игра подождёт до 40 секунд и продолжит сама.','Сигнал «я на связи» от создателя теперь идёт, даже когда вкладка свёрнута.','Когда создатель возвращается во вкладку, все сразу получают свежее состояние игры, а отключившиеся переподключаются сами.','Если игра у создателя прервалась, достаточно обновить страницу: восстановление теперь пробует около трёх минут и никогда не стирает сохранение.']},
  {v:'3.11',d:'05.12.2026',t:'Детектив 3D: меньше лагов, кнопка выхода',i:['3D стало заметно легче для видеокарты: одновременно горят только ближайшие лампы, тени упрощены и обновляются реже, мелкие предметы больше не отбрасывают тени.','Если компьютер или телефон всё равно не тянет, игра сама снижает качество картинки, пока не станет плавно.','В верхней панели появились кнопки «Выход» (нажать дважды, чтобы случайно не выйти) и «К обвинению».','На телефоне боковые кнопки теперь прокручиваются, ничего не уходит за край экрана.']},
@@ -4773,7 +4778,7 @@ function playerBar(){if(X3()&&['intro','inv'].includes(S.phase))return '';const 
     if(ADV.includes(ph)){lab=`<b>${(CL()&&ph==='intro')?'День знакомства':(DT()&&ph==='inv')?'День '+S.det.round+' из 3':PHN[ph]}</b>${(DT()&&ph==='inv')?'Завершаем день, когда готовы все (или большинство через 45 с)':'Идём дальше, когда готовы все (или большинство через 25 с)'}: ${goN()}/${pool().length}`;
       if(can)btn=`<button class="btn ${my?'':'pri'}" data-act="go" ${my?'disabled':''}>${my?'Жду других':(DT()&&ph==='inv')?'Завершить день':ph==='discuss'?(COOP()?'Готов к ночи':'Готов голосовать'):'Дальше'}</button>`}
     else{const n=need();lab=`<b>${PHN[ph]}</b>Сделали ход: ${n?n.filter(([q,k])=>has(q,k)).length+'/'+n.length:''}`;
-      if(can&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}}
+      if(isHost&&age()>60)btn=`<button class="btn sm pri" data-act="force" title="Решить по тем, кто уже выбрал">Дальше без них</button>`;else if(can&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}}
   return `<div class="hostbar"><div class="in"><div class="lab">${lab}</div>${tts}${btn}</div></div>`}
 function hostBar(){if(!S)return '';if(!S.local)return playerBar();const ph=S.phase;
   if(ES()&&ph!=='lobby'&&ph!=='end'){return `<div class="hostbar"><div class="in"><div class="lab"><b>${ph==='eintro'?'Пролог':'Побег'}</b>${ph==='eintro'?'Таймер пойдёт после старта':'Таймер идёт'}</div><button class="btn sm ghost" data-act="leave">Выход</button>${ph==='eintro'?'<button class="btn pri" data-act="enext">Запустить таймер</button>':''}</div></div>`}
@@ -4925,7 +4930,7 @@ const A={
   addLocal:()=>{const el=$('#addn');const v=clean(el?.value).slice(0,20);if(!v)return;if(S.players.some(p=>p.name.toLowerCase()===v.toLowerCase()))return toast('Такое имя уже есть');S.players.push({pid:rid(),name:v,alive:true});commit();setTimeout(()=>$('#addn')?.focus(),0)},
   kick:v=>{S.players=S.players.filter(p=>p.pid!==v);if(!S.local)S.kicked.push(v);commit()},
   start:()=>{if(S.players.length<minP())return;startGame();commit()},
-  force:()=>{force();commit()},
+  force:()=>{if(!isHost&&!S.local)return;force();commit()},
   day1:()=>{startDay();commit()},
   toDiscuss:()=>{afterCres();commit()},
   toVote:()=>{setPhase('vote');ui.confirm=null;commit()},
