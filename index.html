@@ -1077,8 +1077,38 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 /* ---------- platform ---------- */
 /* ---------- P2P transport (WebRTC, PeerJS) ---------- */
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'}]};
-const hasPeer=()=>typeof window.Peer==='function';
-function hostOpen(code){return new Promise((res,rej)=>{let done=false;const p=new window.Peer(PFX+code,{debug:0,config:ICE});net.peer=p;
+/* ---------- relay transport (WebSocket), PeerJS-совместимый ---------- */
+const RELAY_DEFAULT='';
+const RELAY=(()=>{try{return localStorage.getItem('maf.relay')||RELAY_DEFAULT}catch(e){return RELAY_DEFAULT}})();
+function rtEm(o){const h={};o.on=(e,f)=>{(h[e]=h[e]||[]).push(f);return o};o.emit=(e,...a)=>{(h[e]||[]).slice().forEach(f=>{try{f(...a)}catch(x){console.error(x)}})};return o}
+class RConn{constructor(peer,cid){rtEm(this);this.peer=peer;this.connectionId=cid;this.open=false;this.closed=false}
+  send(d){if(!this.open)return;this.peer._tx({op:'d',cid:this.connectionId,d})}
+  close(){if(this.closed)return;const was=this.open;this.closed=true;this.open=false;if(was)this.peer._tx({op:'cx',cid:this.connectionId});this.peer.cons.delete(this.connectionId);this.emit('close')}}
+class RelayPeer{constructor(id){rtEm(this);this._kind='relay';this.id=id||null;this.open=false;this.destroyed=false;this.disconnected=false;this.cons=new Map();this.q=[];this._dial()}
+  _dial(){if(this.destroyed)return;let ws;try{ws=new WebSocket(RELAY)}catch(e){setTimeout(()=>this._fail('network'),0);return}
+    this.ws=ws;this.lastRx=Date.now();let opened=false;if(!this.id||!this.open)setTimeout(()=>{if(!opened&&ws===this.ws){try{ws.close()}catch(e){}}},5000);
+    ws.onopen=()=>{opened=true;this.lastRx=Date.now();this.disconnected=false;if(this.id)ws.send(JSON.stringify({op:'reg',id:this.id}));else{this.open=true;this.emit('open',null)}
+      this.q.splice(0).forEach(m=>ws.send(m));clearInterval(this.pi);this.pi=setInterval(()=>{if(ws!==this.ws)return clearInterval(this.pi);if(Date.now()-this.lastRx>13000){try{ws.close()}catch(e){}return}try{ws.send('{"op":"ping"}')}catch(e){}},4000)};
+    ws.onmessage=ev=>{this.lastRx=Date.now();let m;try{m=JSON.parse(ev.data)}catch(e){return}this._rx(m)};
+    ws.onclose=()=>{if(ws!==this.ws)return;clearInterval(this.pi);this._lost(opened)};ws.onerror=()=>{}}
+  _fail(t){this.emit('error',{type:t})}
+  _lost(opened){const was=this.open;this.open=false;[...this.cons.values()].forEach(c=>{c.open=false;c.closed=true;this.cons.delete(c.connectionId);c.emit('close')});
+    if(this.destroyed)return;if(!opened&&!was&&!this.disconnected){this._fail('network');return}this.disconnected=true;this.emit('disconnected')}
+  _tx(o){const m=JSON.stringify(o);if(this.ws&&this.ws.readyState===1)try{this.ws.send(m)}catch(e){}else this.q.push(m)}
+  _rx(m){const op=m.op;
+    if(op==='open'){this.open=true;this.emit('open',this.id)}
+    else if(op==='err'){if(m.type==='peer-unavailable'){const c=this.cons.get(m.cid);if(c){c.closed=true;this.cons.delete(m.cid)}}this.emit('error',{type:m.type})}
+    else if(op==='cin'){const c=new RConn(this,m.cid);c.open=true;this.cons.set(m.cid,c);this.emit('connection',c);setTimeout(()=>c.emit('open'),0)}
+    else if(op==='copen'){const c=this.cons.get(m.cid);if(c&&!c.open){c.open=true;c.emit('open')}}
+    else if(op==='d'){const c=this.cons.get(m.cid);if(c)c.emit('data',m.d)}
+    else if(op==='cx'){const c=this.cons.get(m.cid);if(c){c.open=false;c.closed=true;this.cons.delete(m.cid);c.emit('close')}}}
+  connect(hid){const cid=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);const c=new RConn(this,cid);this.cons.set(cid,c);this._tx({op:'conn',id:hid,cid});return c}
+  reconnect(){if(this.destroyed||(this.ws&&this.ws.readyState<2&&!this.disconnected))return;try{this.ws&&this.ws.close()}catch(e){}this._dial()}
+  destroy(){this.destroyed=true;this.open=false;clearInterval(this.pi);[...this.cons.values()].forEach(c=>{c.open=false;c.closed=true;c.emit('close')});this.cons.clear();try{this.ws&&this.ws.close()}catch(e){}}}
+const mkPeer=(kind,id,o)=>kind==='relay'?new RelayPeer(id):(id?new window.Peer(id,o):new window.Peer(o));
+const hasPeer=()=>!!RELAY||typeof window.Peer==='function';
+async function hostOpen(code){if(RELAY&&!net.noRelay){try{return await hostOpenW(code,'relay')}catch(e){if(e==='unavailable-id'||typeof window.Peer!=='function')throw e;net.relayDown=Date.now()}}return hostOpenW(code,'p2p')}
+function hostOpenW(code,kind){return new Promise((res,rej)=>{let done=false;const p=mkPeer(kind,PFX+code,{debug:0,config:ICE});net.peer=p;net.kind=kind;
   p.on('open',()=>{done=true;res()});
   p.on('error',e=>{if(!done){done=true;try{p.destroy()}catch(_){}rej(e&&e.type||'error')}else if(e&&e.type!=='peer-unavailable')net.status='Связь: '+e.type});
   p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(_){}},1500)});
@@ -1091,8 +1121,10 @@ function onHostData(c,d){if(!d||typeof d!=='object'||!S)return;let e=net.conns.g
 function sendState(c){try{if(c.open)c.send({t:'s',S})}catch(e){}}
 function broadcast(){for(const {c} of net.conns.values())sendState(c)}
 function onlinePids(){return new Set([...net.conns.values()].map(e=>e.pr&&e.pr.pid).filter(Boolean))}
-function clientOpen(code){return new Promise((res,rej)=>{let done=false;const fail=t=>{if(!done){done=true;rej(t)}};
-  const p=net.peer&&!net.peer.destroyed?net.peer:new window.Peer({debug:0,config:ICE});net.peer=p;
+async function clientOpen(code){if(RELAY){try{return await clientOpenW(code,'relay')}catch(e){if(typeof window.Peer!=='function'||(e==='nohost'&&S&&net.kind==='relay'))throw e}}return clientOpenW(code,'p2p')}
+function clientOpenW(code,kind){return new Promise((res,rej)=>{let done=false;const fail=t=>{if(!done){done=true;rej(t)}};
+  const old=net.peer;let p=old&&!old.destroyed&&old._kind===undefined&&kind==='p2p'?old:(old&&!old.destroyed&&old._kind==='relay'&&kind==='relay'&&old.open&&!old.disconnected?old:null);
+  if(!p){try{old&&old.destroy()}catch(e){}p=mkPeer(kind,null,{debug:0,config:ICE})}net.peer=p;net.kind=kind;
   const go=()=>{const c=p.connect(PFX+code,{reliable:true,serialization:'json'});net.host=c;
     const to=setTimeout(()=>fail('timeout'),12000);
     c.on('open',()=>{clearTimeout(to);done=true;net.status='';net.last=Date.now();c.send({t:'p',p:myPres});res()});
@@ -4408,6 +4440,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.15',d:'05.12.2026',t:'Связь через сервер: подготовка',i:['В игру встроен второй способ связи: через собственный сервер вместо прямого соединения между телефонами. Он надёжнее и хранит последнее состояние партии. Пока способ выключен, игра работает как раньше; включим после установки сервера.']},
  {v:'3.14',d:'05.12.2026',t:'Голоса больше не теряются',i:['Исправлено зависание на голосовании (например, «Исповедь Степана» в «Ледяном перегоне»): после сбоя связи голос игрока мог не дойти до создателя, хотя на экране игрока он был виден. Теперь телефон игрока сам повторяет отправку, пока создатель не подтвердит, а если подтверждения нет — переподключается.','Если ход ждёт кого-то дольше минуты, у создателя появляется кнопка «Дальше без них»: игра решит по тем, кто уже выбрал.']},
  {v:'3.13',d:'05.12.2026',t:'Игру можно спасти, даже если создатель пропал',i:['Если связь с создателем игры пропала больше чем на 20 секунд, у игроков появляется кнопка «Продолжить игру у себя». Игра продолжится с последнего хода на этом телефоне, остальные подключатся к нему сами по тому же коду.','Если создатель потом вернётся, он просто войдёт в игру как обычный игрок.']},
  {v:'3.12',d:'05.12.2026',t:'Связь стала надёжнее',i:['Если у создателя игры телефон ненадолго уснул или вкладка ушла в фон, у остальных больше не обрывается связь: игра подождёт до 40 секунд и продолжит сама.','Сигнал «я на связи» от создателя теперь идёт, даже когда вкладка свёрнута.','Когда создатель возвращается во вкладку, все сразу получают свежее состояние игры, а отключившиеся переподключаются сами.','Если игра у создателя прервалась, достаточно обновить страницу: восстановление теперь пробует около трёх минут и никогда не стирает сохранение.']},
