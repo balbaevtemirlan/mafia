@@ -143,7 +143,7 @@ export async function start(o){
   if(snowFx)snowFx(dt,t);
   lightT+=dt;if(lightT>.4){lightT=0;const c=cine?{x:cine.look[0],z:cine.look[2]}:camAt;pickLights(c.x,c.z)}
   shT+=dt;if(renderer.shadowMap.enabled&&(shT>.15||cine)){shT=0;renderer.shadowMap.needsUpdate=true}
-  if(!cine){fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<38){if(PR>1){PR=Math.max(1,PR-.2);renderer.setPixelRatio(PR);resize()}else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;moon.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(PR>.75){PR=Math.max(.75,PR-.125);renderer.setPixelRatio(PR);resize()}}}}
+  if(!cine){fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<24){if(PR>1){PR=Math.max(1,PR-.2);renderer.setPixelRatio(PR);resize()}else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;moon.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(PR>.75){PR=Math.max(.75,PR-.125);renderer.setPixelRatio(PR);resize()}}}}
   // движение
   const p=me.root.position;let mvx=0,mvz=0;const f=(keys.w||keys['ц']||keys.arrowup?1:0)-(keys.s||keys['ы']||keys.arrowdown?1:0),r_=(keys.d||keys['в']||keys.arrowright?1:0)-(keys.a||keys['ф']||keys.arrowleft?1:0);
   if(f||r_){me.path=null;pendingPick=null;const s=Math.sin(camA),c=Math.cos(camA);mvx=(-f*s+r_*c);mvz=(-f*c-r_*s);const l=Math.hypot(mvx,mvz);mvx/=l;mvz/=l}
