@@ -3549,7 +3549,7 @@ async function createGame(){if(ui.page==='det3d'&&ui.x3case&&!x3Open(D3CASES[ui.
   try{location.hash='g-'+code}catch(e){}wake();commit()}
 async function resumeHost(st){if(!hasPeer()){setTimeout(()=>resumeHost(st),500);return}
   ui.err='Восстанавливаю игру…';render();
-  for(let i=0;i<40;i++){try{await hostOpen(st.code);S=st;mode='net';isHost=true;ui.screen='game';ui.err='';net.code=st.code;wake();commit();return}catch(e){ui.err='Восстанавливаю игру… (попытка '+(i+2)+')';render();await new Promise(r=>setTimeout(r,i<10?2500:5000))}}
+  for(let i=0;i<40;i++){try{await hostOpen(st.code);S=st;mode='net';isHost=true;ui.screen='game';ui.err='';net.code=st.code;wake();commit();return}catch(e){if(e==='unavailable-id'&&i>=3){try{me.name=me.name||'Игрок';myPres={pid:me.pid,name:me.name,code:st.code,pk:null,a:{},sp:[]};net.code=st.code;await clientOpen(st.code);mode='net';isHost=false;ui.screen='game';ui.err='';LS.del('maf.host');render();return}catch(_){}}ui.err='Восстанавливаю игру… (попытка '+(i+2)+')';render();await new Promise(r=>setTimeout(r,i<10?2500:5000))}}
   ui.err='Пока не получилось восстановить комнату. Сохранение цело — обновите страницу ещё раз через минуту.';render()}
 async function joinGame(code,auto){code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!code){ui.err='Введите код';return render()}
   if(!auto&&!needName())return;if(!me.name){ui.code=code;ui.err='Введите имя и нажмите «Войти»';return render()}
@@ -4404,6 +4404,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.13',d:'05.12.2026',t:'Игру можно спасти, даже если создатель пропал',i:['Если связь с создателем игры пропала больше чем на 20 секунд, у игроков появляется кнопка «Продолжить игру у себя». Игра продолжится с последнего хода на этом телефоне, остальные подключатся к нему сами по тому же коду.','Если создатель потом вернётся, он просто войдёт в игру как обычный игрок.']},
  {v:'3.12',d:'05.12.2026',t:'Связь стала надёжнее',i:['Если у создателя игры телефон ненадолго уснул или вкладка ушла в фон, у остальных больше не обрывается связь: игра подождёт до 40 секунд и продолжит сама.','Сигнал «я на связи» от создателя теперь идёт, даже когда вкладка свёрнута.','Когда создатель возвращается во вкладку, все сразу получают свежее состояние игры, а отключившиеся переподключаются сами.','Если игра у создателя прервалась, достаточно обновить страницу: восстановление теперь пробует около трёх минут и никогда не стирает сохранение.']},
  {v:'3.11',d:'05.12.2026',t:'Детектив 3D: меньше лагов, кнопка выхода',i:['3D стало заметно легче для видеокарты: одновременно горят только ближайшие лампы, тени упрощены и обновляются реже, мелкие предметы больше не отбрасывают тени.','Если компьютер или телефон всё равно не тянет, игра сама снижает качество картинки, пока не станет плавно.','В верхней панели появились кнопки «Выход» (нажать дважды, чтобы случайно не выйти) и «К обвинению».','На телефоне боковые кнопки теперь прокручиваются, ничего не уходит за край экрана.']},
  {v:'3.10',d:'01.12.2026',t:'Мелкие правки в «Детективе 3D»',i:['В «Закрытом ужине» и «Девятом» добавлено по одной новой точке для осмотра.','На странице «Детектива 3D» могут появляться заметки о том, что вы нашли в делах.','Исправлено: в «Закрытом ужине» посудомойщик Мухтар стоял в узком коридоре и не пускал в раздевалку и во двор. Теперь он курит во дворе, как и рассказывает, а диван больше не загораживает дверь в раздевалку.']},
@@ -4604,7 +4605,13 @@ function micPanel(){if(!S)return '';const A=S.players.filter(p=>p.alive);const s
 function hl(t){let x=esc(t);const names=S.players.map(p=>esc(p.name)).filter(n=>n.length>1).sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
   const re=new RegExp(`(клянусь|честно|точно|я не|не я|видел[аи]?|слышал[аи]?|вру|врёт|врет|подозр[а-яё]*|мафи[а-яё]*|${names.join('|')||'zzzz'})`,'gi');return x.replace(re,'<mark>$1</mark>')}
 
-function netBanner(){return (!S||S.local||isHost||!net.status)?'':`<div class="box" style="border-color:var(--red)"><p class="small">${esc(net.status)}</p></div>`}
+function netBanner(){if(!S||S.local||isHost||!net.status){net.badAt=0;return ''}if(!net.badAt)net.badAt=Date.now();const long=Date.now()-net.badAt>20000&&S.phase!=='lobby'&&S.phase!=='end';
+  return `<div class="box" style="border-color:var(--red)"><p class="small">${esc(net.status)}</p>${long?`<p class="tiny mute">Если создатель пропал надолго, любой игрок может продолжить игру у себя с последнего хода. Остальные подключатся к нему сами по тому же коду.</p><button class="btn sm" data-act="takeover">Продолжить игру у себя</button>${ui.tkErr?`<p class="tiny" style="color:#ff8a90">${esc(ui.tkErr)}</p>`:''}`:''}</div>`}
+async function takeover(){const st=S;if(!st||isHost)return;ui.tkErr='Пробую занять комнату…';render();
+  try{if(net.retry){clearTimeout(net.retry);net.retry=null}try{net.host&&net.host.close()}catch(e){}try{net.peer&&net.peer.destroy()}catch(e){}net.peer=null;net.host=null;
+   await hostOpen(net.code);S=st;S.hostPid=me.pid;mode='net';isHost=true;net.status='';ui.tkErr='';wake();commit();toast('Вы теперь создатель игры. Остальные подключатся сами.')}
+  catch(e){ui.tkErr=e==='unavailable-id'?'Комната ещё занята телефоном создателя. Пусть он обновит страницу — или попробуйте через минуту.':'Не получилось: '+e;net.peer=null;render();reconnectSoon()}}
+setInterval(()=>{if(S&&!isHost&&net.status&&net.badAt&&Date.now()-net.badAt>20000&&Date.now()-net.badAt<26000)render()},3000);
 function gameView(){return gCols(gameViewRaw())}
 function gCols(x){if(ui.tab==='rules')x=x.replace(/<details class="box">/g,'<details class="box" open>');const i=x.indexOf('<!--body-->');if(i<0)return x;const head=x.slice(0,i);let body=x.slice(i+11);const side=[];body=body.replace(/<!--side-->([\s\S]*?)<!--\/side-->/g,(m,c)=>{side.push(c);return ''});
   return head+(side.length?`<div class="gcols"><div class="gmain">${body}</div><aside class="gside">${side.join('')}</aside></div>`:`<div class="gsolo">${body}</div>`)}
@@ -4913,6 +4920,7 @@ const A={
   local:()=>{if($('#nm'))needNameSoft();LS.del('maf.local');S=null;startLocal(false)},
   localResume:()=>startLocal(true),
   x3exit:()=>{if(!ui.x3exit){ui.x3exit=1;render();clearTimeout(ui.x3exT);ui.x3exT=setTimeout(()=>{ui.x3exit=0;render()},4000);return}ui.x3exit=0;A.leave()},
+  takeover:()=>takeover(),
   leave:()=>{if(S&&S.local&&S.phase!=='lobby'&&S.phase!=='end'){LS.set('maf.local',S)}leave()},
   addLocal:()=>{const el=$('#addn');const v=clean(el?.value).slice(0,20);if(!v)return;if(S.players.some(p=>p.name.toLowerCase()===v.toLowerCase()))return toast('Такое имя уже есть');S.players.push({pid:rid(),name:v,alive:true});commit();setTimeout(()=>$('#addn')?.focus(),0)},
   kick:v=>{S.players=S.players.filter(p=>p.pid!==v);if(!S.local)S.kicked.push(v);commit()},
