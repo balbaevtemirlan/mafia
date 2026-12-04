@@ -53,13 +53,13 @@ async function makeChar(model,H=2.2){const g=await load('m/'+model+'.glb');const
 export async function start(o){
  const C=o.scene;const wrap=o.parent;const labels=o.labels;
  const mobile=matchMedia('(pointer:coarse)').matches;
- const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.4:1.75));
- renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ const renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance'});let PR=Math.min(devicePixelRatio,mobile?1.15:1.35);renderer.setPixelRatio(PR);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
  wrap.appendChild(renderer.domElement);
  const scene=new THREE.Scene();scene.background=new THREE.Color(C.bg||'#0a0c10');scene.fog=new THREE.Fog(C.bg||'#0a0c10',38,70);
  const cam=new THREE.PerspectiveCamera(38,1,.5,200);const fill=new THREE.PointLight('#ffe6c8',1.2,30,1.2);cam.add(fill);scene.add(cam);
  scene.add(new THREE.HemisphereLight(C.sky||'#9fb4d8',C.snow?'#5a6270':'#2a2018',C.hemi||.55));
- const moon=new THREE.DirectionalLight('#b8c8ff',.9);moon.position.set(-18,30,10);moon.castShadow=!mobile;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:80});moon.shadow.bias=-.0005;scene.add(moon);scene.add(moon.target);
+ const moon=new THREE.DirectionalLight('#b8c8ff',.9);moon.position.set(-18,30,10);moon.castShadow=!mobile;moon.shadow.mapSize.set(1024,1024);Object.assign(moon.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:80});moon.shadow.bias=-.0005;scene.add(moon);scene.add(moon.target);
  const [bx0,bz0,bx1,bz1]=C.bounds;moon.target.position.set((bx0+bx1)/2,0,(bz0+bz1)/2);moon.position.set((bx0+bx1)/2-18,30,(bz0+bz1)/2+10);
  // земля
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:'#11141a',roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.02;ground.receiveShadow=true;scene.add(ground);
@@ -77,10 +77,11 @@ export async function start(o){
  // реквизит
  const props=await load('m/props.glb');const lib={};props.scene.children.forEach(c=>lib[c.name]=c);
  for(const p of C.props){const src=lib[p[0]];if(!src)continue;const m=src.clone(true);m.position.set(p[1],p[5]||0,p[2]);m.rotation.y=(p[3]||0)*Math.PI/180;if(p[4])m.scale.setScalar(p[4]);
-  const frost=C.snow&&/^h_(tree|fence|post|pillar|bench|path)/.test(p[0]);m.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true;if(frost&&x.material){x.material=x.material.clone();const tr=/tree/.test(p[0]);x.material.color.set(tr?'#9cc8b0':'#d8e2ee');x.material.emissive=new THREE.Color('#a9bbd0');x.material.emissiveIntensity=tr?.34:.3}}});scene.add(m);
+  const frost=C.snow&&/^h_(tree|fence|post|pillar|bench|path)/.test(p[0]);const big=(p[4]||1)>=.8&&!(p[5]>.3);m.traverse(x=>{if(x.isMesh){x.castShadow=big;x.receiveShadow=true;if(frost&&x.material){x.material=x.material.clone();const tr=/tree/.test(p[0]);x.material.color.set(tr?'#9cc8b0':'#d8e2ee');x.material.emissive=new THREE.Color('#a9bbd0');x.material.emissiveIntensity=tr?.34:.3}}});scene.add(m);
   if(p[6]){const b=new THREE.Box3().setFromObject(m);grid.fillRect(b.min.x-.35,b.min.z-.35,b.max.x+.35,b.max.z+.35,1)}}
  // свет
- const flick=[];for(const l of (C.lights||[])){const pl=new THREE.PointLight(l[3]||'#ffcf8a',l[4]||8,l[5]||9,1.6);pl.position.set(l[0],l[1],l[2]);scene.add(pl);if(l[6])flick.push(pl);pl.userData.base=pl.intensity}
+ const LDEF=(C.lights||[]),NL=Math.min(LDEF.length,mobile?4:6),pool=[];for(let i=0;i<NL;i++){const pl=new THREE.PointLight('#ffffff',0,9,1.6);scene.add(pl);pool.push(pl)}
+ const flick=[];let lightT=9;const pickLights=(x,z)=>{const ord=LDEF.map((l,i)=>[Math.hypot(l[0]-x,l[2]-z),i]).sort((a,b)=>a[0]-b[0]).slice(0,NL);flick.length=0;ord.forEach(([,i],k)=>{const l=LDEF[i],pl=pool[k];pl.position.set(l[0],l[1],l[2]);pl.color.set(l[3]||'#ffcf8a');pl.userData.base=(l[4]||8);pl.intensity=pl.userData.base;pl.distance=l[5]||9;if(l[6])flick.push(pl)})};
  // снег и иней
  let snowFx=null;
  if(C.snow){
@@ -137,8 +138,12 @@ export async function start(o){
  const clock=new THREE.Clock();let sendT=0,lastSent='',alive=true,found=new Set(),dark=0;const tmp=new THREE.Vector3();
  let manual=false,cine=null,simT=0;
  function tick(){if(!alive||manual)return;requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.05);frame(dt,clock.elapsedTime)}
+ let shT=9,fpsN=0,fpsT=0;
  function frame(dt,t){
   if(snowFx)snowFx(dt,t);
+  lightT+=dt;if(lightT>.4){lightT=0;const c=cine?{x:cine.look[0],z:cine.look[2]}:camAt;pickLights(c.x,c.z)}
+  shT+=dt;if(renderer.shadowMap.enabled&&(shT>.15||cine)){shT=0;renderer.shadowMap.needsUpdate=true}
+  if(!cine){fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<38){if(PR>1){PR=Math.max(1,PR-.2);renderer.setPixelRatio(PR);resize()}else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;moon.castShadow=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}else if(PR>.75){PR=Math.max(.75,PR-.125);renderer.setPixelRatio(PR);resize()}}}}
   // движение
   const p=me.root.position;let mvx=0,mvz=0;const f=(keys.w||keys['ц']||keys.arrowup?1:0)-(keys.s||keys['ы']||keys.arrowdown?1:0),r_=(keys.d||keys['в']||keys.arrowright?1:0)-(keys.a||keys['ф']||keys.arrowleft?1:0);
   if(f||r_){me.path=null;pendingPick=null;const s=Math.sin(camA),c=Math.cos(camA);mvx=(-f*s+r_*c);mvz=(-f*c-r_*s);const l=Math.hypot(mvx,mvz);mvx/=l;mvz/=l}

@@ -271,15 +271,15 @@ ul.rules{padding-left:20px}ul.rules li{margin:6px 0}
 .x3lbl{position:absolute;left:0;top:0;font-size:12px;font-weight:700;color:#fff;background:rgba(10,12,18,.65);padding:2px 7px;border-radius:999px;white-space:nowrap;text-shadow:0 1px 2px #000}.x3lbl.me{background:color-mix(in srgb,var(--acc) 70%,#000)}.x3lbl.npc{background:rgba(60,40,20,.75);color:#ffe2b0}
 body.x3on #app{position:relative;z-index:2;pointer-events:none}body.x3on .wrap{max-width:none!important;padding:0!important}body.x3on .credit{display:none}
 .x3ui>*{pointer-events:auto}.x3top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:linear-gradient(#0b0d12ee,#0b0d1200)}
-.x3tools{position:fixed;top:52px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}.x3tools .btn{min-width:120px}
+.x3tools{position:fixed;top:56px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:stretch;max-height:calc(100dvh - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.x3tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.x3tr{display:flex;align-items:center;gap:6px;flex:none}.btn.warn{background:#c0392b;color:#fff;border-color:#c0392b}@media(max-width:700px){.x3tt .tiny{display:none}.x3tools .btn{min-width:0;padding:6px 10px;font-size:13px}.x3tr .tg2 .verib{display:none}}.x3tools .btn{min-width:120px}
 .x3feed{position:fixed;left:10px;top:56px;max-width:320px;pointer-events:none!important}.x3feed p{margin:3px 0;font-size:12px;color:#e8e2d6;background:rgba(10,12,18,.55);padding:3px 8px;border-radius:8px}
 .x3prompt{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.x3prompt .btn{box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .x3load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,18,.85);padding:14px 18px;border-radius:14px}
-.x3panel{position:fixed;left:12px;bottom:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:rgba(14,16,22,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.x3panel{position:fixed;left:12px;bottom:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 90px);display:flex;flex-direction:column;background:rgba(14,16,22,.96);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .x3ph{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}.x3pb{overflow:auto;padding:10px 12px}.x3pb .box{margin:8px 0}
 .x3intro{position:fixed;inset:0;overflow:auto;background:rgba(5,6,9,.55);display:flex;justify-content:center;align-items:flex-start;padding:24px 12px}.x3card{width:min(640px,100%)}
 .x3trailer{margin:10px 0 14px}.x3trailer video{width:100%;display:block;border-radius:16px;border:1px solid var(--line);background:#000;aspect-ratio:16/9}
-.x3full{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:56px 16px 16px}
+.x3full{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:56px 16px 140px}.x3intro{pointer-events:auto!important;-webkit-overflow-scrolling:touch}
 @media (max-width:700px){.x3tools{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 58px);right:0;left:0;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:0 6px}.x3tools .btn{min-width:0;padding:6px 9px;font-size:13px}
  .x3feed{top:auto;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px);max-width:70vw}.x3panel{left:0;right:0;bottom:0;width:100%;max-height:72vh;border-radius:16px 16px 0 0}}
 /* ---------- desktop ---------- */
@@ -4373,9 +4373,9 @@ function xView(){x3Season();const C=DD(),d=S.det,vp=me.pid,ph=S.phase;
   const near=(ui.x3near||[]).slice(0,2);
   const feed=S.chron.slice(-3).reverse();
   return `<div class="x3ui">
-   <div class="x3top"><div><b>№${C.no} «${esc(C.title)}»</b><span class="tiny mute"> · вопросов ${d.ql} · анализов ${d.ll} · улик ${d.board.length}</span></div>${toggles()}</div>
+   <div class="x3top"><div class="x3tt"><b>№${C.no} «${esc(C.title)}»</b><span class="tiny mute"> · вопросов ${d.ql} · анализов ${d.ll} · улик ${d.board.length}</span></div><div class="x3tr"><button class="btn sm ${go?'':'pri'}" data-act="go" ${go?'disabled':''}>${go?'Ждём':'К обвинению'} ${goN()}/${pool().length}</button><button class="btn sm ${ui.x3exit?'warn':''}" data-act="x3exit">${ui.x3exit?'Точно выйти?':'Выход'}</button>${toggles()}</div></div>
    ${ui.x3load?`<div class="x3load">${esc(ui.x3load)}</div>`:''}
-   <div class="x3tools"><button class="btn sm ${ui.x3p==='ev'?'pri':''}" data-act="x3p" data-v="ev">Улики ${d.board.length}</button><button class="btn sm ${ui.x3p==='prot'?'pri':''}" data-act="x3p" data-v="prot">Допросы</button><button class="btn sm ${ui.x3p==='note'?'pri':''}" data-act="x3p" data-v="note">Блокнот</button><button class="btn sm ${ui.x3p==='board'?'pri':''}" data-act="x3p" data-v="board">Доска</button><button class="btn sm" data-act="x3rot" data-v="-1">⟲</button><button class="btn sm" data-act="x3rot" data-v="1">⟳</button><button class="btn sm ${go?'pri':''}" data-act="go" ${go?'disabled':''}>К обвинению ${goN()}/${pool().length}</button></div>
+   <div class="x3tools"><button class="btn sm ${ui.x3p==='ev'?'pri':''}" data-act="x3p" data-v="ev">Улики ${d.board.length}</button><button class="btn sm ${ui.x3p==='prot'?'pri':''}" data-act="x3p" data-v="prot">Допросы</button><button class="btn sm ${ui.x3p==='note'?'pri':''}" data-act="x3p" data-v="note">Блокнот</button><button class="btn sm ${ui.x3p==='board'?'pri':''}" data-act="x3p" data-v="board">Доска</button><button class="btn sm" data-act="x3rot" data-v="-1">⟲</button><button class="btn sm" data-act="x3rot" data-v="1">⟳</button></div>
    <div class="x3feed">${feed.map(c=>`<p>${esc(c.t)}</p>`).join('')}</div>
    ${near.length&&!ui.x3p&&!ui.dDoc?`<div class="x3prompt">${near.map(n=>`<button class="btn pri" data-act="x3pick" data-v="${n.id}">${n.t==='npc'?'Поговорить: ':'Осмотреть: '}${esc(n.label)}</button>`).join('')}</div>`:''}
    ${x3Panel(vp)}
@@ -4397,6 +4397,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.11',d:'05.12.2026',t:'Детектив 3D: меньше лагов, кнопка выхода',i:['3D стало заметно легче для видеокарты: одновременно горят только ближайшие лампы, тени упрощены и обновляются реже, мелкие предметы больше не отбрасывают тени.','Если компьютер или телефон всё равно не тянет, игра сама снижает качество картинки, пока не станет плавно.','В верхней панели появились кнопки «Выход» (нажать дважды, чтобы случайно не выйти) и «К обвинению».','На телефоне боковые кнопки теперь прокручиваются, ничего не уходит за край экрана.']},
  {v:'3.10',d:'01.12.2026',t:'Мелкие правки в «Детективе 3D»',i:['В «Закрытом ужине» и «Девятом» добавлено по одной новой точке для осмотра.','На странице «Детектива 3D» могут появляться заметки о том, что вы нашли в делах.','Исправлено: в «Закрытом ужине» посудомойщик Мухтар стоял в узком коридоре и не пускал в раздевалку и во двор. Теперь он курит во дворе, как и рассказывает, а диван больше не загораживает дверь в раздевалку.']},
  {v:'3.9',d:'01.12.2026',t:'Даты выхода новых игр',i:['«Побег 3D», «Детектив: Убийца среди нас» и «Ограбление» выйдут 22 декабря — на карточках идёт отсчёт.','Отсчёт до «Колонии: Стратегии» (16 декабря) теперь выглядит аккуратнее, как у нового дела в «Детективе 3D».']},
  {v:'3.8',d:'01.12.2026',t:'Скоро на «Вечере игр»',i:['На главной появились карточки трёх будущих игр: «Побег 3D», «Детектив: Убийца среди нас» и «Ограбление». Пока с пометкой «Скоро».']},
@@ -4903,6 +4904,7 @@ const A={
   bnext:()=>{bAdvance();commit()},
   local:()=>{if($('#nm'))needNameSoft();LS.del('maf.local');S=null;startLocal(false)},
   localResume:()=>startLocal(true),
+  x3exit:()=>{if(!ui.x3exit){ui.x3exit=1;render();clearTimeout(ui.x3exT);ui.x3exT=setTimeout(()=>{ui.x3exit=0;render()},4000);return}ui.x3exit=0;A.leave()},
   leave:()=>{if(S&&S.local&&S.phase!=='lobby'&&S.phase!=='end'){LS.set('maf.local',S)}leave()},
   addLocal:()=>{const el=$('#addn');const v=clean(el?.value).slice(0,20);if(!v)return;if(S.players.some(p=>p.name.toLowerCase()===v.toLowerCase()))return toast('Такое имя уже есть');S.players.push({pid:rid(),name:v,alive:true});commit();setTimeout(()=>$('#addn')?.focus(),0)},
   kick:v=>{S.players=S.players.filter(p=>p.pid!==v);if(!S.local)S.kicked.push(v);commit()},
