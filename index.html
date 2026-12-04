@@ -1096,7 +1096,7 @@ function clientOpen(code){return new Promise((res,rej)=>{let done=false;const fa
   const go=()=>{const c=p.connect(PFX+code,{reliable:true,serialization:'json'});net.host=c;
     const to=setTimeout(()=>fail('timeout'),12000);
     c.on('open',()=>{clearTimeout(to);done=true;net.status='';net.last=Date.now();c.send({t:'p',p:myPres});res()});
-    c.on('data',d=>{net.last=Date.now();if(d&&d.t==='s')onRemote(d.S);else if(d&&d.t==='Q'&&X3C)X3C.remote(d.P)});
+    c.on('data',d=>{net.last=Date.now();if(net.status==='Телефон создателя молчит — жду…'){net.status='';render()}if(d&&d.t==='s')onRemote(d.S);else if(d&&d.t==='Q'&&X3C)X3C.remote(d.P)});
     c.on('close',()=>{if(net.host===c){net.status='Связь с телефоном создателя потеряна — переподключаюсь…';render();reconnectSoon()}});
     c.on('error',()=>{});};
   p.on('error',e=>{if(e&&e.type==='peer-unavailable')fail('nohost');else if(!done)fail(e&&e.type||'error');else{net.status='Связь: '+(e&&e.type);render();reconnectSoon()}});
@@ -1104,9 +1104,16 @@ function clientOpen(code){return new Promise((res,rej)=>{let done=false;const fa
   if(p.open)go();else p.on('open',go)})}
 function reconnectSoon(){if(net.retry||!S||isHost||S.local)return;net.retry=setTimeout(async()=>{net.retry=null;if(!S||isHost)return;
   if(net.host&&net.host.open)return;try{await clientOpen(net.code);render()}catch(e){net.status='Телефон создателя не отвечает — пробую снова…';render();reconnectSoon()}},2500)}
-setInterval(()=>{if(!S||S.local)return;
-  if(isHost){for(const {c} of net.conns.values())try{if(c.open)c.send({t:'h'})}catch(e){}return}
-  if(mode==='net'&&net.host&&net.last&&Date.now()-net.last>8000&&!net.retry){net.status='Связь с телефоном создателя прервалась — переподключаюсь…';try{net.host.close()}catch(e){}net.host=null;render();reconnectSoon()}},3000);
+function hbTick(){if(!S||S.local)return;
+  if(isHost){for(const {c} of net.conns.values())try{if(c.open)c.send({t:'h'})}catch(e){}if(net.peer&&net.peer.disconnected&&!net.peer.destroyed)try{net.peer.reconnect()}catch(e){}return}
+  const quiet=net.last?Date.now()-net.last:0,chOpen=!!(net.host&&net.host.open);
+  if(mode==='net'&&net.host&&quiet>8000&&chOpen&&quiet<40000){if(!net.status){net.status='Телефон создателя молчит — жду…';render()}return}
+  if(mode==='net'&&net.host&&net.last&&quiet>8000&&!net.retry){net.status='Связь с телефоном создателя прервалась — переподключаюсь…';try{net.host.close()}catch(e){}net.host=null;render();reconnectSoon()}}
+// таймер в воркере: браузер не тормозит его, когда вкладка в фоне
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(1),2500)'],{type:'text/javascript'})));w.onmessage=hbTick}catch(e){setInterval(hbTick,3000)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!S||S.local)return;
+  if(isHost){if(net.peer&&net.peer.disconnected&&!net.peer.destroyed)try{net.peer.reconnect()}catch(e){}broadcast()}
+  else if(mode==='net'&&!(net.host&&net.host.open)){if(net.retry){clearTimeout(net.retry);net.retry=null}reconnectSoon()}});
 const SITE='Вечер игр';
 const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'hmafia',acc:'#ff5c7a',bg:'#120a10',sub:'Найди предателей и выживи',d:'Классическая мафия, но вы ещё и спасаетесь от катастрофы: кризисы, общий инвентарь, тайные вылазки отрядов. Две цели — вычислить мафию и дожить до эвакуации.'},
   survive:{t:'Выживание',mode:'surv',min:3,pic:'hsurv',acc:'#8fe3d2',bg:'#0b1316',sub:'Все вместе против катастрофы',d:'Сюжетная кампания на 5, 7 или 10 дней. У каждого профессия, тайная цель и своя тайная информация каждое утро. Вылазки по карте, мастерская, ночные сцены. Смерть навсегда. В конце нужно выбраться: вертолёт, транспорт или пешком.'},
@@ -4397,6 +4404,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.12',d:'05.12.2026',t:'Связь стала надёжнее',i:['Если у создателя игры телефон ненадолго уснул или вкладка ушла в фон, у остальных больше не обрывается связь: игра подождёт до 40 секунд и продолжит сама.','Сигнал «я на связи» от создателя теперь идёт, даже когда вкладка свёрнута.','Когда создатель возвращается во вкладку, все сразу получают свежее состояние игры, а отключившиеся переподключаются сами.','Если игра у создателя прервалась, достаточно обновить страницу: восстановление теперь пробует около трёх минут и никогда не стирает сохранение.']},
  {v:'3.11',d:'05.12.2026',t:'Детектив 3D: меньше лагов, кнопка выхода',i:['3D стало заметно легче для видеокарты: одновременно горят только ближайшие лампы, тени упрощены и обновляются реже, мелкие предметы больше не отбрасывают тени.','Если компьютер или телефон всё равно не тянет, игра сама снижает качество картинки, пока не станет плавно.','В верхней панели появились кнопки «Выход» (нажать дважды, чтобы случайно не выйти) и «К обвинению».','На телефоне боковые кнопки теперь прокручиваются, ничего не уходит за край экрана.']},
  {v:'3.10',d:'01.12.2026',t:'Мелкие правки в «Детективе 3D»',i:['В «Закрытом ужине» и «Девятом» добавлено по одной новой точке для осмотра.','На странице «Детектива 3D» могут появляться заметки о том, что вы нашли в делах.','Исправлено: в «Закрытом ужине» посудомойщик Мухтар стоял в узком коридоре и не пускал в раздевалку и во двор. Теперь он курит во дворе, как и рассказывает, а диван больше не загораживает дверь в раздевалку.']},
  {v:'3.9',d:'01.12.2026',t:'Даты выхода новых игр',i:['«Побег 3D», «Детектив: Убийца среди нас» и «Ограбление» выйдут 22 декабря — на карточках идёт отсчёт.','Отсчёт до «Колонии: Стратегии» (16 декабря) теперь выглядит аккуратнее, как у нового дела в «Детективе 3D».']},
