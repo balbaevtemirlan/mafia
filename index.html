@@ -3542,8 +3542,8 @@ async function createGame(){if(ui.page==='det3d'&&ui.x3case&&!x3Open(D3CASES[ui.
   try{location.hash='g-'+code}catch(e){}wake();commit()}
 async function resumeHost(st){if(!hasPeer()){setTimeout(()=>resumeHost(st),500);return}
   ui.err='Восстанавливаю игру…';render();
-  for(let i=0;i<8;i++){try{await hostOpen(st.code);S=st;mode='net';isHost=true;ui.screen='game';ui.err='';net.code=st.code;wake();commit();return}catch(e){if(e!=='unavailable-id'){break}await new Promise(r=>setTimeout(r,2500))}}
-  ui.err='Не удалось восстановить комнату. Создайте новую игру.';LS.del('maf.host');render()}
+  for(let i=0;i<40;i++){try{await hostOpen(st.code);S=st;mode='net';isHost=true;ui.screen='game';ui.err='';net.code=st.code;wake();commit();return}catch(e){ui.err='Восстанавливаю игру… (попытка '+(i+2)+')';render();await new Promise(r=>setTimeout(r,i<10?2500:5000))}}
+  ui.err='Пока не получилось восстановить комнату. Сохранение цело — обновите страницу ещё раз через минуту.';render()}
 async function joinGame(code,auto){code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!code){ui.err='Введите код';return render()}
   if(!auto&&!needName())return;if(!me.name){ui.code=code;ui.err='Введите имя и нажмите «Войти»';return render()}
   if(!hasPeer()){ui.err='Не загрузился модуль связи. Проверьте интернет и обновите страницу.';return render()}
