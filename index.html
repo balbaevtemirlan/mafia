@@ -3757,15 +3757,19 @@ const SRES={food:'Еда',meds:'Лекарства',parts:'Детали',fuel:'�
 const SRK=Object.keys(SRES);
 const SMAXHP=3;
 const SPROF={
-  doc:{n:'Врач',d:'Лечишь на +2 без лекарств. Один раз за игру сам(а) вытащишь умирающего: он останется с 1 здоровья.',sk:'Полевой госпиталь',skd:'Сегодня вместо своего дела лечишь всех: каждому +1 здоровья.'},
-  eng:{n:'Инженер',d:'Мастеришь на 1 деталь дешевле. Умеешь собрать рацию и починить транспорт.',sk:'Укрепление',skd:'За день перестраиваешь укрытие: Укрытие +2.'},
-  hunt:{n:'Охотник',d:'На вылазке добавляешь отряду +2 к силе. На дежурстве стоишь за двоих.',sk:'Охота',skd:'Уходишь один(одна) и приносишь мясо: Еда +3. Без риска.'},
-  scout:{n:'Разведчик',d:'Каждое утро видишь опасность всех мест на карте.',sk:'Дальняя разведка',skd:'Завтра утром каждый получит ещё одну тайную наводку.'},
-  cook:{n:'Завхоз',d:'Группа съедает на 1 еду в день меньше.',sk:'Заначка',skd:'Достаёшь припрятанное: Еда +2, Дух +1.'},
-  radio:{n:'Связист',d:'Каждое утро ловишь эфир: у тебя на одну тайную наводку больше. Умеешь собрать рацию.',sk:'Перехват',skd:'Слушаешь эфир весь день: узнаешь, насколько опасна будет ночь и что лучше делать в ночной сцене.'},
+  doc:{n:'Медик',d:'Только ты можешь лечить других: +2 здоровья без лекарств, но на это уходит весь твой день. Пока ты жив(а), остальные лечиться не умеют (только аптечками из карманов и отдыхом). Один раз за игру вытащишь умирающего: он останется с 1 здоровья.',sk:'Полевой госпиталь',skd:'Сегодня вместо своего дела лечишь всех: каждому +1 здоровья.'},
+  inv:{n:'Инвалид',d:'На вылазки ходить не можешь: твоя игра — база. Зато на дежурстве видишь дальше всех и стоишь за двоих, а ловушки собираешь на 1 деталь дешевле. Вылазки тебе недоступны, но без тебя база слепа.',sk:'Засада',skd:'Этой ночью готовишь все ловушки к бою: оборона +3.'},
+  eng:{n:'Инженер',d:'Мастеришь на 1 деталь дешевле. Только ты и связист можете собрать рацию, только ты и механик — починить транспорт.',sk:'Укрепление',skd:'За день перестраиваешь укрытие: Укрытие +2.'},
+  hunt:{n:'Охотник',d:'На вылазке добавляешь отряду +2 к силе. На дежурстве стоишь за двоих. Но ест Охотник за двоих: пока он жив, группа съедает на 1 еду в день больше.',sk:'Охота',skd:'Уходишь один(одна) и приносишь мясо: Еда +3. Без риска.'},
+  scout:{n:'Разведчик',d:'Каждое утро узнаёшь настоящую опасность одного случайного места на карте (остальные места для тебя тоже тёмный лес). Умения сильнее нет, зато ты ходишь на вылазки без шума: никто в отряде не получает урон от случайной засады.',sk:'Дальняя разведка',skd:'Завтра утром сам получишь ещё одну тайную наводку и увидишь опасность ещё одного места.'},
+  cook:{n:'Завхоз',d:'Группа съедает на 1 еду в день меньше. Ещё ты следишь за запасами: лишнее не портится.',sk:'Заначка',skd:'Достаёшь припрятанное: Еда +2, Дух +1.'},
+  radio:{n:'Связист',d:'Каждое утро ловишь эфир: у тебя на одну тайную наводку больше. Умеешь собрать рацию.',sk:'Перехват',skd:'Слушаешь эфир весь день: узнаёшь, насколько опасна будет ночь и что лучше делать в ночной сцене.'},
   mech:{n:'Механик',d:'Приносишь с вылазок на 1 деталь больше. Умеешь починить транспорт.',sk:'Золотые руки',skd:'Твоя следующая поделка ничего не стоит.'},
-  psy:{n:'Учитель',d:'При ничьей в голосовании решает твой голос. Отдых поднимает Дух на 1.',sk:'Речь у костра',skd:'Собираешь всех и говоришь: Дух +2.'}};
-const SPOCK={aid:{n:'Аптечка',d:'В фазе плана: +2 здоровья тебе или другому.'},choc:{n:'Шоколад',d:'В фазе плана: +1 здоровья тебе.'},pistol:{n:'Пистолет',d:'Лежит в кармане. Когда дежуришь, даёт ещё +2 к обороне.'},map:{n:'Старая карта',d:'Лежит в кармане. Если группа уходит пешком, все теряют на 1 здоровья меньше.'},photo:{n:'Фотография',d:'Чужая семья на фоне моря. Пользы никакой, но выбросить рука не поднимается.'}};
+  psy:{n:'Учитель',d:'При ничьей в голосовании решает твой голос. Отдых поднимает Дух на 1.',sk:'Речь у костра',skd:'Собираешь всех и говоришь: Дух +2.'},
+  thief:{n:'Вор',d:'С вылазки приносишь на 1 находку больше. Но карманы у тебя липкие: иногда ты втихую оставляешь себе предмет, и группе он не достаётся.',sk:'Лёгкая рука',skd:'Тайком забираешь себе предмет из общих запасов (лекарства или еду): он попадает в твой карман, а в запасах чего-то не хватает.'},
+  fighter:{n:'Боец',d:'На вылазках сила отряда +1, на дежурстве стоишь за двоих и первый удар ночной атаки всегда достаётся тебе.',sk:'Зачистка',skd:'Сегодня все вылазки идут с силой +2: ты расчистил(а) дорогу.'},
+  watch:{n:'Дозорный',d:'Каждый день узнаёшь, какой будет опасность этой ночью (тайно). На дежурстве стоишь за двоих, но на вылазку силы тебе не хватает: сила отряда с тобой на 1 меньше.',sk:'Ночная вахта',skd:'Сегодня ночью ты сторожишь за всех: оборона +2 и опасность ночи −1.'}};
+const SPOCK={aid:{n:'Аптечка',d:'В фазе плана: +2 здоровья тебе или другому.'},choc:{n:'Шоколад',d:'В фазе плана: +1 здоровья тебе.'},pistol:{n:'Пистолет',d:'Лежит в кармане. Когда дежуришь, даёт ещё +2 к обороне, но при первом выстреле все узнают, что он у тебя.'},map:{n:'Старая карта',d:'Лежит в кармане. Если группа уходит пешком, все теряют на 1 здоровья меньше.'},photo:{n:'Фотография',d:'Чужая семья на фоне моря. Пользы никакой, но выбросить рука не поднимается.'}};
 const SCRAFT={
   trap:{n:'Ловушки',c:{parts:2},d:'Ловушки +1 (до 3). Каждая — +1 к обороне ночью.'},
   wall:{n:'Укрепить укрытие',c:{parts:1},d:'Укрытие +1.'},
@@ -3774,16 +3778,16 @@ const SCRAFT={
   radio:{n:'Рация',c:{elec:2,parts:1},need:['eng','radio'],d:'Рацию потом нужно отнести в высокое место на карте и выйти на связь.'},
   veh:{n:'Починить транспорт',c:{parts:3,fuel:1},need:['eng','mech'],d:'Открывает выход на транспорте. Для отъезда в конце нужно ещё 2 топлива.'}};
 const SLEN=[5,7,10];
-const SGOALS=['hoard','protect','explore','watch','coward','exit','leader','medic','finder','crafter'];
+const SGOALS=['hoard','protect','explore','watch','coward','exit','leader','medic','finder','crafter','rival','rival'];
 const SDIL=[
- {t:'За подкладкой своей куртки ты нашёл(ла) банку тушёнки, о которой забыл(а).',o:[{t:'Отдать в общий запас',fx:{food:2},r:'Еда +2. Группа благодарна.'},{t:'Съесть тайком ночью',me:{hp:1,pp:1},r:'Ты сыт(а): +1 здоровья и +1 личное очко. Никто не узнал.'}]},
- {t:'Ночью ты видел(а), как {X} тихо брал(а) лекарства из общего запаса.',o:[{t:'Рассказать всем утром',fx:{meds:1,mo:-1},r:'{X} вернул(а) лекарства, но в группе теперь меньше доверия: Лекарства +1, Дух −1.'},{t:'Промолчать',x:'Кто-то видел, как ты брал(а) лекарства ночью, и промолчал.',r:'Ты промолчал(а). {X} узнает, что кто-то видел, но не узнает кто.'}]},
- {t:'Рана на ноге, которую ты скрываешь со второго дня, загноилась.',o:[{t:'Признаться и лечиться',fx:{meds:-1},me:{hp:2},r:'Лекарства −1, тебе +2 здоровья.'},{t:'Терпеть и молчать',me:{hp:-1,pp:2},r:'Тебе −1 здоровья, зато +2 личных очка: никто не считает тебя обузой.'}]},
- {t:'В вещах погибшего соседа ты нашёл(ла) пистолет с одной обоймой.',o:[{t:'Отдать группе на дежурства',fx:{traps:1},r:'Пистолет стал частью обороны: Ловушки +1.'},{t:'Оставить себе',me:{item:'pistol'},r:'Пистолет у тебя в кармане.'}]},
- {t:'Чужие по рации предлагают тайный обмен: твои 2 детали из общего запаса на их 2 лекарства. Никто не узнает, кто это сделал.',o:[{t:'Согласиться',fx:{parts:-2,meds:2},r:'Детали −2, Лекарства +2.'},{t:'Отказаться',r:'Ты выключил(а) рацию.'}]},
+ {t:'За подкладкой своей куртки ты нашёл(ла) банку тушёнки, о которой забыл(а).',o:[{t:'Отдать в общий запас',fx:{food:2},r:'Еда +2. Группа благодарна.'},{t:'Съесть тайком ночью',me:{hp:1,pp:1},pub:'Кто-то из вас с утра подозрительно сыт: от него пахнет тушёнкой.',r:'Ты сыт(а): +1 здоровья и +1 личное очко. Никто не узнал.'}]},
+ {t:'Ночью ты видел(а), как {X} тихо брал(а) лекарства из общего запаса.',o:[{t:'Рассказать всем утром',fx:{meds:1,mo:-1},pub:'{Y} заявил(а): ночью {X} брал(а) лекарства из общего запаса. {X} вернул(а) их.',r:'{X} вернул(а) лекарства, но в группе теперь меньше доверия: Лекарства +1, Дух −1.'},{t:'Промолчать',x:'Кто-то видел, как ты брал(а) лекарства ночью, и промолчал.',r:'Ты промолчал(а). {X} узнает, что кто-то видел, но не узнает кто.'}]},
+ {t:'Рана на ноге, которую ты скрываешь со второго дня, загноилась.',o:[{t:'Признаться и лечиться',fx:{meds:-1},me:{hp:2},r:'Лекарства −1, тебе +2 здоровья.'},{t:'Терпеть и молчать',me:{hp:-1,pp:2},pub:'Кто-то из вас прячет рану и хромает.',r:'Тебе −1 здоровья, зато +2 личных очка: никто не считает тебя обузой.'}]},
+ {t:'В вещах погибшего соседа ты нашёл(ла) пистолет с одной обоймой.',o:[{t:'Отдать группе на дежурства',fx:{traps:1},r:'Пистолет стал частью обороны: Ловушки +1.'},{t:'Оставить себе',me:{item:'pistol'},pub:'Пистолет из вещей погибшего соседа исчез. Кто-то из вас взял его себе и молчит.',r:'Пистолет у тебя в кармане.'}]},
+ {t:'Чужие по рации предлагают тайный обмен: твои 2 детали из общего запаса на их 2 лекарства. Никто не узнает, кто это сделал.',o:[{t:'Согласиться',fx:{parts:-2,meds:2},pub:'Ночью работала рация. Из запасов пропали детали, а лекарств стало больше: кто-то менялся с чужими.',r:'Детали −2, Лекарства +2.'},{t:'Отказаться',r:'Ты выключил(а) рацию.'}]},
  {t:'Тебе не спится. Можно до утра перебрать хлам в подсобке, а можно наконец выспаться.',o:[{t:'Перебрать хлам',fx:{parts:1},me:{hp:-1},r:'Детали +1, но ты вымотан(а): −1 здоровья.'},{t:'Выспаться',me:{hp:1},r:'Тебе +1 здоровья.'}]},
  {t:'{X} шепчет тебе: «Если выбираться будем на вертолёте, мест не хватит. Давай держаться вместе — друг за друга проголосуем».',o:[{t:'Пожать руку',me:{pp:1},x:'{Y} согласился(лась) держаться с тобой вместе до конца.',r:'Союз заключён. +1 личное очко.'},{t:'Отказаться',x:'{Y} отказался(лась) от союза с тобой.',r:'Ты отказался(лась). {X} это запомнит.'}]},
- {t:'Ты нашёл(ла) в вентиляции свёрток: карту местности с пометками от руки.',o:[{t:'Показать всем',fx:{mo:1},r:'Карту разглядывали всем лагерем. Дух +1.'},{t:'Оставить себе',me:{item:'map'},r:'Старая карта у тебя в кармане.'}]},
+ {t:'Ты нашёл(ла) в вентиляции свёрток: карту местности с пометками от руки.',o:[{t:'Показать всем',fx:{mo:1},r:'Карту разглядывали всем лагерем. Дух +1.'},{t:'Оставить себе',me:{item:'map'},pub:'Карта местности из вентиляции исчезла. Кто-то прибрал её себе.',r:'Старая карта у тебя в кармане.'}]},
  {t:'Перед сном {X} отдаёт тебе свой паёк: «Мне кусок в горло не лезет».',o:[{t:'Взять',me:{hp:1},r:'Тебе +1 здоровья.'},{t:'Уговорить съесть самому(самой)',fx:{mo:1},r:'{X} поел(а). Дух +1.'}]}];
 
 /* общие события */
@@ -4253,6 +4257,10 @@ const sA1=()=>Math.max(1,Math.round(sLen()*0.3));
 const sCh=d=>d<=sA1()?1:d>=(sLen()>10?Math.round(sLen()*.75):sLen()-1)?3:2;
 const sHas=f=>!!(S.sv.flags[f]);
 const sProfAlive=k=>alive().some(p=>p.prof===k);
+const sMedic=()=>alive().find(q=>q.prof==='doc');
+const sCanHeal=p=>!!p&&(p.prof==='doc'||!sMedic());
+const sPub=t=>{if(S.sv.pub)S.sv.pub.push({d:S.day,t})};
+const sCap=()=>4+Math.ceil(S.players.length/2)+(sProfAlive('cook')?3:0);
 const sCnt=(pid,k,n=1)=>{const c=S.sv.cnt[pid]=S.sv.cnt[pid]||{};c[k]=(c[k]||0)+n};
 const sGetC=(pid,k)=>((S.sv.cnt[pid]||{})[k]||0);
 const sNote=(pid,t)=>{(S.sv.notes[pid]=S.sv.notes[pid]||[]).push({d:S.day,t})};
@@ -4265,24 +4273,25 @@ const sDur=()=>S.sv.len;
 const sFin=()=>S.day>=S.sv.len;
 
 function sStart(){const n=S.players.length,c=SVCAMP(),L=sLenSel();
-  S.sv={len:L,res:{food:n+2,meds:2,parts:2,fuel:1+(c.cold?4:0),elec:0},sh:3,mo:4,traps:0,flags:{},used:[],usedN:[],cnt:{},notes:{},sec:{},radio:{},today:{},visited:{},lead:0,tth:0,torch:0,extra:{},evRes:null,dayRes:null,mres:null,ch:0,exit:null,stay:null,docSave:false,pp:{},dil:{}};
-  const profs=shuf(Object.keys(SPROF));const sh=shuf(S.players.map(p=>p.pid));
+  S.sv={len:L,res:{food:n,meds:1,parts:1,fuel:(c.cold?3:0),elec:0},sh:2,mo:3,traps:0,flags:{},used:[],usedN:[],cnt:{},notes:{},sec:{},radio:{},today:{},visited:{},lead:0,tth:0,torch:0,extra:{},evRes:null,dayRes:null,mres:null,ch:0,exit:null,stay:null,docSave:false,pp:{},dil:{}};
+  const profs=shuf(Object.keys(SPROF));S.sv.pub=[];S.sv.scoutLoc=null;const sh=shuf(S.players.map(p=>p.pid));
   sh.forEach((pid,i)=>{const p=P(pid);p.alive=true;p.role='surv';p.hp=SMAXHP;p.prof=profs[i%profs.length];p.skill=false;p.pocket=[];p.free=false});
   if(n>=4&&!S.players.some(p=>p.prof==='eng'||p.prof==='radio')){const p=pick(S.players);p.prof=pick(['eng','radio'])}
   // цели
   const others=pid=>S.players.filter(q=>q.pid!==pid);const lk=Object.keys(c.locs);
-  const gpool=shuf(SGOALS);S.players.forEach((p,i)=>{let g=gpool[i%gpool.length];if(g==='protect'&&n<2)g='watch';const o={k:g};
-    if(g==='protect')o.x=pick(others(p.pid)).pid;if(g==='explore')o.l=pick(lk);if(g==='exit')o.e=pick(['heli','car','march']);
+  const gpool=shuf(SGOALS);S.players.forEach((p,i)=>{let g=gpool[i%gpool.length];if((g==='protect'||g==='rival')&&n<2)g='watch';const o={k:g};
+    if(g==='protect'||g==='rival')o.x=pick(others(p.pid)).pid;if(g==='explore')o.l=pick(lk);if(g==='exit')o.e=pick(['heli','car','march']);
     o.n=g==='watch'?Math.ceil(L/3):g==='leader'?Math.ceil(L/2):g==='finder'?Math.ceil(L/2)+1:g==='medic'?2:g==='crafter'?2:0;p.goal=o});
   // дилеммы
   const dl=shuf(SDIL.map((_,i)=>i));S.players.forEach((p,i)=>{const d=2+Math.floor(Math.random()*Math.max(1,L-2));S.sv.dil[p.pid]={k:dl[i%dl.length],d,x:pick(others(p.pid)).pid,a:null}});
-  if(Math.random()<.5){const p=pick(S.players);p.pocket.push(pick(['aid','choc','photo']))}
-  if(c.long){sLongInit();S.sv.res.food+=n}
+  if(Math.random()<.3){const p=pick(S.players);p.pocket.push(pick(['aid','choc','photo']))}
+  if(c.long){sLongInit();S.sv.res.food+=Math.ceil(n/2)}
   S.day=0;S.log=[];S.chron=[];S.priv={};S.win=null;S.final=null;S.res=null;
   chron(`${c.title}. Группа: ${n} чел. Партия на ${L} дней.`);
   setPhase('sdeal')}
 
 function sGoalText(p,short){const g=p.goal||{},c=SVCAMP();switch(g.k){
+  case 'rival':return `Выберись сам(а), но так, чтобы ${nm(g.x)} остался(лась) здесь. Никто не должен догадаться, что это твоя цель.`;
   case 'hoard':return 'Доживи до конца и сохрани в кармане хотя бы 2 предмета.';
   case 'protect':return `Сделай так, чтобы ${nm(g.x)} выбрался(лась) живым(ой).`;
   case 'explore':{const L=c.locs[g.l];return `Побывай на вылазке в месте «${L.n}»${short?'':': '+L.why}.`}
@@ -4296,6 +4305,7 @@ function sGoalText(p,short){const g=p.goal||{},c=SVCAMP();switch(g.k){
 function sGoalDone(p,F){const g=p.goal||{},ev=F.evac.includes(p.pid);switch(g.k){
   case 'hoard':return ev&&(p.pocket||[]).length>=2;
   case 'protect':return F.evac.includes(g.x);
+  case 'rival':return ev&&!F.evac.includes(g.x);
   case 'explore':return !!(S.sv.visited[p.pid]||{})[g.l];
   case 'watch':return sGetC(p.pid,'guard')>=g.n;
   case 'coward':return ev&&!sGetC(p.pid,'sortie');
@@ -4323,8 +4333,10 @@ function sDayStart(){const sv=S.sv,c=SVCAMP();S.day++;sv.tth=0;sv.torch=0;sv.evR
   const A=shuf(alive()),e=sEv();const hints=shuf((e.h||[]).map(t=>'Ты знаешь: '+t));
   const intel=shuf(Object.keys(c.locs).filter(sLocOpen)).map(id=>{const L=c.locs[id],lt=shuf(L.loot).slice(0,2).map(k=>SRES[k].toLowerCase());return `Наводка: в месте «${L.n}» сегодня ${SDG[sDgEff(id)]}. Там видели: ${[...new Set(lt)].join(', ')}.`});
   let hi=0,ii=0;const take=()=>hi<hints.length?hints[hi++]:intel.length?intel[(ii++)%intel.length]:null;
-  sv.sec={};A.forEach(p=>{const list=[];let k=1+(p.prof==='radio'?1:0)+(sv.scoutNext?1:0)+(sv.diary?1:0)+(sv.extra[p.pid]||0);while(k-->0){const t=take();if(t&&!list.includes(t))list.push(t)}sv.sec[p.pid]=list;list.forEach(t=>sNote(p.pid,t))});
-  sv.scoutNext=false;sv.diary=false;sv.extra={};
+  sv.sec={};sv.secN={};sv.sweep=0;const ol=Object.keys(c.locs).filter(sLocOpen);sv.scoutLoc=ol.length?[pick(ol)]:[];if(sv.scout2&&ol.length>1){sv.scoutLoc.push(pick(ol.filter(x=>x!==sv.scoutLoc[0])))}sv.scout2=null;
+  for(let gi=0;gi<A.length;gi+=3){const G=A.slice(gi,gi+3),base=[];let k=1+(sv.diary?1:0);while(k-->0){const t=take();if(t&&!base.includes(t))base.push(t)}
+    G.forEach(p=>{const mine=base.slice();let x=(p.prof==='radio'?1:0)+(sv.extra[p.pid]||0);while(x-->0){const t=take();if(t&&!mine.includes(t))mine.push(t)}sv.sec[p.pid]=mine;sv.secN[p.pid]={sh:base.length,n:G.length-1};mine.forEach(t=>sNote(p.pid,t));if(p.prof==='scout'){sv.scoutLoc.forEach(id=>sNote(p.pid,`Разведка: в месте «${c.locs[id].n}» сегодня ${SDG[sDgEff(id)]}.`))}})}
+  sv.diary=false;sv.extra={};
   sv.lead=(sv.lead+1)%Math.max(1,alive().length);sv.leadPid=alive()[sv.lead%alive().length]?.pid;
   setPhase('smorn')}
 
@@ -4343,6 +4355,7 @@ function sDeaths(out){alive().forEach(p=>{if(p.hp<=0){const doc=alive().find(q=>
 function sMornEnd(){const sv=S.sv,out=[];
   S.players.forEach(p=>{const d=sDilNow(p.pid);if(!d||d.a!=null||!p.alive)return;const a=S.inp[p.pid]?.dl;if(a==null)return;d.a=a;if(d.l||d.k==='found')return sLongDil(p,d,a,out);const D=SDIL[d.k],o=D.o[a];
     sFx(o.fx,out);if(o.me){if(o.me.hp>0)sHeal(p,o.me.hp);if(o.me.hp<0)sHurt(p,-o.me.hp);if(o.me.pp)sv.pp[p.pid]=(sv.pp[p.pid]||0)+o.me.pp;if(o.me.item)p.pocket.push(o.me.item)}
+    if(o.pub)sPub(o.pub.replace(/\{X\}/g,nm(d.x)).replace(/\{Y\}/g,p.name));
     if(o.x&&P(d.x))sNote(d.x,o.x.replace('{Y}',p.name));sNote(p.pid,'Решение: '+o.r.replace(/\{X\}/g,nm(d.x)))});
   if(out.length)sv.dilOut=out;else sv.dilOut=null;sDeaths([]);
   if(!alive().length)return sEnd();setPhase('sevent')}
@@ -4360,11 +4373,11 @@ function sEventResolve(){const sv=S.sv,e=sEv(),A=alive();const cnt=e.o.map(()=>0
   if(!alive().length)return sEnd();
   setPhase('splan')}
 
-function sCost(k,p){const r=SCRAFT[k];let c={...r.c};if(k==='radio'&&sHas('freq'))c={elec:1,parts:1};if(p.prof==='eng'&&c.parts)c.parts=Math.max(0,c.parts-1);if(p.free)c={};return c}
+function sCost(k,p){const r=SCRAFT[k];let c={...r.c};if(k==='radio'&&sHas('freq'))c={elec:1,parts:1};if(p.prof==='eng'&&c.parts)c.parts=Math.max(0,c.parts-1);if(p.prof==='inv'&&k==='trap'&&c.parts)c.parts=Math.max(0,c.parts-1);if(p.free)c={};return c}
 function sCraftOk(k,p){const r=SCRAFT[k];if(!r)return false;if(r.need&&!r.need.includes(p.prof))return false;if(k==='radio'&&sHas('radio'))return false;if(k==='veh'&&sHas('veh'))return false;if(k==='trap'&&S.sv.traps>=3)return false;return true}
 function sValidPlan(pid,v){const p=P(pid),c=SVCAMP();if(typeof v!=='string')return false;const [a,b]=v.split(':');
-  if(a==='go')return !!c.locs[b]&&sLocOpen(b);if(a==='guard'||a==='rest')return !b;
-  if(a==='heal'){const t=P(b);return !!t&&t.alive&&t.pid!==pid}
+  if(a==='go')return p.prof!=='inv'&&!!c.locs[b]&&sLocOpen(b);if(a==='guard'||a==='rest')return !b;
+  if(a==='heal'){const t=P(b);return !!t&&t.alive&&t.pid!==pid&&sCanHeal(p)&&(p.prof==='doc'||S.sv.res.meds>0)}
   if(a==='craft')return sCraftOk(b,p);
   if(a==='skill')return !p.skill;return false}
 
@@ -4376,22 +4389,28 @@ function sPlanResolve(){const sv=S.sv,c=SVCAMP(),A=alive(),st=sCh(S.day),R={locs
   A.forEach(p=>{if(act[p.pid]!=='skill')return;p.skill=true;sCnt(p.pid,'skill');const out=[];const pr=p.prof;
     if(pr==='doc'){A.forEach(q=>sHeal(q,1));out.push('всем +1 здоровья')}
     if(pr==='eng')sFx({sh:2},out);if(pr==='hunt')sFx({food:3},out);if(pr==='cook')sFx({food:2,mo:1},out);if(pr==='psy')sFx({mo:2},out);
-    if(pr==='scout'){sv.scoutNext=true;out.push('завтра у каждого будет лишняя наводка')}
+    if(pr==='scout'){sv.extra[p.pid]=(sv.extra[p.pid]||0)+1;sv.scout2=p.pid;out.push('завтра у тебя лишняя наводка и ещё одно место на виду')}
+    if(pr==='inv'){sv.torch+=3;out.push('ловушки наготове, оборона этой ночью +3')}
+    if(pr==='fighter'){sv.sweep=2;out.push('все вылазки сегодня с силой +2')}
+    if(pr==='watch'){sv.torch+=2;sv.tth-=1;out.push('сторожишь за всех: оборона +2, опасность −1')}
+    if(pr==='thief'){let it='photo',what='мелочи';if(sv.res.meds>0){sv.res.meds--;it='aid';what='лекарств'}else if(sv.res.food>0){sv.res.food--;it='choc';what='еды'}p.pocket.push(it);R.priv[p.pid]=(R.priv[p.pid]||[]).concat('Ты тайком забрал(а) себе: '+SPOCK[it].n+'.');sNote(p.pid,'Из общих запасов забрал(а): '+SPOCK[it].n+'.');sPub('В общих запасах недосчитались '+what+'. Кто-то из вас постарался.');out.push('что-то делает у склада')}
     if(pr==='mech'){p.free=true;out.push('следующая поделка бесплатна')}
     if(pr==='radio'){sv.intercept=p.pid;out.push('узнает, что принесёт ночь')}
     R.skill.push(`${p.name} — «${SPROF[pr].sk}»: ${out.join(', ')}`)});
   // вылазки
   const groups={};A.forEach(p=>{const v=act[p.pid];if(v.startsWith('go:')){const id=v.slice(3);(groups[id]=groups[id]||[]).push(p)}});
-  Object.entries(groups).forEach(([id,G])=>{const L=c.locs[id],dg=sDgEff(id);let pow=G.length+G.filter(p=>p.prof==='hunt').length*2+G.filter(p=>p.pocket.includes('pistol')).length;
-    const ok=pow>=dg,rolls=ok?G.length+(pow-dg>=2?1:0):Math.floor(G.length/2),got={};const lines=[];
+  Object.entries(groups).forEach(([id,G])=>{const L=c.locs[id],dg=sDgEff(id);let pow=G.reduce((a,p)=>a+(p.prof==='watch'?0:1)+(p.prof==='hunt'?2:0)+(p.prof==='fighter'?1:0)+(p.pocket.includes('pistol')?1:0),0)+(sv.sweep||0);
+    const ok=pow>=dg,short=Math.max(0,dg-pow),dmg=short>=3?3:short>=2?2:1,rolls=ok?G.length+(pow-dg>=2?1:0):Math.floor(G.length/2),got={};const lines=[];
     for(let i=0;i<rolls;i++){const k=pick(L.loot);const q=(k==='food'||k==='parts')&&Math.random()<.4?2:1;got[k]=(got[k]||0)+q;const fp=G[i%G.length];sCnt(fp.pid,'find')}
-    G.forEach(p=>{if(p.prof==='mech'){got.parts=(got.parts||0)+1}});
-    Object.entries(got).forEach(([k,q])=>{sv.res[k]+=q});
-    G.forEach(p=>{sCnt(p.pid,'sortie');(sv.visited[p.pid]=sv.visited[p.pid]||{})[id]=1;if(!ok)sHurt(p,dg-pow>=2?2:1);if(Math.random()<.22){const it=pick(['aid','choc','pistol','map','photo']);p.pocket.push(it);R.priv[p.pid]=(R.priv[p.pid]||[]).concat(`На вылазке ты тайком нашёл(ла) и положил(а) в карман: ${SPOCK[it].n}.`);sNote(p.pid,`Тайная находка: ${SPOCK[it].n}.`)}});
+    G.forEach(p=>{if(p.prof==='mech'){got.parts=(got.parts||0)+1}if(p.prof==='thief'&&ok){const k=pick(L.loot);got[k]=(got[k]||0)+1}});
+    const th=G.find(p=>p.prof==='thief');if(th&&ok&&Math.random()<.35){const ks=Object.keys(got).filter(k=>got[k]>0);if(ks.length){const k=ks[0];got[k]--;const it=k==='meds'?'aid':k==='food'?'choc':'photo';th.pocket.push(it);R.priv[th.pid]=(R.priv[th.pid]||[]).concat('Ты утаил(а) часть добычи: '+SPOCK[it].n+' теперь у тебя в кармане.');sNote(th.pid,'Утаил(а) часть добычи: '+SPOCK[it].n+'.');sPub(`С вылазки в «${L.n}» вернулись с меньшей добычей, чем ожидали. Кто-то из ${G.map(q=>q.name).join(', ')} что-то утаил.`)}}
+    Object.entries(got).forEach(([k,q])=>{if(q>0)sv.res[k]+=q});
+    const hunt=G.some(p=>p.prof==='scout')?null:(ok&&dg>=3&&Math.random()<.35?pick(G):null);
+    G.forEach(p=>{sCnt(p.pid,'sortie');(sv.visited[p.pid]=sv.visited[p.pid]||{})[id]=1;if(!ok)sHurt(p,dmg);if(hunt&&hunt.pid===p.pid)sHurt(p,1);if(Math.random()<.22){const it=pick(['aid','choc','pistol','map','photo']);p.pocket.push(it);R.priv[p.pid]=(R.priv[p.pid]||[]).concat(`На вылазке ты тайком нашёл(ла) и положил(а) в карман: ${SPOCK[it].n}.`);sNote(p.pid,`Тайная находка: ${SPOCK[it].n}.`);sPub(`После вылазки в «${L.n}» (${G.map(q=>q.name).join(', ')}) у кого-то из отряда появилось: ${SPOCK[it].n.toLowerCase()}. Никто не признался.`)}});
     if(L.first&&!sv.flags['v_'+id]){sv.flags['v_'+id]=1;lines.push(L.first);if(L.flag)sv.flags[L.flag]=1}
     if(id===c.radioLoc&&sHas('radio')&&!sHas('called')){sv.flags.called=1;lines.push('Вы подняли рацию наверх и вышли на связь. Сквозь треск ответили: «Принято. Ждите в последний день». Вертолёт будет.');chron('Связь со спасателями установлена.')}
     const lootTxt=Object.entries(got).map(([k,q])=>`${SRES[k]} +${q}`).join(', ')||'ничего';
-    R.locs.push({id,n:L.n,who:G.map(p=>p.name),ok,dg,pow,loot:lootTxt,lines,hurt:ok?'':`Все в отряде ранены: −${dg-pow>=2?2:1} здоровья.`})});
+    R.locs.push({id,n:L.n,who:G.map(p=>p.name),ok,dg,pow,loot:lootTxt,lines,hurt:ok?(hunt?`Из засады вышли живыми, но ${hunt.name} −1 здоровья.`:''):`Все в отряде ранены: −${dmg} здоровья.`})});
   // мастерская (по порядку)
   A.forEach(p=>{const v=act[p.pid];if(!v.startsWith('craft:'))return;const k=v.slice(6),r=SCRAFT[k];if(!sCraftOk(k,p)){R.craft.push(`${p.name}: «${r.n}» уже не нужно`);return}const cost=sCost(k,p);
     if(Object.entries(cost).some(([q,n])=>sv.res[q]<n)){R.craft.push(`${p.name}: на «${r.n}» не хватило материалов`);return}
@@ -4401,22 +4420,24 @@ function sPlanResolve(){const sv=S.sv,c=SVCAMP(),A=alive(),st=sCh(S.day),R={locs
     if(k==='veh'){sv.flags.veh=1;out.push(`${c.vehN.toLowerCase()} снова на ходу`);chron(`Починили ${c.veh}.`)}
     R.craft.push(`${p.name}: ${r.n.toLowerCase()} — ${out.join(', ')}`)});
   // лечение
-  A.forEach(p=>{const v=act[p.pid];if(!v.startsWith('heal:'))return;const t=P(v.slice(5));let n=1;if(p.prof==='doc')n=2;else if(sv.res.meds>0){sv.res.meds--;n=2}const h=sHeal(t,n);sCnt(p.pid,'heal');R.heal.push(`${p.name} лечит ${t.name}: +${h}${p.prof!=='doc'&&n===2?' (ушло 1 лекарство)':''}`)});
+  A.forEach(p=>{const v=act[p.pid];if(!v.startsWith('heal:'))return;const t=P(v.slice(5));if(!sCanHeal(p)||!t||!t.alive){R.heal.push(`${p.name}: лечить некому или нечем`);return}let n=2;if(p.prof!=='doc'){if(sv.res.meds>0)sv.res.meds--;else{R.heal.push(`${p.name}: лекарств не осталось, лечение сорвалось`);return}}const h=sHeal(t,n);sCnt(p.pid,'heal');R.heal.push(`${p.name} лечит ${t.name} весь день: +${h}${p.prof!=='doc'?' (ушло 1 лекарство)':''}`)});
   // отдых и дежурства
   const g=A.filter(p=>act[p.pid]==='guard'),rs=A.filter(p=>act[p.pid]==='rest');
   rs.forEach(p=>{sHeal(p,1);if(p.prof==='psy')sFx({mo:1},[])});if(rs.length)R.misc.push('Отдыхали: '+rs.map(p=>p.name).join(', '));
   g.forEach(p=>sCnt(p.pid,'guard'));sv.guards=g.map(p=>p.pid);R.misc.push(g.length?'Ночью дежурят: '+g.map(p=>p.name).join(', '):'Ночью никто не дежурит');
   sLongPlan(act,R);
   // ужин
-  const need=Math.max(1,Math.ceil(alive().length/3)-(sProfAlive('cook')?1:0));if(sLong()&&sLen()>10){sv.res.food+=1;if(S.day%5===0){alive().forEach(p=>sHeal(p,1));R.misc.push('Организм привыкает: всем +1 здоровья.')}}if(sv.res.food>=need){sv.res.food-=need;R.food=`Ужин: −${need} еды.`}else{sv.res.food=0;alive().forEach(p=>sHurt(p,1));sFx({mo:-1},[]);R.food='Еды не хватило: все голодны, −1 здоровья каждому, Дух −1.'}
+  const need=Math.max(1,Math.ceil(alive().length/2)+Math.floor(Math.max(0,S.day-1)/5)+(sProfAlive('hunt')?1:0)-(sProfAlive('cook')?1:0));if(sLong()&&sLen()>10){sv.res.food+=1;if(S.day%5===0){alive().forEach(p=>sHeal(p,1));R.misc.push('Организм привыкает: всем +1 здоровья.')}}if(sv.res.food>=need){sv.res.food-=need;R.food=`Ужин: −${need} еды.`}else{sv.res.food=0;alive().forEach(p=>sHurt(p,1));sFx({mo:-1},[]);R.food='Еды не хватило: все голодны, −1 здоровья каждому, Дух −1.'}
   if(sv.mo<=0){alive().forEach(p=>sHurt(p,1));sv.mo=2;R.misc.push('Дух упал до нуля: в лагере драка. Все −1 здоровья, потом помирились (Дух 2).')}
+  const rot=[];SRK.forEach(k=>{const cp=sCap();if(sv.res[k]>cp){rot.push(`${SRES[k].toLowerCase()} −${sv.res[k]-cp}`);sv.res[k]=cp}});if(rot.length)R.misc.push('Склад не безразмерный, лишнее испортилось или пропало: '+rot.join(', ')+'.');
   const dd=[];sDeaths(dd);R.deaths=dd;
   sv.nk=sPickNight();
+  alive().filter(p=>p.prof==='watch').forEach(p=>{const T=sThreat(true);sNote(p.pid,`Дозор: ночью опасность около ${T}, оборона сейчас ${sDef()}.`);(R.priv[p.pid]=R.priv[p.pid]||[]).push(`Дозор: ночью опасность около ${T}, оборона сейчас ${sDef()}.`)});
   if(sv.intercept){const sc=sScene(),T=sThreat(true);sNote(sv.intercept,`Перехват: ночью опасность около ${T}. В сцене «${sc.t}» лучше: «${sc.o[0].t}».`);(R.priv[sv.intercept]=R.priv[sv.intercept]||[]).push(`Перехват: ночью опасность около ${T}, защита сейчас ${sDef()}. Ночная сцена будет «${sc.t}», безопаснее всего там: «${sc.o[0].t}».`);sv.intercept=null}
   sv.dayRes=R;if(!alive().length)return sEnd();setPhase('sday')}
 
-function sThreat(est){const sv=S.sv,c=SVCAMP();return Math.max(0,sCh(S.day)+Math.max(0,Math.round((S.players.length-3)/2.5))+(est?0:(Math.random()<.5?1:0))+sv.tth+(sFin()?2:0)-(sLong()&&sLen()>10&&S.day%6===0&&!sFin()?3:0))}
-function sDef(){const sv=S.sv;let d=0;(sv.guards||[]).forEach(pid=>{const p=P(pid);if(!p||!p.alive)return;d+=p.prof==='hunt'?2:1;if(p.pocket.includes('pistol'))d+=2});if(sv.trust){const G=(sv.guards||[]).filter(i=>P(i)?.alive);if(G.length>1)d+=G.every(i=>sTr(i)>=4)?1:G.some(i=>sTr(i)<=1)?-1:0}return d+Math.floor(sv.sh/2)+sv.traps+sv.torch+(sFin()&&sHas('gen')?2:0)}
+function sThreat(est){const sv=S.sv,c=SVCAMP();return Math.max(0,sCh(S.day)+Math.floor(S.day/4)+Math.max(0,Math.round((S.players.length-3)/2.5))+(est?0:(Math.random()<.5?1:0))+sv.tth+(sFin()?2:0)-(sLong()&&sLen()>10&&S.day%6===0&&!sFin()?3:0))}
+function sDef(){const sv=S.sv;let d=0;(sv.guards||[]).forEach(pid=>{const p=P(pid);if(!p||!p.alive)return;d+=(p.prof==='hunt'||p.prof==='inv'||p.prof==='fighter'||p.prof==='watch')?2:1;if(p.pocket.includes('pistol'))d+=2});if(sv.trust){const G=(sv.guards||[]).filter(i=>P(i)?.alive);if(G.length>1)d+=G.every(i=>sTr(i)>=4)?1:G.some(i=>sTr(i)<=1)?-1:0}return d+Math.floor(sv.sh/2)+sv.traps+sv.torch+(sFin()&&sHas('gen')?2:0)}
 
 function sNightResolve(){const sv=S.sv,c=SVCAMP(),sc=sScene(),A=alive(),out=[],priv={};
   const cnt=sc.o.map(()=>0);A.forEach(p=>{const v=S.inp[p.pid]?.nx;if(v!=null&&sc.o[v])cnt[v]++});
@@ -4428,10 +4449,11 @@ function sNightResolve(){const sv=S.sv,c=SVCAMP(),sc=sScene(),A=alive(),out=[],p
   if(c.cold&&S.day>=2){if(sv.res.fuel>0){sv.res.fuel--;out.push('Печка съела 1 топливо.')}else{const fr=shuf(alive()).slice(0,Math.ceil(alive().length/2));fr.forEach(p=>sHurt(p,1));out.push(`Топить нечем, мороз пробирает до костей. Обморожения: ${fr.map(p=>p.name).join(', ')} −1 здоровья.`)}}
   if(c.rise&&S.day>=2){sv.sh=Math.max(0,sv.sh-1);out.push('Вода поднялась: Укрытие −1.')}
   const T=sThreat(false),D=sDef();let atk='';
-  if(T>D){const E=T-D;const gs=new Set(sv.guards||[]);let pool=alive().filter(p=>!gs.has(p.pid));if(!pool.length)pool=alive();const hit={};for(let i=0;i<E&&pool.length;i++){const p=pick(pool);sHurt(p,1);hit[p.name]=(hit[p.name]||0)+1}
+  if(T>D){const E=T-D;const gs=new Set(sv.guards||[]);let pool=alive().filter(p=>!gs.has(p.pid));if(!pool.length)pool=alive();const hit={};const fg=alive().find(p=>p.prof==='fighter');for(let i=0;i<E&&pool.length;i++){const p=(i===0&&fg)?fg:pick(pool);sHurt(p,1);hit[p.name]=(hit[p.name]||0)+1}
     if(E>=2){sv.sh=Math.max(0,sv.sh-1);if(sv.res.food>0)sv.res.food--}
     atk=`Напали ${c.threat}: опасность ${T}, оборона ${D}. Пострадали: ${Object.entries(hit).map(([n,k])=>n+' −'+k).join(', ')}${E>=2?'. Укрытие −1, утащили еду':''}.`;if(sv.traps>0&&Math.random()<.5){sv.traps--;atk+=' Одна ловушка сломана.'}}
   else atk=(sv.guards||[]).length?`Дежурные отбились: опасность ${T}, оборона ${D}.`:`Ночь прошла тихо: опасность ${T}, оборона ${D}.`;
+  (sv.guards||[]).forEach(pid=>{const p=P(pid);if(p&&p.alive&&p.pocket.includes('pistol')){sv.gun=sv.gun||{};if(!sv.gun[pid]){sv.gun[pid]=1;atk+=` Ночью на посту блеснул пистолет: он был у ${p.name}.`;sPub(`Теперь все знают: пистолет всё это время был у ${p.name}.`);sTrust(pid,-1);sNote(pid,'Все увидели твой пистолет на посту.')}}});
   const dd=[];sDeaths(dd);
   sv.mres={scene:sc.t,lines:scene,env:out,atk,deaths:dd,priv,cnt};chron(`Ночь ${S.day}: ${atk}`);
   if(!alive().length)return sEnd();
@@ -4509,11 +4531,12 @@ function sRadioBox(vp){const p=P(vp);if(!p||p.alive||!['smorn','sevent','splan']
   <div class="lbl">Отправить</div>${evOn?`<div class="row" style="gap:6px;flex-wrap:wrap">${e.o.map((o,i)=>b('ev:'+i,'Выбирайте: '+o.t)).join('')}</div>`:''}
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">${Object.keys(c.locs).filter(sLocOpen).map(id=>b('bad:'+id,'Не ходите: '+c.locs[id].n)+b('good:'+id,'Безопасно: '+c.locs[id].n)).join('')}</div>${my?'<p class="tiny mute">Сообщение отправлено. Можно заменить.</p>':''}</div>`}
 function sMap(vp,sel){const c=SVCAMP(),p=P(vp),A=alive(),pl={};A.forEach(q=>{const v=q.pid===vp?mine('pl',vp):S.inp[q.pid]?.pl;if(v&&v.startsWith('go:'))(pl[v.slice(3)]=pl[v.slice(3)]||[]).push(q.name)});
-  const seeDg=p&&p.prof==='scout';
+  const seeDg=p&&p.prof==='scout'&&p.alive;const sl=S.sv.scoutLoc||[];
   return `<div class="smap">${Object.entries(c.locs).map(([id,L])=>{const open=sLocOpen(id),on=sel==='go:'+id;const dg=sDgEff(id);
-    return `<button class="sloc ${on?'on':''} ${open?'':'lock'}" ${open&&p&&p.alive&&S.phase==='splan'?`data-act="spl" data-v="go:${id}"`:'disabled'}><b>${esc(L.n)}</b><span class="tiny mute">${esc(open?L.d:'Закрыто. '+L.d)}</span>
-    <span class="tiny">${[...new Set(L.loot)].map(k=>SRES[k]).join(' · ')}</span>${seeDg&&open?`<span class="tiny sdg d${Math.min(4,dg)}">Сегодня: ${SDG[dg]}</span>`:''}${id===c.radioLoc?'<span class="tiny sacc">Отсюда добьёт рация</span>':''}${(pl[id]||[]).length?`<span class="tiny"><b>Идут:</b> ${esc(pl[id].join(', '))}</span>`:''}</button>`}).join('')}</div>`}
+    return `<button class="sloc ${on?'on':''} ${open?'':'lock'}" ${open&&p&&p.alive&&p.prof!=='inv'&&S.phase==='splan'?`data-act="spl" data-v="go:${id}"`:'disabled'}><b>${esc(L.n)}</b><span class="tiny mute">${esc(open?L.d:'Закрыто. '+L.d)}</span>
+    <span class="tiny">${[...new Set(L.loot)].map(k=>SRES[k]).join(' · ')}</span>${seeDg&&open&&sl.includes(id)?`<span class="tiny sdg d${Math.min(4,dg)}">Разведка: ${SDG[dg]}</span>`:''}${id===c.radioLoc?'<span class="tiny sacc">Отсюда добьёт рация</span>':''}${(pl[id]||[]).length?`<span class="tiny"><b>Идут:</b> ${esc(pl[id].join(', '))}</span>`:''}</button>`}).join('')}</div>`}
 
+const sPubBox=ph=>{const L=(S.sv.pub||[]).filter(x=>ph==='smorn'?x.d>=S.day-1:x.d===S.day);return L.length?`<div class="box"><div class="lbl">Слухи лагеря · видно всем</div>${L.map(x=>`<p class="small">${esc(x.t)}</p>`).join('')}</div>`:''};
 function sPhase(vp){const sv=S.sv,c=SVCAMP(),ph=S.phase,p=P(vp);let h='';
   const narr=(k,t)=>`<div class="narr"><div class="k">${esc(k)}</div>${t}</div>`;
   if(p&&!p.alive&&ph!=='end')h+=`<div class="box" style="border-color:var(--red)"><p><b>Ты погиб(ла).</b> Смерть навсегда, но ты остаёшься в игре голосом по рации.</p></div>`;
@@ -4524,34 +4547,34 @@ function sPhase(vp){const sv=S.sv,c=SVCAMP(),ph=S.phase,p=P(vp);let h='';
     if(m)h+=narr(`Утро · день ${S.day}`,`<p><b>Ночь: ${esc(m.scene)}.</b> ${esc(m.lines.join(' '))}</p>${m.env.length?`<p class="small">${esc(m.env.join(' '))}</p>`:''}<p class="small">${esc(m.atk)}</p>${m.deaths.length?`<p><b>${esc(m.deaths.join(' '))}</b></p>`:''}${m.priv[vp]?`<p class="small sacc">Только тебе: ${esc(m.priv[vp])}</p>`:''}`);
     else h+=narr(`Утро · день ${S.day}`,'<p>Первое утро. Осмотритесь и решите, с чего начать.</p>');
     if(sFin())h+=`<div class="box acc"><b>Последний день.</b> После этой ночи — выход. ${sHas('called')?'Вертолёт обещан.':'Связи со спасателями пока нет.'} ${sHas('veh')?'Транспорт на ходу.':''}</div>`;
-    if(p&&p.alive){const sec=sv.sec[vp]||[];h+=`<div class="box ssec"><div class="lbl">Тайная информация · только для тебя</div>${sec.map(t=>`<p>${esc(t)}</p>`).join('')||'<p class="small mute">Сегодня ничего нового.</p>'}<p class="tiny mute">Решай сам(а): рассказать всем, соврать или промолчать.</p></div>`}
+    if(p&&p.alive){const sec=sv.sec[vp]||[];const sn=(sv.secN||{})[vp]||{sh:0,n:0};h+=`<div class="box ssec"><div class="lbl">Тайная информация · ${sn.n?'одна и та же у '+(sn.n+1)+' игроков':'только для тебя'}</div>${sec.map((t,i)=>`<p>${esc(t)}${i<sn.sh&&sn.n?'<span class="tiny mute"> · такая же наводка у ещё '+sn.n+' '+(sn.n===1?'игрока':'игроков')+', кто именно — ты не знаешь</span>':''}</p>`).join('')||'<p class="small mute">Сегодня ничего нового.</p>'}<p class="tiny mute">Решай сам(а): рассказать всем, соврать или промолчать.</p></div>`}
     if(sv.crackNews)h+=`<div class="box"><p>${esc(sv.crackNews)}</p></div>`;
     if(dl&&dl.a==null){const D=sDilDef(dl),my=mine('dl',vp);h+=`<div class="box acc"><div class="lbl">Личная дилемма · никто не узнает</div><p>${esc(D.t.replace(/\{X\}/g,nm(dl.x)))}</p>${D.o.map((o,i)=>`<button class="opt ${my===i?'on':''}" data-act="sdl" data-v="${i}">${esc(o.t)}</button>`).join('')}${my==null?'<p class="tiny mute">Ответь, прежде чем идти дальше.</p>':''}</div>`}
-    return h+sRadioBox(vp)+sRadioShow()}
+    return h+sPubBox('smorn')+sRadioBox(vp)+sRadioShow()}
   if(ph==='sevent'){const e=sEv(),my=mine('ev',vp),A=alive();const cnt=e.o.map((_,i)=>A.filter(q=>(q.pid===vp?my:S.inp[q.pid]?.ev)===i).length);
     h+=narr(`Событие · день ${S.day}`,`<h3 style="margin:2px 0 6px">${esc(e.t)}</h3><p>${esc(e.x)}</p>`);
     h+=`<div class="box"><div class="lbl">Решаем вместе · старший дня: ${esc(nm(sv.leadPid))}</div>${e.o.map((o,i)=>{const ok=sOptOk(o);return `<button class="opt ${my===i?'on':''}" ${ok&&p&&p.alive?`data-act="sev" data-v="${i}"`:'disabled'}><b>${esc(o.t)}</b>${o.need?`<span class="tiny mute"> · нужно: ${Object.entries(o.need).map(([k,v])=>SRES[k].toLowerCase()+' '+v).join(', ')}</span>`:''}${o.prof?`<span class="tiny mute"> · нужен ${SPROF[o.prof].n.toLowerCase()}</span>`:''}${cnt[i]?`<span class="chip" style="float:right">${cnt[i]}</span>`:''}</button>`}).join('')}<p class="tiny mute">Обсудите вслух, что знает каждый. При ничьей решает ${sProfAlive('psy')?'учитель':'старший дня'}.</p>${waitList()}</div>`;
-    return h+sRadioBox(vp)+sRadioShow()}
+    return h+sPubBox('sevent')+sRadioBox(vp)+sRadioShow()}
   if(ph==='splan'){const r=sv.evRes,my=mine('pl',vp),up=mine('up',vp);
     if(r)h+=narr(`${r.t}: ${r.o}`,`<p>${esc(r.r)}</p>${r.how?`<p class="tiny mute">${esc(r.how)}</p>`:''}${r.eff.length?`<div class="sfx">${r.eff.map(e=>`<span class="chip acc cwrap">${esc(e)}</span>`).join('')}</div>`:''}`);
     if(p&&p.alive){const B=(v,t,d,dis)=>`<button class="opt ${my===v?'on':''}" ${dis?'disabled':`data-act="spl" data-v="${v}"`}><b>${esc(t)}</b>${d?`<span class="tiny mute" style="display:block">${esc(d)}</span>`:''}</button>`;
       h+=`<div class="box"><div class="lbl">Чем ты занят(а) сегодня</div><p class="small mute">Договоритесь вслух. Выбор можно менять, пока не выбрали все.</p>
       <div class="lbl" style="margin-top:6px">Вылазка</div>${sMap(vp,my)}
-      <div class="lbl" style="margin-top:6px">В лагере</div>${B('guard','Дежурить ночью',p.prof==='hunt'?'Ты стоишь за двоих.':'Каждый дежурный +1 к обороне.')}${B('rest','Отдыхать','+1 здоровья тебе'+(p.prof==='psy'?', Дух +1':'')+'.')}
-      ${alive().filter(q=>q.pid!==vp).map(q=>B('heal:'+q.pid,'Лечить: '+q.name+' ('+q.hp+'/'+SMAXHP+')',p.prof==='doc'?'+2 здоровья без лекарств.':sv.res.meds?'+2, уйдёт 1 лекарство.':'Лекарств нет: только +1.',q.hp>=SMAXHP)).join('')}
+      <div class="lbl" style="margin-top:6px">В лагере</div>${B('guard','Дежурить ночью',['hunt','inv','fighter','watch'].includes(p.prof)?'Ты стоишь за двоих.':'Каждый дежурный +1 к обороне.')}${B('rest','Отдыхать','+1 здоровья тебе'+(p.prof==='psy'?', Дух +1':'')+'.')}
+      ${sCanHeal(p)?alive().filter(q=>q.pid!==vp).map(q=>B('heal:'+q.pid,'Лечить: '+q.name+' ('+q.hp+'/'+SMAXHP+')',p.prof==='doc'?'Весь день у постели. +2 здоровья без лекарств.':'Медика нет, лечишь сам(а) весь день: +2, уйдёт 1 лекарство.',q.hp>=SMAXHP||(p.prof!=='doc'&&!sv.res.meds))).join(''):`<p class="tiny mute">Лечить других может только медик (${esc(nm(sMedic().pid))}). Тебе остаются отдых и аптечки.</p>`}
       <div class="lbl" style="margin-top:6px">Мастерская</div>${Object.entries(SCRAFT).filter(([k])=>sCraftOk(k,p)).map(([k,cr])=>{const cost=sCost(k,p),ok=Object.entries(cost).every(([q,n])=>sv.res[q]>=n);return B('craft:'+k,cr.n+' · '+(Object.entries(cost).map(([q,n])=>SRES[q].toLowerCase()+' '+n).join(', ')||'бесплатно'),cr.d,!ok)}).join('')}
       ${Object.entries(SCRAFT).filter(([k,cr])=>cr.need&&!cr.need.includes(p.prof)&&!(k==='radio'&&sHas('radio'))&&!(k==='veh'&&sHas('veh'))).map(([k,cr])=>`<p class="tiny mute">«${esc(cr.n)}» может сделать только ${cr.need.map(x=>SPROF[x].n.toLowerCase()).join(' или ')}.</p>`).join('')}
       ${p.skill?'':`<div class="lbl" style="margin-top:6px">Умение · один раз</div>${B('skill',SPROF[p.prof].sk,SPROF[p.prof].skd)}`}
       ${p.pocket.some(i=>i==='aid'||i==='choc')?`<div class="lbl" style="margin-top:6px">Карман · можно вдобавок</div>${p.pocket.map((i,ix)=>i==='aid'?`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="small">Аптечка (+2):</span>${alive().map(q=>`<button class="btn sm ${up&&up.i===ix&&up.t===q.pid?'pri':'ghost'}" data-act="sup" data-v="${ix}|${q.pid}">${esc(q.pid===vp?'себе':q.name)}</button>`).join('')}</div>`:i==='choc'?`<button class="btn sm ${up&&up.i===ix?'pri':'ghost'}" data-act="sup" data-v="${ix}|${vp}">Съесть шоколад (+1)</button>`:'').join('')}${up?'<button class="btn sm ghost" data-act="sup" data-v="">Отменить</button>':''}`:''}
       ${waitList()}</div>`}
     else h+=`<div class="box"><div class="lbl">Карта</div>${sMap(vp,null)}</div>`;
-    return h+sRadioBox(vp)+sRadioShow()}
+    return h+sPubBox('splan')+sRadioBox(vp)+sRadioShow()}
   if(ph==='sday'){const R=sv.dayRes;let x='';
     R.skill.forEach(t=>x+=`<p class="small">${esc(t)}</p>`);
     R.locs.forEach(l=>{x+=`<div class="sres1"><b>${esc(l.n)}</b> · ${esc(l.who.join(', '))} · ${l.ok?'удачно':'<span style="color:var(--red)">провал</span>'} <span class="tiny mute">(опасность ${l.dg}, сила ${l.pow})</span><br><span class="small">Принесли: ${esc(l.loot)}. ${esc(l.hurt)}</span>${l.lines.map(t=>`<p class="small sacc">${esc(t)}</p>`).join('')}</div>`});
     if(!R.locs.length)x+='<p class="small mute">Сегодня на вылазку никто не ходил.</p>';
     [...R.craft,...R.heal,...R.pocket,...R.misc].forEach(t=>x+=`<p class="small">${esc(t)}</p>`);x+=`<p class="small"><b>${esc(R.food)}</b></p>`;if(R.deaths.length)x+=`<p><b>${esc(R.deaths.join(' '))}</b></p>`;
-    h+=narr(`Итоги дня ${S.day}`,x);if((R.priv||{})[vp])h+=`<div class="box ssec"><div class="lbl">Только тебе</div>${R.priv[vp].map(t=>`<p>${esc(t)}</p>`).join('')}</div>`;
+    h+=narr(`Итоги дня ${S.day}`,x)+sPubBox('sday');if((R.priv||{})[vp])h+=`<div class="box ssec"><div class="lbl">Только тебе</div>${R.priv[vp].map(t=>`<p>${esc(t)}</p>`).join('')}</div>`;
     h+=`<div class="box"><p class="small">Скоро ночь. Ночью все молчат: каждый выбирает сам, без обсуждения.${sFin()?' <b>Это последняя ночь — финальная оборона.</b>':''}</p></div>`;return h}
   if(ph==='snight'){const sc=sScene(),my=mine('nx',vp);
     h+=`<div class="narr snight"><div class="k">${sFin()?'Последняя ночь':'Ночь '+S.day} · не разговаривайте</div><h3 style="margin:2px 0 6px">${esc(sc.t)}</h3><p>${esc(sc.x)}</p></div>`;
@@ -4667,6 +4690,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.20',d:'07.12.2026',t:'Выживание: хардкор и весомые роли',i:['Игра стала жёстче: меньше стартовых запасов, ночью опасность растёт каждые 4 дня, группа ест больше, а склад не резиновый: лишнее портится, поэтому под конец горы ресурсов не копятся.','Вылазки опаснее: при провале урон зависит от того, насколько не хватило силы (до −3), а на очень опасных местах и удачный поход может закончиться засадой.','Роли стали весомее. Лечить других может только медик и тратит на это весь день; если медика в игре нет или он погиб, лечат лекарствами. Инвалид не ходит на вылазки, зато держит базу и ловушки. Новые роли: Вор, Боец, Дозорный.','Разведчик ослаблен: каждое утро видит опасность только одного случайного места.','Тайная информация: одна и та же наводка достаётся сразу троим игрокам (при шести игроках будет две разные).','Личные дилеммы переработаны: тайные поступки оставляют следы. В «Слухах лагеря» видно, что у кого-то появился пистолет или пропали запасы, а пистолет на посту выдаёт хозяина. Добавлена соперническая цель: выбраться самому, но так, чтобы другой остался.']},
  {v:'3.19',d:'07.12.2026',t:'Обложки всех игр обновлены',i:['Остальные карточки на главном экране тоже получили новые обложки в том же стиле: Ограбление, Колония, Покер, Детектив и Побег из комнаты.']},
  {v:'3.18',d:'05.12.2026',t:'Выживание: три новые карты и долгие партии',i:['Новые кампании: «Селевой мешок» (горное ущелье), «Белая пустошь» (Мангистау) и «Остров на Балхаше» — свои карты, сюжет из пяти частей и концовки.','В новых кампаниях можно играть 5, 7, 10, 20, 30 или 40 дней.','Отложенные последствия: некоторые решения возвращаются через несколько дней.','Тайны: найденное можно оставить себе. Это могут обнаружить, а могут и не обнаружить никогда. В конце все тайны открываются.','Доверие в группе, дни передышки, события с разным исходом.','Старые три кампании играются как раньше.']},
  {v:'3.17',d:'05.12.2026',t:'Новые обложки на главном экране',i:['Обложки карточек переделаны в едином стиле: тёмные кинематографичные иллюстрации. Первыми обновлены Мафия, Выживание, Бункер, Самозванец, Мафия: Классика, Побег 3D и Детектив: Убийца среди нас. Остальные подтянем следом.']},
