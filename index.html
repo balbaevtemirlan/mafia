@@ -1158,14 +1158,14 @@ const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'h
   classic:{t:'Мафия: Классика',mode:'classic',min:5,pic:'hnoir',acc:'#d4af37',bg:'#0e0c0a',sub:'Город засыпает, просыпается мафия',d:'Классическая мафия без сюжета и шкал: Дон, Комиссар, Доктор, Любовница, Маньяк. Быстрая партия на 20–30 минут.'},
   esc3d:{t:'Побег 3D',soon:1,rel:Date.UTC(2026,11,22,15,0),min:2,pic:'hesc3d',acc:'#5fd4c8',bg:'#0a1416',sub:'Квест-комната, по которой ходишь сам',d:'Побег из комнаты в 3D: каждый ходит своим персонажем, находит предметы, соединяет их, вводит коды и открывает тайники. Подсказки разбросаны по разным отсекам — придётся передавать их друг другу голосом.'},
   detkill:{t:'Детектив: Убийца среди нас',soon:1,rel:Date.UTC(2026,11,22,15,0),min:3,pic:'hdetkill',acc:'#e0484f',bg:'#120b0c',sub:'Один из следователей — убийца',d:'Обычное расследование, но один игрок тайно знает разгадку. Он может уничтожить или подменить улику и сам отвечает на допросах за своего персонажа. Раскройте дело — и того, кто вам мешал.'},
-  heist:{t:'Ограбление',soon:1,rel:Date.UTC(2026,11,22,15,0),min:3,pic:'hheist',acc:'#e8c25a',bg:'#0d0c08',sub:'Детектив наоборот',d:'Сначала команда изучает 3D-карту банка: камеры, смены охраны, сигнализация — и распределяет роли. Потом налёт на время. Среди вас может быть крыса, которая тайно сливает план охране.'},
+  heist:{t:'Ограбление',mode:'hst',min:4,pic:'hheist',acc:'#e8c25a',bg:'#0d0c08',sub:'Кому ты веришь?',d:'Команда собирается на последнее дело, но не все пришли ради денег. У каждого роль со способностью, тайное задание и своя версия правды. Обсуждаете вслух, голосуете, решаете, кому верить. Предатель есть не всегда: решает случай.'},
   colony:{t:'Колония: Стратегия',soon:1,rel:Date.UTC(2026,11,16,15,0),min:3,pic:'hcol',acc:'#7ccf6a',bg:'#0f130c',sub:'Строй, торгуй, побеждай',d:'Стратегия на шестиугольном поле: добывайте ресурсы, стройте поселения и дороги, торгуйтесь друг с другом. Первый, кто наберёт 10 очков, побеждает.'},
   poker:{t:'Покер',mode:'pok',min:2,pic:'hpoker',acc:'#3fbf7f',bg:'#0b1410',sub:'Техасский холдем на игровые фишки',d:'Две закрытые карты на твоём телефоне, общие карты на столе, ставки кнопками. Банк, блайнды и комбинации считаются сами. Только игровые фишки, без денег.'},
   detective:{t:'Детектив',mode:'det',min:2,pic:'hdet',acc:'#d94a4a',bg:'#0d0b0a',sub:'Настоящее дело: документы, допросы, улики',d:'Кооперативное расследование в духе true crime. У каждого на телефоне свои документы: рапорты, дневники, допросы, экспертизы. Запрашиваете улики, взламываете коды, спорите. В конце каждый тайно называет виновного.'},
   det3d:{t:'Детектив 3D',mode:'x3',min:2,pic:'hdet3d',acc:'#e8a64a',bg:'#0d0a08',sub:'Ходите по месту преступления сами',d:'Расследование в 3D: каждый ходит своим персонажем по месту преступления, вместе осматриваете улики и сами допрашиваете подозреваемых, выбирая вопросы. Лучше всего на компьютере, на телефоне управление касанием.'},
   escape:{t:'Побег из комнаты',mode:'esc',min:2,pic:'hesc',acc:'#e0a24a',bg:'#0f0d0a',sub:'Сорок минут до полуночи',d:'Кооперативный квест на время. Улики разложены по телефонам: у тебя часы на стене, у друга — записка, без которой они ничего не значат. Коды, механизмы, шифры и последняя дверь.'}};
 function pageFromHash(){const h=(location.hash||'').slice(1);return GAMES[h]&&!GAMES[h].soon?h:'hub'}
-const pageOf=md=>md==='x3'?'det3d':md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
+const pageOf=md=>md==='hst'?'heist':md==='x3'?'det3d':md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
 function setTitle(){try{document.title=S?GAMES[pageOf(S.mode)].t:ui.page!=='hub'?GAMES[ui.page].t:SITE}catch(e){}}
 function goPage(p){ui.page=p;ui.err='';try{if(p==='hub')history.replaceState(null,'',location.pathname+location.search);else location.hash=p}catch(e){}window.scrollTo(0,0);render()}
 function initNet(){
@@ -1178,20 +1178,20 @@ function initNet(){
 }
 
 /* ---------- engine (host) ---------- */
-function newState(code,local){return {v:1,mode:ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='det3d'?'x3':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.page==='det3d'?(x3Open(D3CASES[ui.x3case])?ui.x3case||'dinner':'dinner'):(ui.dcase||'quiet'),camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
+function newState(code,local){return {v:1,mode:ui.page==='heist'?'hst':ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='det3d'?'x3':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.page==='det3d'?(x3Open(D3CASES[ui.x3case])?ui.x3case||'dinner':'dinner'):(ui.dcase||'quiet'),camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
 const ADV=['intro','cres','discuss','vres','morning','inv','dnight','eintro','sintro','smorn','sday'],WAIT=['deal','crisis','team','mission','vote','night','reveal','bvote','accuse','sevent','splan','snight','sexit','sseat'];
 const pool=()=>S.phase==='deal'?S.players:alive();
 const goN=()=>pool().filter(p=>S.inp[p.pid]?.go).length;
 const goNeed=()=>Math.floor(pool().length/2)+1;
 const age=()=>(Date.now()+((isHost||S.local)?0:ui.skew)-(S.phAt||0))/1000;
-function advance(){if(SV())return sAdvance();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
+function advance(){if(HT())return hAdvance();if(SV())return sAdvance();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
 function setPhase(ph){S.phase=ph;S.pk=++S.pn;S.inp={};S.phAt=Date.now();if(ph!=='discuss')S.timer=null;S.lq=null;
   if(S.local){let q=null;if(ph==='deal')q=S.players.map(p=>p.pid);else if(ph==='mission')q=[...S.crisis.team];else if(ph==='night')q=alive().map(p=>p.pid);else if(ph==='reveal'&&S.mode==='bunker')q=S.players.filter(p=>p.out||BCARD.some(([k])=>!p.rev[k])).map(p=>p.pid);if(q)S.lq={q:shufIf(ph,q),i:0,show:false}}}
 const shufIf=(ph,q)=>ph==='night'?q:q;
 function chron(t){S.chron.push({d:S.day,t})}
 function addPriv(pid,t){(S.priv[pid]=S.priv[pid]||[]).push(t)}
 
-function startGame(){if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(SV())return sStart();if(COOP())return startCoop();
+function startGame(){if(HT())return hStart();if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(SV())return sStart();if(COOP())return startCoop();
   const n=S.players.length,k=n<=6?1:n<=9?2:n<=12?3:4,s=sc();
   let free=n-k-2;const sp=[];for(const r of shuf(['grd','jur','wit','hun','man','trt']))if(S.opts&&S.opts[r]&&n>=SPEC[r].min&&free>1){sp.push(r);free--}
   const roles=shuf([...Array(k).fill('maf'),'doc','det',...sp,...Array(free).fill('civ')]);
@@ -1243,6 +1243,7 @@ function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=SV()?Object.va
   <div class="row" style="margin:6px 0 10px"><button class="btn sm ${my==='rnd'?'pri':'ghost'}" data-act="svote" data-v="rnd">🎲 Мне всё равно — случайно ${chip('rnd')}</button></div>`}
 function input(pid,k,v){
   if(k==='sv'){if(S.phase!=='lobby'||!SVM()||!(v==='rnd'||svList().includes(v)))return false;S.sv=S.sv||{};if(S.sv[pid]===v)return false;S.sv[pid]=v;if(!S.svLock){const L=svLeader();if(L.best.length===1&&L.best[0]!=='rnd'){if(SV())S.camp=L.best[0];else if(ES())S.room=L.best[0];else if(DT())S.dcase=L.best[0];else if(BK())S.cat=L.best[0];else S.scen=L.best[0]}}return true}
+  if(HT())return hInput(pid,k,v);
   if(SV())return sInput(pid,k,v);
   if(PK())return pInput(pid,k,v);
   if(IM())return iInput(pid,k,v);
@@ -1271,7 +1272,7 @@ function input(pid,k,v){
   return true;
 }
 const has=(pid,k)=>S.inp[pid]&&S.inp[pid][k]!==undefined;
-function need(){if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
+function need(){if(HT())return hNeed();if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
   case 'deal':return S.players.map(p=>[p.pid,'ready']);
   case 'crisis':return A.map(p=>[p.pid,'cv']);
   case 'team':return [[S.crisis.lead,'team']];
@@ -1279,6 +1280,7 @@ function need(){if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())r
   case 'vote':return A.map(p=>[p.pid,'vote']);
   case 'night':return [...A.map(p=>[p.pid,'na']),...(S.nev!=null?A.map(p=>[p.pid,'ne']):[])];}return null}
 function auto(){
+  if(HT())return hAuto();
   if(SV())return sAuto();
   if(PK())return pAuto();
   if(DT())return dAuto();
@@ -1294,7 +1296,7 @@ function auto(){
   switch(S.phase){case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':S.crisis.team=S.inp[S.crisis.lead].team;setPhase('mission');break;
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
-function force(){if(SV())return sForce();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
+function force(){if(HT())return hForce();if(SV())return sForce();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
   case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':{const L=S.crisis.lead;const t=[L,...shuf(alive().map(p=>p.pid).filter(x=>x!==L))].slice(0,teamSize());S.crisis.team=t;setPhase('mission');break}
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
@@ -3559,7 +3561,7 @@ function handlePeer(pr){let c=false,pl=P(pr.pid);const name=clean(pr.name).slice
   if(!pl){if(S.phase==='lobby'&&S.players.length<16&&!S.kicked.includes(pr.pid)){S.players.push({pid:pr.pid,name,alive:true});c=true;pl=P(pr.pid)}else return false}
   else if(S.phase==='lobby'&&pl.name!==name){pl.name=name;c=true}
   if(Array.isArray(pr.sp)){const ids=new Set(S.log.map(l=>l.i));for(const e of pr.sp.slice(-4)){if(e&&typeof e.i==='string'&&!ids.has(e.i)&&typeof e.t==='string'&&clean(e.t)){addLog({i:e.i,d:S.day,s:P(e.s)?e.s:pr.pid,by:pr.pid,t:clean(e.t).slice(0,280)});c=true}}}
-  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','xfind','xask','xlab','xcode','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
+  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','xfind','xask','xlab','xcode','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd','he','ho','hp','hf','ha'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
   return c}
 function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)return;
   S=JSON.parse(JSON.stringify(d));ui.skew=(S.hostNow||Date.now())-Date.now();
@@ -3721,10 +3723,10 @@ function pSfx(){if(!S||!PK()||!S.po||!SND.on)return;const o=S.po,cur={g:S.gid,h:
   if(cur.l!==pv.l&&cur.ph==='hand'){let pl={};try{pl=JSON.parse(pv.l)||{}}catch(e){}const ch=Object.entries(o.last).find(([p,v])=>JSON.stringify(pl[p])!==JSON.stringify(v));if(ch){const t=ch[1].t;if(t==='check')SND.fx('check');else if(t==='fold')SND.fx('fold');else if(t==='allin')SND.fx('allin');else if(t==='call')SND.fx('chips',3);else if(t==='bet'||t==='raise')SND.fx('chips',5)}}
   if(cur.b>pv.b)setTimeout(()=>SND.fx('flip',cur.b-pv.b),450);
   if(cur.ph==='hand'&&cur.c===me.pid&&pv.c!==me.pid)setTimeout(()=>SND.fx('turn'),cur.b>pv.b?900:300)}
-function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=SV()?SVCAMP().amb:PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
+function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=HT()?'noir':SV()?SVCAMP().amb:PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
 function phaseSound(){if(!S||!SND.on||ui.sndPk===S.pk)return;const first=ui.sndPk==null;ui.sndPk=S.pk;if(first)return;
   const ph=S.phase;if(PK()&&ph!=='end')return;if(SV()&&ph!=='end'){if(ph==='snight'){SND.sting('night');setTimeout(()=>SND.ev('knock3'),900)}else if(ph==='smorn')SND.sting(S.sv.mres&&S.sv.mres.deaths.length?'death':'morning');else if(ph!=='lobby')SND.sting('phase');return}if(DT()&&ph==='dnight'){SND.sting('night');setTimeout(()=>SND.ev(DD().nightSnd||'knock3'),900);return}if(ph==='night')SND.sting('night');else if(ph==='morning')SND.sting(S.res&&S.res.deaths&&S.res.deaths.length?'death':'morning');
-  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(SV()||BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
+  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(HT()||SV()||BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
 
 /* ---------- stats ---------- */
 function loadStats(){const st=LS.get('maf.stats',null)||{};if(!st.v){const old=st;const nw={v:2,gids:old.gids||[],m:{mafia:{p:old.p||{},g:old.g||[]},coop:{p:{},g:[]}}};LS.set('maf.stats',nw);return nw}return st}
@@ -4624,6 +4626,260 @@ function survHome(g){const c=SVC[ui.camp]||SVC.zone;return `<button class="btn g
 function sShareText(){const F=S.final,c=SVCAMP();return `Выживание · ${c.title} · ${S.sv.len} дней\n${S.win.side==='town'?'Выбрались':'Не выжили'}: ${S.win.why}\n`+S.players.map(p=>`${p.name} (${SPROF[p.prof].n}) — ${F.evac.includes(p.pid)?'спасён(а)':p.alive?'остался(лась)':'погиб(ла)'}, ${F.pts[p.pid]||0} оч.`).join('\n')+'\n'+location.origin+location.pathname+'#survive'}
 
 
+/* ---------- Ограбление ---------- */
+const HT=()=>!!S&&S.mode==='hst';
+const H_ADV=['hintro','hres'],H_WAIT=['hev','hoff','hfin'];
+const HMET={cash:'Деньги',heat:'Тревога',arc:'Улики'};
+const HROLE={
+ org:{n:'Организатор',leg:'Собрал команду и ведёт дело. Знаешь общую версию плана.',ab:'Объявить цель',abd:'Один раз объявляешь главную цель операции: деньги или архив. Команда готовится именно к ней (деньги +2 или улики +1).',sec:'Заказчик поставил дополнительное условие, о котором ты никому не сказал.',mis:'client',int:'человек'},
+ hack:{n:'Хакер',leg:'Держит связь, камеры и замки. Всегда знает чуть больше остальных.',ab:'Запрос данных',abd:'Один раз узнаёшь скрытые последствия всех вариантов текущего события.',sec:'У тебя есть сведения, способные изменить отношение команды к происходящему.',mis:'verify',int:'правда'},
+ muscle:{n:'Силовик',leg:'Отвечает за то, чтобы план не развалился на месте.',ab:'Давление',abd:'Один раз: потребовать открытого голосования (все увидят, кто за что) или прикрыть игрока: его секрет не раскроют и его не продадут.',sec:'У тебя личные счёты с человеком, связанным с банком.',mis:'open',int:'порядок'},
+ talker:{n:'Переговорщик',leg:'Умеет договариваться там, где другие молчат.',ab:'Третий путь',abd:'Один раз добавляешь в голосование по событию вариант «Договориться»: компромисс, который снижает тревогу, но стоит денег.',sec:'У тебя есть личный контакт внутри банка.',mis:'pact',int:'союз'},
+ rookie:{n:'Новичок',leg:'Появился в команде последним. Знаешь меньше всех.',ab:'Вопрос в лоб',abd:'Один раз спрашиваешь любого игрока. Он отвечает честно, но только в рамках своей карточки: ты узнаешь, какого типа у него личный интерес.',sec:'Тебя пригласили не случайно.',mis:'why',int:'человек'},
+ inside:{n:'Человек изнутри',leg:'Раньше работал рядом с этим банком. Знаешь его привычки.',ab:'Служебный ход',abd:'Один раз открываешь дополнительную улику: Улики +1, и ты узнаёшь одну деталь о здании.',sec:'Ты хочешь не допустить, чтобы архив достался определённому человеку.',mis:'archive_block',int:'архив'},
+ driver:{n:'Водитель',leg:'Ждёт снаружи с заведённым мотором.',ab:'Запасной маршрут',abd:'Один раз снижаешь тревогу на 2.',sec:'Ты везёшь не только то, о чём говорил команде.',mis:'secret',int:'тишина'},
+ spotter:{n:'Наблюдатель',leg:'Смотрит со стороны и замечает мелочи.',ab:'Чужие глаза',abd:'Один раз, во время личных сообщений, узнаёшь, у кого из игроков в этой главе есть личное сообщение (не какое именно).',sec:'Ты следишь за кем-то из команды по просьбе знакомого.',mis:'reveal',int:'правда'}};
+const HHID={informer:{n:'Информатор',d:'Ты связан с расследованием. Тебе нужно установить, кто стоит за операцией. Сорвать дело необязательно: решаешь сам(а).',mis:'informer',int:'человек'},
+ double:{n:'Двойной агент',d:'Ты обязан другой стороне. Операцию нужно завалить, но так, чтобы команда не заподозрила тебя.',mis:'double',int:'деньги'}};
+const HMIS={client:'Не допустить, чтобы личность заказчика раскрылась.',verify:'Выяснить, кто слил план. В финале назови его (или «никто», если слива не было).',open:'Добиться открытого голосования по спорному вопросу.',pact:'Заключить тайный союз с другим игроком.',why:'Узнать настоящую причину, по которой тебя пригласили. Спроси того, кто это сделал.',archive_block:'Не допустить, чтобы архив достался заказчику.',secret:'Сохранить свою тайну: её не должны раскрыть до конца.',reveal:'Раскрыть секрет игрока {X}.',informer:'Установить личность заказчика: передать сведения.',double:'Завалить операцию (тревога 5+ или провал плана) и не получить большинство обвинений.',blame:'Добиться, чтобы команда обвинила в финале игрока {X}, который ни при чём.',deal:'Выполнить условия сделки и остаться вне подозрений: тебя не должны обвинить в финале.'};
+const HFACT=['Ночная смена охраны в здании уменьшена вдвое. Кто-то сказал, что это временно.','Рядом с хранилищем есть служебная дверь, которой нет на схеме.','В последний месяц с банком связывался человек, которого никто не называл по имени.','Архив хранится отдельно от денег и подписан чужой фамилией.','Заказчик платит почти слишком хорошо.','Камеры на втором этаже обновили неделю назад.','Кто-то из команды уже бывал в этом здании.','Полиция заинтересовалась банком ещё до вашей встречи.'];
+const HCH=[{t:'Сбор команды',x:'Склад на окраине, тусклая лампа и разложенная на столе схема. Вы знакомы не первый день, но не все знают, кто на самом деле позвал вас сюда. Каждый пришёл со своей причиной.'},
+ {t:'Начало операции',x:'Ночь. Вы у здания банка. До смены охраны остаются минуты, а в рации иногда слышен чужой голос.'},
+ {t:'Что-то пошло не так',x:'Внутри всё не так, как рассказывали. Часть данных не сходится, а кто-то явно знает больше, чем говорит.'},
+ {t:'Предательство',x:'Каждому на телефон пришло личное сообщение. Пора решать, кому вы верите и чего хотите на самом деле.'},
+ {t:'Последний выбор',x:'У выхода вы собираетесь вместе. Остались один разговор, одно голосование и один общий выбор.'}];
+const HEV=[
+[{id:'plan',t:'Рабочая версия плана',x:'Организатор раскладывает схему. Люди недоверчиво переглядываются: слишком гладко.',o:[{t:'Идти по плану организатора',fx:{cash:1,heat:1},r:'Быстро и чётко, но шума вышло больше, чем хотелось.'},{t:'Проверить каждую деталь',fx:{cash:-1,heat:-1},r:'Потеряли вечер, зато нашли слабое место в плане.'},{t:'Разделиться: каждый берёт свою часть',fx:{arc:1},flag:'split',r:'Каждый знает свой кусок и только его. Зато появились зацепки по архиву.'}],h:['быстро, но тревога вырастет.','проверка найдёт слабое место: тревога ниже, но уйдут деньги.','разделение даёт улики, но общей картины ни у кого нет.']},
+ {id:'dinner',t:'Ужин перед делом',x:'За столом тихо. Кто-то уже собрал сумку, кто-то не притронулся к еде.',o:[{t:'Рассказать, кто зачем пришёл',fx:{arc:1},sp:'leakRand',r:'Откровенность сблизила. Кто-то осторожно умолчал, а кто-то сказал лишнее.'},{t:'Говорить только о работе',fx:{cash:1},r:'Всё по делу. Атмосфера прохладная, зато без сюрпризов.'},{t:'Уйти пораньше и выспаться',fx:{heat:-1},r:'Вы выспались и вышли на дело свежими.'}],h:['откровенный разговор выдаст чьи-то тайны, но даст улику.','по делу: немного денег, никаких сюрпризов.','сон снижает тревогу.']}],
+[{id:'visitor',t:'Неожиданный посетитель',x:'У входа вас ждёт незнакомец. Он утверждает, что знает организатора, и просит минуту разговора.',o:[{t:'Выслушать его',fx:{arc:1,heat:1},r:'Он назвал пару деталей про банк и сразу ушёл. Часть команды недовольна.'},{t:'Не вступать в разговор',fx:{},later:{ch:2,fx:{heat:1},t:'Неизвестный вернулся и показал охране ваше лицо. Тревога растёт.'},r:'Вы прошли мимо. Он смотрел вам вслед.'},{t:'Поручить организатору разобраться',fx:{cash:-1},sp:'orgNote',r:'Организатор отошёл с незнакомцем в сторону. Что он услышал, знает только он.'}],h:['разговор даст улику, но поднимет тревогу.','если не говорить с ним, он вернётся позже и сдаст вас охране.','организатор получит сведения один и решит, делиться ли.']},
+ {id:'comm',t:'Сбой связи',x:'Рация замолчала. Остался только шум в эфире и чьё-то дыхание.',o:[{t:'Перейти на запасные каналы',fx:{cash:-1,heat:-1},r:'Запасной канал чист, но он стоил денег.'},{t:'Работать без связи',fx:{heat:1},r:'Без связи вы шли почти на ощупь. Лишний шум.'},{t:'Послать человека проверить сигнал',fx:{arc:1},r:'Проверяющий нашёл антенну и заодно заметил лишний кабель.'}],h:['запасной канал снизит тревогу, но стоит денег.','без связи тревога растёт.','проверка антенны даст улику.']},
+ {id:'card',t:'Ключ-карта',x:'На полу лежит чья-то ключ-карта. Она явно не из вашего набора.',o:[{t:'Забрать себе',fx:{arc:1,heat:1},r:'Карта открывает пару дверей и оставляет след в журнале.'},{t:'Отдать организатору',fx:{cash:1},r:'Организатор спрятал карту и обещал использовать её с умом.'},{t:'Оставить там, где лежала',fx:{},r:'Вы прошли мимо. Кто-то оглянулся ещё раз.'}],h:['карта даст улику, но оставит след.','организатор использует карту для денег.','оставить карту безопасно, но бесполезно.']}],
+[{id:'money',t:'Пропавшие деньги',x:'Ожидаемая сумма не совпадает с тем, что вам обещали. Кто-то из команды явно не договорил.',o:[{t:'Обвинить организатора',fx:{heat:1},sp:'leakOrg',r:'Начался скандал. Организатору пришлось оправдываться вслух, и прозвучало лишнее.'},{t:'Провести общее расследование',fx:{arc:1,cash:-1},r:'Вы потратили время главы, зато нашли улику.'},{t:'Попросить каждого раскрыть личную цель',fx:{},sp:'leakRand',r:'Одни ответили, другие отшутились. Кто-то сказал больше, чем хотел.'}],h:['скандал даст тревогу и раскроет секрет организатора.','расследование: улика, но уйдут деньги.','просьба раскрыться заставит кого-то проговориться.']},
+ {id:'alarm',t:'Тревога на этаже',x:'Где-то глухо сработала сигнализация. Свет мигнул и снова зажёгся.',o:[{t:'Затаиться',fx:{heat:1},r:'Вы сидели тихо. Шаги прошли мимо, но совсем близко.'},{t:'Бежать к выходу',fx:{cash:-2,heat:-1},r:'Вы бросили часть добычи, зато оторвались.'},{t:'Отвлечь охрану',fx:{cash:-1,arc:1},r:'Охрана пошла по ложному следу, а вы заметили кое-что важное.'}],h:['затаиться: тревога растёт.','бегство снизит тревогу, но стоит денег.','отвлечение даст улику и стоит денег.']},
+ {id:'find',t:'Неожиданная находка',x:'В боковой комнате — сейф с бумагами и ящик с наличными. Времени хватит только на что-то одно.',o:[{t:'Вскрыть сейф с бумагами',fx:{arc:2,heat:1},r:'Бумаги оказались важнее, чем вы думали. Сейф шумел.'},{t:'Забрать только деньги',fx:{cash:2,heat:1},r:'Деньги в сумке. Тяжёлая сумка тянула вниз.'},{t:'Оставить всё',fx:{heat:-1},r:'Вы ушли ни с чем. Зато вас никто не заметил.'}],h:['сейф даст много улик, но шумит.','деньги вырастут, а тревога тоже.','отказ снизит тревогу.']}],
+[{id:'leak',t:'Утечка',x:'Охрана ведёт себя так, будто знает о вас слишком много. Кто-то из своих проговорился.',o:[{t:'Остановить всё и проверить каждого',fx:{heat:-1,cash:-2},r:'Вы потеряли время и деньги, но охрана потеряла вас из виду.'},{t:'Продолжать как ни в чём не бывало',fx:{heat:1},r:'Вы сделали вид, что всё нормально. Охрана сделала вид, что поверила.'},{t:'Подбросить ложную информацию',fx:{arc:1},flag:'baited',r:'Вы подкинули приманку. Теперь станет ясно, кто передаёт сведения.'}],h:['проверка снизит тревогу, но стоит денег.','делать вид — тревога вырастет.','приманка даст улику и покажет утечку.']},
+ {id:'echo',t:'Эхо прошлого',x:'Старый знакомый из команды напоминает о долге. Он говорит тихо, но так, что слышат все.',o:[{t:'Выплатить долг',fx:{cash:-2,heat:-1},r:'Долг выплачен. Знакомый улыбнулся и отошёл.'},{t:'Отказаться платить',fx:{cash:1,heat:1},r:'Вы отказались. Знакомый запомнил.'},{t:'Предложить сделку: часть сейчас, часть потом',fx:{cash:-1},later:{ch:5,fx:{cash:-1},t:'Знакомый напомнил про вторую часть долга. Деньги ушли.'},r:'Компромисс. Знакомый согласился, но не забыл.'}],h:['выплата снизит тревогу, но уйдут деньги.','отказ: тревога растёт, зато деньги остаются.','сделка растянет расход на потом.']}]];
+const HEND={perfect:{t:'Идеальное ограбление',x:'Команда добилась общей цели, сохранила доверие и ушла без потерь. Всё прошло так гладко, что даже странно.'},
+ solo:{t:'Каждый сам за себя',x:'Общая цель не выполнена, но кто-то ушёл с тем, ради чего пришёл. Команда разошлась по одному.'},
+ fail:{t:'Полный провал',x:'План раскрыт, охрана ждала у выхода. Основная задача не выполнена, а часть тайн осталась нераскрытой.'},
+ puppet:{t:'Главный кукловод',x:'Один человек достиг личной цели, и выяснилось, что его решения направляли большую часть событий.'},
+ deal:{t:'Сделка с полицией',x:'Кто-то принял предложение и выполнил условия сделки. Для него всё закончилось хорошо, даже если команда проиграла.'},
+ wrong:{t:'Не тот человек',x:'Команда обвинила не того. Настоящий источник проблем остался незамеченным, а виноватый ушёл в тень.'},
+ double:{t:'Двойная победа',x:'Команда достигла общей цели, а кто-то с тайной миссией выполнил своё условие. Победили сразу обе стороны.'}};
+const hP=pid=>S.players.find(p=>p.pid===pid);
+const hAddN=(pid,t)=>{const h=S.ht;(h.notes[pid]=h.notes[pid]||[]).push({ch:h.ch,t})};
+const hPub=t=>{S.ht.pub.push({ch:S.ht.ch,t})};
+const hClamp=(k,v)=>k==='heat'?Math.max(0,Math.min(6,v)):k==='cash'?Math.max(0,Math.min(10,v)):Math.max(0,Math.min(4,v));
+function hFx(fx,eff){if(!fx)return;['cash','heat','arc'].forEach(k=>{if(fx[k]){const b=S.ht[k];S.ht[k]=hClamp(k,b+fx[k]);const d=S.ht[k]-b;if(d)eff.push(`${HMET[k]} ${d>0?'+':''}${d}`)}})}
+const hMis=(m)=>m?HMIS[m.k].replace('{X}',m.x?nm(m.x):''):'';
+function hStart(){const n=S.players.length,pids=S.players.map(p=>p.pid);
+  const base=['org','hack','muscle','talker','rookie','inside'];if(n>=7)base.push('driver');if(n>=8)base.push('spotter');
+  const rest=shuf(base.filter(x=>x!=='org'));const roles=shuf(['org',...rest].slice(0,n));
+  const W=n<=5?[['none',.4],['one',.6]]:n<=7?[['none',.25],['one',.4],['two',.2],['conf',.15]]:[['none',.2],['one',.35],['two',.25],['conf',.2]];
+  let r=Math.random(),cfg='none';for(const [k,w] of W){if(r<w){cfg=k;break}r-=w}
+  const order=shuf(pids),hid={};
+  if(cfg==='one')hid[order[0]]=pick(['informer','double']);
+  if(cfg==='two'){hid[order[0]]='informer';hid[order[1]]='double'}
+  S.players.forEach((p,i)=>{p.alive=true;p.hr=roles[i];p.hid=hid[p.pid]||null;p.sec=HROLE[p.hr].sec;
+    const others=pids.filter(x=>x!==p.pid);const bm=HROLE[p.hr].mis;
+    const mk=k=>({k,x:(k==='reveal'||k==='blame')?pick(others):null});
+    p.ms=[mk(p.hid?HHID[p.hid].mis:bm)];if(p.hid)p.ms.push(mk(bm));
+    if(cfg==='conf'&&(p.pid===order[0]||p.pid===order[1]))p.ms.push(mk('blame'))});
+  const rk=S.players.find(p=>p.hr==='rookie');
+  const tr=Math.random();const truth=tr<.5?'money':tr<.75?'archive':tr<.9?'empty':'trap';
+  S.ht={ch:0,ev:null,third:false,open:false,cash:4,heat:1,arc:0,truth,cfg,inviter:rk?pick(pids.filter(x=>x!==rk.pid)):null,flags:{},later:[],off:{},ab:{},shield:{},infl:{},notes:{},pub:[],leaked:[],acted:[],sold:{},pact:null,pactTo:null,asked:false,openDone:null,hist:[],res:null,intro:[],factq:[],evh:null};
+  S.day=0;S.log=[];S.chron=[];S.priv={};S.win=null;S.final=null;S.res=null;
+  chron('Ограбление. Команда: '+n+' чел.');setPhase('hdeal')}
+function hFacts(){const h=S.ht;S.players.forEach(p=>{if(!h.factq.length)h.factq=shuf(HFACT.map((_,i)=>i));const i=h.factq.pop();hAddN(p.pid,'Сведения: '+HFACT[i])})}
+function hChapterStart(){const h=S.ht;h.ch++;h.intro=[];h.third=false;h.open=false;h.off={};h.evh=null;
+  const due=h.later.filter(x=>x.ch<=h.ch);h.later=h.later.filter(x=>x.ch>h.ch);due.forEach(x=>{const e=[];hFx(x.fx,e);h.intro.push(x.t+(e.length?' ('+e.join(', ')+')':''))});
+  if(h.ch===1||h.ch===3)hFacts();
+  if(h.ch===3){const tp=pick(S.players);if(h.truth==='empty')hAddN(tp.pid,'Сведения: деньги из хранилища вывезли заранее. Награда может быть пустой.');if(h.truth==='archive'){const i=S.players.find(p=>p.hr==='inside')||tp;hAddN(i.pid,'Сведения: заказчику нужен не столько банк, сколько закрытый архив.')}if(h.truth==='trap')hAddN(tp.pid,'Сведения: охрана ждёт именно вас. Кто-то мог проговориться раньше.')}
+  if(h.ch===4&&h.truth==='trap'){const e=[];hFx({heat:1},e);h.intro.push('Охрана заняла позиции у выхода: похоже, о вас знали заранее. '+e.join(', '))}
+  if(h.ch<=4)h.ev=pick(HEV[h.ch-1]).id;else h.ev=null;
+  setPhase('hintro')}
+const hEv=()=>{const h=S.ht;if(!h||!h.ev)return null;for(const L of HEV){const e=L.find(x=>x.id===h.ev);if(e)return e}return null};
+function hOpts(){const e=hEv();if(!e)return [];const o=[...e.o];if(S.ht.third)o.push({t:'Договориться: найти компромисс',fx:{cash:-1,heat:-1},r:'Переговоры затянулись, но обе стороны уступили.'});return o}
+function hMakeOffers(){const h=S.ht,A=S.players,off={};
+  if(h.ch===2){const t=A.find(p=>p.ms.some(m=>m.k==='pact')&&!h.pact);if(t)off[t.pid]={k:'pact'}}
+  if(h.ch===3){const pr=pick(A);off[pr.pid]={k:'police'};h.policeTo=pr.pid;
+    if(h.pactTo&&!off[h.pactTo.to])off[h.pactTo.to]={k:'pactIn',x:h.pactTo.from}}
+  if(h.ch===4&&A.length>=4){const c=A.filter(p=>p.pid!==h.policeTo);const b=pick(c.length?c:A);off[b.pid]={k:'betray'}}
+  if(h.ch===3||h.ch===4)A.forEach(p=>{if(off[p.pid])return;if(p.hid==='double'&&!h.acted.includes(p.pid+':s'+h.ch))off[p.pid]={k:'sab'};else if(p.hid==='informer')off[p.pid]={k:'tip'}});
+  h.off=off;return Object.keys(off).length>0}
+function hOfferOk(pid,v){const o=S.ht.off[pid];if(!o)return v==='ok';
+  switch(o.k){case 'police':return [0,1,2,3].includes(v);case 'pact':return v==='none'||(P(v)&&v!==pid);case 'pactIn':return v===0||v===1;case 'betray':return v==='d'||v==='w'||(typeof v==='string'&&v.startsWith('n:')&&!!P(v.slice(2))&&v.slice(2)!==pid);case 'sab':case 'tip':return v===0||v===1}return false}
+function hEventResolve(){const h=S.ht,e=hEv(),O=hOpts(),cnt=O.map(()=>0),by={};
+  S.players.forEach(p=>{const v=S.inp[p.pid]?.he;if(v!=null&&O[v]){cnt[v]++;by[p.pid]=v}});
+  const best=Math.max(...cnt);const tied=cnt.map((c,i)=>c===best?i:-1).filter(i=>i>=0);const ch=tied.length?(best>0?pick(tied):pick(tied)):0;
+  const o=O[ch];const eff=[];hFx(o.fx,eff);if(o.flag)h.flags[o.flag]=1;if(o.later)h.later.push({ch:h.ch+o.later.ch,fx:o.later.fx,t:o.later.t});
+  const lines=[];
+  if(o.sp==='leakRand'){const c=S.players.filter(p=>!h.shield[p.pid]&&!h.leaked.includes(p.pid));if(c.length){const t=pick(c);h.leaked.push(t.pid);lines.push(`${t.name} проговорился(лась): «${t.sec}»`)}}
+  if(o.sp==='leakOrg'){const g=S.players.find(p=>p.hr==='org');if(g&&!h.shield[g.pid]&&!h.leaked.includes(g.pid)){h.leaked.push(g.pid);lines.push(`${g.name} вынужден(а) признаться: «${g.sec}»`)}}
+  if(o.sp==='orgNote'){const g=S.players.find(p=>p.hr==='org');if(g)hAddN(g.pid,'Незнакомец сказал тебе: заказчик — человек из вашей команды. Решай, говорить ли об этом остальным.')}
+  S.players.forEach(p=>{if(by[p.pid]===ch)h.infl[p.pid]=(h.infl[p.pid]||0)+1});
+  const voters=h.open?S.players.map(p=>`${p.name}: «${O[by[p.pid]]?O[by[p.pid]].t:'не голосовал(а)'}»`):null;
+  h.hist.push(`Глава ${h.ch}. ${e.t}: ${o.t}.`);chron(`${e.t}: ${o.t}.`);
+  h.res={t:e.t,o:o.t,r:o.r,eff,lines,voters,cnt};
+  if(hMakeOffers())setPhase('hoff');else setPhase('hres')}
+function hOffResolve(){const h=S.ht,eff=[];
+  Object.entries(h.off).forEach(([pid,o])=>{const p=hP(pid),v=S.inp[pid]?.ho;const val=hOfferOk(pid,v)?v:null;if(val==null)return;
+    if(o.k==='police'){if(val===0){h.acted.push(pid);if(!p.ms.some(m=>m.k==='deal'))p.ms.push({k:'deal',x:null});h.dealBy=h.dealBy||[];h.dealBy.push(pid);hFx({heat:1},eff);hPub('В здании слишком тихо. Охрана знает больше, чем должна.');hAddN(pid,'Ты принял(а) сделку с полицией. В финале тебя не должны обвинить.')}
+      else if(val===1){hFx({arc:1},eff);hAddN(pid,'Ты отказался(лась) от сделки с полицией и получил(а) улику.')}
+      else if(val===2){hPub(`${p.name} сообщил(а) команде: полиция вышла на связь и предложила сделку. Отказался(лась).`);hAddN(pid,'Ты рассказал(а) команде о предложении полиции.')}
+      else hAddN(pid,'Ты скрыл(а) предложение полиции. Если кто-то узнает, подозрение падёт на тебя.')}
+    if(o.k==='pact'){if(val==='none')hAddN(pid,'Ты решил(а) пока ни с кем не заключать союз.');else{h.pactTo={from:pid,to:val};hAddN(pid,`Ты предложил(а) союз игроку ${nm(val)}. Ответ придёт позже.`)}}
+    if(o.k==='pactIn'){if(val===0){h.pact={a:o.x,b:pid};hAddN(pid,`Ты заключил(а) тайный союз с ${nm(o.x)}.`);hAddN(o.x,`${nm(pid)} принял(а) твоё предложение. Союз заключён.`)}else{hAddN(pid,`Ты отказался(лась) от союза с ${nm(o.x)}.`);hAddN(o.x,`${nm(pid)} отказался(лась) от союза.`)}h.pactTo=null}
+    if(o.k==='betray'){if(val==='d')hAddN(pid,'Ты отказался(лась) выдавать участника.');else if(val==='w'){hPub(`${p.name} сообщил(а): ему (ей) предложили продать кого-то из команды. Он (она) отказался(лась).`);hAddN(pid,'Ты рассказал(а) команде о предложении продать участника.')}
+      else{const x=val.slice(2);if(h.shield[x]){hAddN(pid,`Ты назвал(а) ${nm(x)}, но его (её) кто-то прикрыл: сделка не сработала.`)}else{h.acted.push(pid);h.sold[x]=true;h.dealBy=h.dealBy||[];h.dealBy.push(pid);if(!p.ms.some(m=>m.k==='deal'))p.ms.push({k:'deal',x:null});hAddN(pid,`Ты назвал(а) имя ${nm(x)}. Награда тебе гарантирована, пока не обвинят.`);hAddN(x,'Кто-то из команды назвал твоё имя. Твоя награда под вопросом.');hFx({heat:1},eff);hPub('Кто-то из своих назвал имя участника. Тревога растёт.')}}}
+    if(o.k==='sab'&&val===0){h.acted.push(pid);h.acted.push(pid+':s'+h.ch);hFx({heat:2},eff);hPub('Охрана ждала именно там, где вы не ожидали. Кто-то слил маршрут.');hAddN(pid,'Ты слил(а) маршрут охране.')}
+    if(o.k==='tip'&&val===0){h.acted.push(pid);h.flags.clientOut=1;hFx({heat:1},eff);hPub('Кто-то назвал заказчика по имени. Тайна раскрыта.');hAddN(pid,'Ты передал(а) сведения о заказчике.')}});
+  if(h.res){h.res.eff=[...h.res.eff,...eff]}
+  setPhase('hres')}
+function hAbility(pid,v){const h=S.ht,p=hP(pid),r=p.hr;if(h.ab[pid]||!v||typeof v!=='object')return false;
+  if(r==='org'){if(S.phase!=='hev'||!['money','archive'].includes(v.v))return false;const e=[];hFx(v.v==='money'?{cash:2}:{arc:1},e);hPub(`Организатор объявил: главная цель операции — ${v.v==='money'?'деньги':'архив'} (${e.join(', ')}).`);h.main=v.v}
+  else if(r==='hack'){if(S.phase!=='hev')return false;const e=hEv();hAddN(pid,`Запрос данных по «${e.t}»: `+e.o.map((o,i)=>`«${o.t}» — ${e.h[i]}`).join(' '))}
+  else if(r==='muscle'){if(S.phase!=='hev')return false;if(v.k==='open'){h.open=true;h.openDone=pid}else if(v.k==='shield'&&P(v.t)&&v.t!==pid){h.shield[v.t]=true;hAddN(pid,`Ты прикрыл(а) игрока ${nm(v.t)}.`);hAddN(v.t,'Кто-то из команды тебя прикрыл. Об этом знаешь только ты.')}else return false}
+  else if(r==='talker'){if(S.phase!=='hev')return false;h.third=true}
+  else if(r==='rookie'){if(S.phase!=='hev'||!P(v.t)||v.t===pid)return false;const t=hP(v.t);const it=t.hid?HHID[t.hid].int:HROLE[t.hr].int;hAddN(pid,`Ты спросил(а) ${t.name}. Ответ честный: у него (неё) личный интерес — «${it}».`);hAddN(v.t,`Новичок (${p.name}) задал тебе вопрос про личные интересы.`);if(v.t===h.inviter){h.asked=true;hAddN(pid,`${t.name} — тот, кто тебя пригласил. Причина: тебе нужен был человек, которому не станут задавать вопросов.`)}}
+  else if(r==='inside'){if(S.phase!=='hev')return false;const e=[];hFx({arc:1},e);hAddN(pid,'Служебный ход: '+pick(HFACT))}
+  else if(r==='driver'){if(S.phase!=='hev')return false;const e=[];hFx({heat:-2},e)}
+  else if(r==='spotter'){if(S.phase!=='hoff')return false;const n=Object.keys(h.off).map(nm);hAddN(pid,n.length?`В этой главе личное сообщение получили: ${n.join(', ')}.`:'В этой главе никому ничего не пришло.')}
+  else return false;
+  h.ab[pid]=true;return true}
+function hMisDone(p,m,F){if(!m)return false;const h=S.ht;switch(m.k){
+  case 'client':return !h.flags.clientOut;
+  case 'verify':{const a=F.acc[p.pid];const t=h.acted.filter(x=>!x.includes(':'));return a==='none'?!t.length:t.includes(a)}
+  case 'open':return h.openDone===p.pid;
+  case 'pact':return !!h.pact&&h.pact.a===p.pid;
+  case 'why':return h.asked&&S.players.some(q=>q.hr==='rookie'&&q.pid===p.pid);
+  case 'archive_block':return !(F.plan==='archive'&&F.ok&&!h.flags.clientOut);
+  case 'secret':return !h.leaked.includes(p.pid);
+  case 'reveal':return h.leaked.includes(m.x);
+  case 'informer':return !!h.flags.clientOut&&h.acted.includes(p.pid);
+  case 'double':return (h.heat>=5||!F.ok)&&F.top!==p.pid;
+  case 'blame':return F.top===m.x&&!h.acted.includes(m.x);
+  case 'deal':return F.top!==p.pid&&(h.dealBy||[]).includes(p.pid)}
+  return false}
+function hFinish(){const h=S.ht,A=S.players;
+  const cp={},ca={};A.forEach(p=>{const a=S.inp[p.pid]?.hp;if(a)cp[a]=(cp[a]||0)+1;const b=S.inp[p.pid]?.hf;if(b&&b!=='none')ca[b]=(ca[b]||0)+1});
+  let bp=Math.max(0,...Object.values(cp)),tp=Object.keys(cp).filter(k=>cp[k]===bp);const plan=tp.length?(tp.length>1?pick(tp):tp[0]):'abort';
+  let ba=Math.max(0,...Object.values(ca)),ta=Object.keys(ca).filter(k=>ca[k]===ba);const top=(ta.length===1&&ba>0)?ta[0]:null;
+  const need=plan==='money'?h.cash>=(h.truth==='empty'?99:6)&&h.heat<=(h.truth==='trap'?2:4):plan==='archive'?h.arc>=2&&h.heat<=(h.truth==='trap'?3:5):false;
+  const F0={plan,ok:need,top,acc:{}};A.forEach(p=>F0.acc[p.pid]=S.inp[p.pid]?.hf||'none');
+  const done={};A.forEach(p=>{done[p.pid]=h.sold[p.pid]?p.ms.map(()=>false):p.ms.map(m=>hMisDone(p,m,F0))});
+  const tr=h.acted.filter(x=>!x.includes(':'));const traitors=[...new Set(tr)];
+  const pts={};A.forEach(p=>{let s=0;if(need&&!h.sold[p.pid])s+=5;s+=done[p.pid].filter(Boolean).length*3;const d=(h.dealBy||[]).includes(p.pid)&&F0.top!==p.pid&&!h.sold[p.pid];if(d)s+=2;
+    if(F0.acc[p.pid]!=='none'&&traitors.includes(F0.acc[p.pid]))s+=2;if(p.ms.some((m,i)=>m.k==='secret'&&done[p.pid][i]))s+=2;if(h.sold[p.pid])s=Math.max(0,s-2);pts[p.pid]=s});
+  const anyDone=A.some(p=>done[p.pid].some(Boolean));const dealOk=A.some(p=>(h.dealBy||[]).includes(p.pid)&&F0.top!==p.pid&&!h.sold[p.pid]);
+  const wrong=top&&!traitors.includes(top)&&(traitors.length>0||!need);
+  const doneP=A.filter(p=>done[p.pid].some(Boolean));const maxI=Math.max(...A.map(p=>h.infl[p.pid]||0));
+  let end;if(h.heat>=6||(!need&&h.heat>=5&&!dealOk))end='fail';else if(dealOk&&!need)end='deal';else if(wrong)end='wrong';else if(need&&A.some(p=>(p.hid&&done[p.pid].some(Boolean))))end='double';else if(need)end='perfect';
+  else if(doneP.length===1&&(h.infl[doneP[0].pid]||0)>=maxI&&maxI>0)end='puppet';else if(anyDone)end='solo';else end='fail';
+  const won={};A.forEach(p=>won[p.pid]=(need&&!h.sold[p.pid])||done[p.pid].some(Boolean));
+  const goals={};A.forEach(p=>goals[p.pid]=done[p.pid].some(Boolean));
+  S.final={pts,goals,won,done,plan,ok:need,top,end,traitors,truth:h.truth,awards:[],acc:F0.acc};
+  S.win={side:need?'town':'maf',why:`${HEND[end].t}. ${plan==='abort'?'Вы ушли ни с чем.':plan==='money'?'План: деньги.':'План: архив.'} ${need?'План сработал.':'План не сработал.'}`};
+  chron(S.win.why);setPhase('end')}
+function hAdvance(){const ph=S.phase;if(ph==='hintro'){if(S.ht.ch>=5)setPhase('hfin');else setPhase('hev')}else if(ph==='hres'){hChapterStart()}}
+function hResolve(){switch(S.phase){case 'hdeal':hChapterStart();break;case 'hev':hEventResolve();break;case 'hoff':hOffResolve();break;case 'hfin':hFinish();break}}
+function hNeed(){const A=S.players;switch(S.phase){case 'hdeal':return A.map(p=>[p.pid,'ready']);case 'hev':return A.map(p=>[p.pid,'he']);case 'hoff':return A.map(p=>[p.pid,'ho']);case 'hfin':return [...A.map(p=>[p.pid,'hp']),...A.map(p=>[p.pid,'hf'])]}return null}
+function hAuto(){const ph=S.phase;if(H_ADV.includes(ph)){const g=goN(),t=pool().length;if(t&&(g>=t||(g>=goNeed()&&age()>25)))hAdvance();return}
+  const n=hNeed();if(!n)return;if(n.every(([q,k])=>has(q,k)))return hResolve();if(ph!=='hdeal'&&goN()>=goNeed()&&age()>35)hResolve()}
+function hForce(){if(H_ADV.includes(S.phase))hAdvance();else hResolve()}
+function hInput(pid,k,v){const p=hP(pid);if(!p||!S.ht)return false;const ph=S.phase,h=S.ht;
+  const set=(kk,vv)=>{if(JSON.stringify(S.inp[pid]?.[kk])===JSON.stringify(vv))return false;S.inp[pid]={...(S.inp[pid]||{}),[kk]:vv};hAuto();return true};
+  if(k==='ready')return ph==='hdeal'&&set('ready',true);
+  if(k==='go'){if(!(H_ADV.includes(ph)||H_WAIT.includes(ph)))return false;if(H_WAIT.includes(ph)&&age()<35)return false;return set('go',true)}
+  if(k==='he'){const O=hOpts();if(ph!=='hev'||!O[v])return false;return set('he',+v)}
+  if(k==='ho'){if(ph!=='hoff'||!hOfferOk(pid,v))return false;return set('ho',v)}
+  if(k==='hp'){if(ph!=='hfin'||!['money','archive','abort'].includes(v))return false;return set('hp',v)}
+  if(k==='hf'){if(ph!=='hfin'||!(v==='none'||(P(v)&&v!==pid)))return false;return set('hf',v)}
+  if(k==='ha'){if(!hAbility(pid,v))return false;hAuto();return true}
+  return false}
+/* экраны */
+function hTop(){const h=S.ht,g=GAMES.heist;
+  let t=`<div class="top"><div class="t1"><b>${esc(g.t)}</b><span class="small mute">${h&&h.ch?`Глава ${Math.min(5,h.ch)} из 5 · ${esc(HCH[Math.min(4,h.ch-1)].t)}`:'Сбор'}</span>${toggles()}</div>`;
+  if(h&&h.ch)t+=`<div class="inv sres"><span class="chip ${h.cash>=6?'acc':''}">Деньги <b>${h.cash}</b></span><span class="chip ${h.heat>=4?'red':h.heat<=1?'acc':''}">Тревога <b>${h.heat}/6</b></span><span class="chip ${h.arc>=2?'acc':''}">Улики <b>${h.arc}</b></span></div>`;
+  return t+'</div>'}
+function hCard(vp,full){const p=hP(vp),h=S.ht;if(!p)return '';const R=HROLE[p.hr];
+  return `<div class="box acc scard"><div class="lbl">Ты — ${esc(R.n.toLowerCase())}</div><p class="small">${esc(R.leg)}</p>
+  <p class="small"><b>Способность «${esc(R.ab)}»</b> (один раз${h&&h.ab[vp]?', уже использована':''}): ${esc(R.abd)}</p>
+  <div class="lbl" style="margin-top:8px">Твой секрет</div><p class="small">${esc(p.sec)}</p>
+  ${p.hid?`<div class="lbl" style="margin-top:8px">Скрытая роль: ${esc(HHID[p.hid].n.toLowerCase())}</div><p class="small">${esc(HHID[p.hid].d)}</p>`:''}
+  <div class="lbl" style="margin-top:8px">Личное задание · +3 очка</div>${p.ms.map(m=>`<p class="small">${esc(hMis(m))}</p>`).join('')}
+  ${full?'':`<details><summary class="small">Мои записи (${((h&&h.notes[vp])||[]).length})</summary>${((h&&h.notes[vp])||[]).slice().reverse().map(n=>`<p class="small"><span class="mute">Глава ${n.ch}.</span> ${esc(n.t)}</p>`).join('')||'<p class="small mute">Пока пусто.</p>'}</details>`}</div>`}
+const hNarr=(k,t)=>`<div class="narr"><div class="k">${esc(k)}</div>${t}</div>`;
+const hNoteBox=(vp)=>{const h=S.ht,L=((h&&h.notes[vp])||[]).filter(n=>n.ch===h.ch);return L.length?`<div class="box ssec"><div class="lbl">Только тебе</div>${L.map(n=>`<p class="small">${esc(n.t)}</p>`).join('')}</div>`:''};
+const hPubBox=()=>{const h=S.ht,L=h.pub.filter(x=>x.ch===h.ch);return L.length?`<div class="box"><div class="lbl">Следы и слухи · видно всем</div>${L.map(x=>`<p class="small">${esc(x.t)}</p>`).join('')}</div>`:''};
+function hAbilityUi(vp,ph){const p=hP(vp),h=S.ht;if(!p||h.ab[vp])return '';const R=HROLE[p.hr];const b=(a,t)=>`<button class="btn sm ghost" data-act="hab" data-v="${esc(a)}">${esc(t)}</button>`;
+  if(p.hr==='spotter')return ph==='hoff'?`<div class="box"><div class="lbl">Способность · ${esc(R.ab)}</div><p class="small">${esc(R.abd)}</p>${b('spot','Использовать')}</div>`:'';
+  if(ph!=='hev')return '';let btn='';
+  if(p.hr==='org')btn=b('goal:money','Объявить: деньги')+b('goal:archive','Объявить: архив');
+  else if(p.hr==='muscle')btn=b('open','Открытое голосование')+S.players.filter(q=>q.pid!==vp).map(q=>b('shield:'+q.pid,'Прикрыть: '+q.name)).join('');
+  else if(p.hr==='rookie')btn=S.players.filter(q=>q.pid!==vp).map(q=>b('ask:'+q.pid,'Спросить: '+q.name)).join('');
+  else btn=b('use','Использовать');
+  return `<div class="box"><div class="lbl">Способность · ${esc(R.ab)} · один раз</div><p class="small">${esc(R.abd)}</p><div class="row" style="gap:6px;flex-wrap:wrap">${btn}</div></div>`}
+function hOfferUi(vp){const h=S.ht,o=h.off[vp],my=mine('ho',vp);const B=(v,t)=>`<button class="opt ${my===v?'on':''}" data-act="hof" data-v="${esc(String(v))}"><b>${esc(t)}</b></button>`;
+  if(!o)return `<div class="box"><div class="lbl">Личные сообщения</div><p class="small">Тебе в этой главе ничего не пришло. Ждёшь, пока ответят остальные.</p>${B('ok','Понятно')}${waitList()}</div>`;
+  let x='';const A=S.players.filter(q=>q.pid!==vp);
+  if(o.k==='police')x=`<p><b>Сообщение с неизвестного номера:</b> «Мы знаем, зачем вы там. Дайте нам сведения, и вас не тронут».</p>${B(0,'Принять предложение')}${B(1,'Отказаться')}${B(2,'Рассказать команде')}${B(3,'Скрыть сообщение')}`;
+  if(o.k==='pact')x=`<p><b>Тихий шанс:</b> можно предложить кому-то из команды тайный союз: держаться вместе до конца.</p>${A.map(q=>B(q.pid,'Предложить союз: '+q.name)).join('')}${B('none','Пока ни с кем')}`;
+  if(o.k==='pactIn')x=`<p><b>${esc(nm(o.x))}</b> шепчет тебе: «Держимся вместе до конца. Кто бы что ни предложил».</p>${B(0,'Пожать руку')}${B(1,'Отказаться')}`;
+  if(o.k==='betray')x=`<p><b>Личное сообщение:</b> «У тебя есть возможность выйти из общей игры с гарантированной наградой. Для этого нужно назвать имя одного участника».</p>${A.map(q=>B('n:'+q.pid,'Принять сделку, назвать: '+q.name)).join('')}${B('d','Отказаться')}${B('w','Рассказать команде')}`;
+  if(o.k==='sab')x=`<p><b>Твой настоящий заказчик напоминает о себе:</b> «Охрана должна ждать у чёрного хода».</p>${B(0,'Слить маршрут (тревога +2)')}${B(1,'Придержать')}`;
+  if(o.k==='tip')x=`<p><b>Твой куратор спрашивает:</b> «Ты выяснил(а), кто стоит за операцией?»</p>${B(0,'Передать сведения (тревога +1)')}${B(1,'Придержать')}`;
+  return `<div class="box acc"><div class="lbl">Личное сообщение · никто не узнает, пока ты сам(а) не расскажешь</div>${x}${waitList()}</div>`}
+function hPhase(vp){const h=S.ht,ph=S.phase,p=hP(vp);let out='';
+  if(!p&&ph!=='end')out+='<div class="box"><p>Игра уже идёт без вас. Можно наблюдать.</p></div>';
+  if(ph==='hdeal'){if(!p)return out;const rd=mine('ready',vp);return out+hNarr('Твоя карта','<p>Роль и способность можно рассказать всем. Секрет и задание держи при себе.</p>')+hCard(vp,true)+`<button class="btn pri" style="width:100%;margin-top:10px" data-act="ready" ${rd?'disabled':''}>${rd?'Ждём остальных':'Запомнил(а)'}</button>${waitList()}`}
+  if(ph==='hintro'){const c=HCH[Math.min(4,h.ch-1)];out+=hNarr(`Глава ${h.ch} · ${c.t}`,`<p>${esc(c.x)}</p>${h.intro.map(t=>`<p class="small">${esc(t)}</p>`).join('')}`);
+    out+=hNoteBox(vp);if(h.ch===5)out+='<div class="box"><p class="small">Сейчас каждый тайно проголосует: кого вы подозреваете и что делать с добычей. Обсуждайте вслух сколько угодно.</p></div>';return out}
+  if(ph==='hev'){const e=hEv(),O=hOpts(),my=mine('he',vp),cnt=O.map((_,i)=>S.players.filter(q=>(q.pid===vp?my:S.inp[q.pid]?.he)===i).length);
+    out+=hNarr(`Событие · глава ${h.ch}`,`<h3 style="margin:2px 0 6px">${esc(e.t)}</h3><p>${esc(e.x)}</p>`);
+    out+=`<div class="box"><div class="lbl">Решаем вместе${h.open?' · голосование открытое':''}</div>${O.map((o,i)=>`<button class="opt ${my===i?'on':''}" ${p?`data-act="hev" data-v="${i}"`:'disabled'}><b>${esc(o.t)}</b>${cnt[i]?`<span class="chip" style="float:right">${cnt[i]}</span>`:''}</button>`).join('')}<p class="tiny mute">Обсудите вслух, что знает каждый. При ничьей решает жребий.</p>${waitList()}</div>`;
+    return out+hAbilityUi(vp,ph)+hNoteBox(vp)+hPubBox()}
+  if(ph==='hoff'){out+=hNarr('Личные сообщения','<p>Телефоны завибрировали. Не все получили что-то важное, и никто не должен догадаться, кто именно.</p>');return out+(p?hOfferUi(vp):'')+hAbilityUi(vp,ph)}
+  if(ph==='hres'){const R=h.res;out+=hNarr(`Итоги главы ${h.ch}`,R?`<h3 style="margin:2px 0 6px">${esc(R.t)}: ${esc(R.o)}</h3><p>${esc(R.r)}</p>${R.lines.map(t=>`<p class="small sacc">${esc(t)}</p>`).join('')}${R.eff.length?`<div class="sfx">${R.eff.map(e=>`<span class="chip acc cwrap">${esc(e)}</span>`).join('')}</div>`:''}${R.voters?`<p class="tiny mute">Голосовали: ${esc(R.voters.join('; '))}</p>`:''}`:'<p>Глава закончилась.</p>');
+    return out+hPubBox()+hNoteBox(vp)}
+  if(ph==='hfin'){const mp=mine('hp',vp),mf=mine('hf',vp),Bp=(v,t,d)=>`<button class="opt ${mp===v?'on':''}" ${p?`data-act="hfp" data-v="${v}"`:'disabled'}><b>${esc(t)}</b><span class="tiny mute" style="display:block">${esc(d)}</span></button>`;
+    out+=hNarr('Последний выбор','<p>Деньги, архив или уйти? И кому из вас вы больше не верите? Каждый голосует тайно, результат узнаете после.</p>');
+    out+=`<div class="box"><div class="lbl">Что делаем с добычей</div>${Bp('money','Забрать деньги','Сработает, если денег хватает, а тревога невысока.')}${Bp('archive','Забрать архив','Сработает, если собрано достаточно улик.')}${Bp('abort','Уйти ни с чем','Безопасно, но победы не будет.')}</div>
+    <div class="box"><div class="lbl">Кого подозреваете</div>${p?S.players.filter(q=>q.pid!==vp).map(q=>`<button class="opt ${mf===q.pid?'on':''}" data-act="hfa" data-v="${esc(q.pid)}">${esc(q.name)}</button>`).join('')+`<button class="opt ${mf==='none'?'on':''}" data-act="hfa" data-v="none">Никого: среди нас нет предателя</button>`:''}${waitList()}</div>`;
+    return out+hNoteBox(vp)}
+  if(ph==='end'){const F=S.final,E=HEND[F.end];const rows=S.players.slice().sort((a,b)=>(F.pts[b.pid]||0)-(F.pts[a.pid]||0));
+    return out+`<div class="win ${S.win.side}"><h1>${esc(E.t)}</h1><p>${esc(S.win.why)}</p></div><div class="narr"><div class="k">Финал</div><p>${esc(E.x)}</p><p class="small">Тайный расклад партии: ${h.cfg==='none'?'предателей не было вообще':h.cfg==='one'?'один скрытый игрок':h.cfg==='two'?'два скрытых игрока':'несколько конфликтующих интересов'}. Правда об операции: ${F.truth==='money'?'деньги были настоящей целью':F.truth==='archive'?'настоящая цель — архив, а не деньги':F.truth==='empty'?'награда давно исчезла, денег в хранилище не было':'это была ловушка: охрана ждала вас'}.</p></div>
+    <div class="box"><div class="lbl">Кто был кем</div>${rows.map(q=>`<div class="pl"><span class="av">${esc(q.name.slice(0,1).toUpperCase())}</span><span class="nm"><b>${esc(q.name)}</b><span class="tiny mute">${esc(HROLE[q.hr].n)}${q.hid?' · '+esc(HHID[q.hid].n):''} · ${q.ms.map((m,i)=>(i?'<br>':'')+(F.done[q.pid][i]?'✓':'✗')+' '+esc(hMis(m))).join('')}${h.sold[q.pid]?'<br>Его (её) выдали: награда под вопросом':''}${h.acted.includes(q.pid)?'<br>Тайно действовал(а) против команды':''}</span></span><b>${F.pts[q.pid]||0}</b></div>`).join('')}<p class="tiny mute">Очки: общая цель +5, личное задание +3, сделка +2, верно названный предатель +2, сохранённая тайна +2.</p></div>
+    <div class="box"><div class="lbl">Что решило исход</div>${h.hist.map(t=>`<p class="small">${esc(t)}</p>`).join('')}<p class="small">План: ${F.plan==='money'?'деньги':F.plan==='archive'?'архив':'уйти'}. Деньги ${h.cash}, тревога ${h.heat}, улики ${h.arc}.${F.top?' Команда обвинила: '+esc(nm(F.top))+'.':' Команда никого не обвинила.'}</p></div>
+    <div class="row"><button class="btn" data-act="sharecard">Поделиться итогами</button></div>`}
+  return out}
+function hDossier(vp){const h=S.ht;return `${vp&&h&&hP(vp)?hCard(vp,true):''}<div class="box"><div class="lbl">Мои записи</div>${((h&&h.notes[vp])||[]).slice().reverse().map(n=>`<p class="small"><span class="mute">Глава ${n.ch}.</span> ${esc(n.t)}</p>`).join('')||'<p class="small mute">Пока пусто.</p>'}</div><div class="box"><div class="lbl">Следы и слухи</div>${((h&&h.pub)||[]).map(x=>`<p class="small"><span class="mute">Глава ${x.ch}.</span> ${esc(x.t)}</p>`).join('')||'<p class="small mute">Пока тихо.</p>'}</div><div class="box"><div class="lbl">Хроника</div>${S.chron.map(x=>`<p class="small">${esc(x.t)}</p>`).join('')}</div>`}
+function hRules(){return `<details class="box"><summary>Правила за минуту</summary><ul class="rules small">
+<li>Игра на 4–8 человек, каждый со своего телефона. Нужно провернуть дело, но у каждого свои секреты, свои задания и своя версия правды.</li>
+<li>У каждого есть роль со способностью, секрет и личное задание. Способность работает один раз. Задание не обязательно совпадает с общим планом.</li>
+<li>Всего пять глав. В первых четырёх: общее событие (голосуют все) и иногда личные сообщения. Они приходят не всем, и никто не знает, у кого.</li>
+<li>Общие шкалы: Деньги, Тревога, Улики. Высокая тревога разрушает план, деньги и улики нужны для успеха.</li>
+<li>Среди вас может быть тот, кто работает на другую сторону. А может и не быть. Предательства случайны и не гарантированы в каждой партии.</li>
+<li>Тайные поступки оставляют следы: охрана ждёт там, где не должна, кто-то называет заказчика по имени. Ловите их.</li>
+<li>В пятой главе все тайно голосуют, что делать с добычей и кого подозревать. Потом игра раскрывает все роли и объясняет, что решило исход.</li>
+<li>Очки: общая цель +5, личное задание +3, сделка +2, верно названный предатель +2, сохранённая тайна +2.</li></ul></details>`}
+function hBar(){const ph=S.phase,p=hP(me.pid),my=mine('go',me.pid);let lab='',btn='';
+  const L={hdeal:'Раздача',hintro:'Новая глава',hev:'Событие',hoff:'Личные сообщения',hres:'Итоги главы',hfin:'Последний выбор'}[ph]||'';
+  if(H_ADV.includes(ph)){lab=`<b>${L}</b>Дальше, когда готовы все (или большинство через 25 с): ${goN()}/${pool().length}`;if(p)btn=`<button class="btn ${my?'':'pri'}" data-act="go" ${my?'disabled':''}>${my?'Жду других':'Дальше'}</button>`}
+  else{const n=hNeed();lab=`<b>${L}</b>Сделали выбор: ${n?n.filter(([q,k])=>has(q,k)).length+'/'+n.length:''}`;if(isHost&&age()>60)btn=`<button class="btn sm pri" data-act="force" title="Решить по тем, кто уже выбрал">Дальше без них</button>`;else if(p&&ph!=='hdeal'&&age()>40)btn=`<button class="btn sm ${my?'pri':''}" data-act="go" ${my?'disabled':''}>Не ждать · ${goN()}/${goNeed()}</button>`}
+  return `<div class="hostbar"><div class="in"><div class="lab">${lab}</div>${btn}</div></div>`}
+function hLobby(){return `<div class="box"><div class="lbl">Ограбление</div><p class="small">${esc(GAMES.heist.d)}</p><p class="small mute">Партия на 30–60 минут. Предатель есть не всегда: решает случай.</p></div>`}
+function heistHome(g){return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
+  <div class="hero"><h1><span>Ограбление</span></h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
+  <div class="box acc"><h3>Последнее дело</h3><p class="small mute">${esc(g.sub)}</p><p>Группа собирается на последнее крупное дело. На первый взгляд цель проста. Но не все пришли ради денег.</p></div>
+  <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Например, Куаныш" value="${esc(me.name)}" autocomplete="off">
+  ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
+  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Создать игру</button></div>
+  <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
+  <p class="tiny mute">Каждый играет со своего телефона: у всех личные секреты. Надёжнее всего, когда все в одном Wi‑Fi.</p></div>${hRules()}`}
+function hShareText(){const F=S.final;return `Ограбление · ${HEND[F.end].t}\n${S.win.why}\n`+S.players.map(p=>`${p.name} (${HROLE[p.hr].n}${p.hid?', '+HHID[p.hid].n:''}) — ${F.pts[p.pid]||0} оч.`).join('\n')+'\n'+location.origin+location.pathname+'#heist'}
+
+
 /* ---------- Детектив 3D: экран и связь со сценой ---------- */
 let X3C=null,X3L=false,X3K='';const x3pos={};
 function x3Players(){return S.players.map((p,i)=>({pid:p.pid,name:p.name,model:X3_MODELS[i%X3_MODELS.length]}))}
@@ -4690,6 +4946,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.21',d:'08.12.2026',t:'Новая игра: Ограбление',i:['«Ограбление» вышло: текстовый криминальный триллер на 4–8 человек, 30–60 минут, каждый со своего телефона.','У каждого роль со способностью, личный секрет и тайное задание. Пять глав: общие события с голосованием и личные сообщения, которые приходят не всем.','Предатель есть не всегда: скрытые роли (информатор, двойной агент), предложения полиции и сделки раздаются случайно. Тайные поступки оставляют следы, которые видит вся команда.','В финале все тайно голосуют, что делать с добычей и кого подозревать. После партии игра раскрывает все роли и объясняет, какие решения привели к концовке (всего семь вариантов).']},
  {v:'3.20',d:'07.12.2026',t:'Выживание: хардкор и весомые роли',i:['Игра стала жёстче: меньше лекарств на старте, ночью опасность растёт со временем, группа ест больше, а склад не резиновый: лишнее портится, поэтому под конец горы ресурсов не копятся.','Вылазки опаснее: при провале урон зависит от того, насколько не хватило силы (до −3), а на очень опасных местах и удачный поход может закончиться засадой.','Роли стали весомее. Лечить других может только медик и тратит на это весь день; если медика в игре нет или он погиб, лечат лекарствами. Инвалид не ходит на вылазки, зато держит базу и ловушки. Новые роли: Вор, Боец, Дозорный.','Разведчик ослаблен: каждое утро видит опасность только одного случайного места.','Тайная информация: одна и та же наводка достаётся сразу троим игрокам (при шести игроках будет две разные).','Личные дилеммы переработаны: тайные поступки оставляют следы. В «Слухах лагеря» видно, что у кого-то появился пистолет или пропали запасы, а пистолет на посту выдаёт хозяина. Добавлена соперническая цель: выбраться самому, но так, чтобы другой остался.']},
  {v:'3.19',d:'07.12.2026',t:'Обложки всех игр обновлены',i:['Остальные карточки на главном экране тоже получили новые обложки в том же стиле: Ограбление, Колония, Покер, Детектив и Побег из комнаты.']},
  {v:'3.18',d:'05.12.2026',t:'Выживание: три новые карты и долгие партии',i:['Новые кампании: «Селевой мешок» (горное ущелье), «Белая пустошь» (Мангистау) и «Остров на Балхаше» — свои карты, сюжет из пяти частей и концовки.','В новых кампаниях можно играть 5, 7, 10, 20, 30 или 40 дней.','Отложенные последствия: некоторые решения возвращаются через несколько дней.','Тайны: найденное можно оставить себе. Это могут обнаружить, а могут и не обнаружить никогда. В конце все тайны открываются.','Доверие в группе, дни передышки, события с разным исходом.','Старые три кампании играются как раньше.']},
@@ -4734,7 +4991,7 @@ function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal"><div clas
   <p class="tiny mute" style="margin-top:12px">С каждым обновлением номер версии растёт, а здесь появляется список изменений.</p></div></div>`}
 
 /* ---------- share card ---------- */
-async function shareCard(){if(!S||!S.win)return;if(PK()||IM()||SV()){const txt=PK()?pShareText():SV()?sShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function shareCard(){if(!S||!S.win)return;if(PK()||IM()||SV()||HT()){const txt=HT()?hShareText():PK()?pShareText():SV()?sShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=s.bg;x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,0,50,W/2,0,900);gr.addColorStop(0,s.acc+'55');gr.addColorStop(1,'transparent');x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.fillStyle=s.acc;x.font='bold 44px Manrope, sans-serif';x.fillText((COOP()?'ВЫЖИВАНИЕ':'МАФИЯ: ВЫЖИВАНИЕ')+' · '+s.title.toUpperCase(),70,110);
   const t=COOP()?(S.win.side==='town'?'Мы выжили':'Группа не выжила'):S.win.side==='town'?'Выжившие победили':S.win.side==='man'?'Маньяк победил':s.roles.maf.pl+' победили';
@@ -4758,7 +5015,7 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   const app=$('#app');if(!app)return;
   if(pDown){pPend=true;return}
   const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart;
-  const s=SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(X3()||(!S&&ui.page==='det3d'))?GAMES.det3d:(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
+  const s=(HT()||(!S&&ui.page==='heist'))?GAMES.heist:SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(X3()||(!S&&ui.page==='det3d'))?GAMES.det3d:(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
   let h;
   if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=X3()?xView():gameView();
   document.body.classList.toggle('night',!!S&&S.phase==='night');
@@ -4806,7 +5063,7 @@ function hubView(){
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
   <p class="tiny mute">Код сам приведёт в нужную игру.</p></div>
   ${hubStats()}`}
-function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='surv')return survHome(g);if(md==='x3')return x3Home(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
+function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='hst')return heistHome(g);if(md==='surv')return survHome(g);if(md==='x3')return x3Home(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
   return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1>${isC?'<span>Выживание</span>':'Мафия:<br><span>Выживание</span>'}</h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
   <div class="lbl">Истории</div>
@@ -4843,9 +5100,9 @@ function lobbyView(){const s=sc(),host=isHost||S.local;
   ${BK()?(S.local?catStrip(S.cat,'pickCat'):'')+catDetail(S.cat):''}
   ${ES()&&S.local?`<div class="lbl">Комната — выберите</div>${erStrip(S.room,'pickRoom')}`:''}
   ${DT()&&S.local?`<div class="lbl">Дело — выберите</div>${dcStrip(S.dcase,'pickDcase')}`:''}
-  ${!SV()&&!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
-  ${SV()?sLobby():PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
-  ${SV()||BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
+  ${!HT()&&!SV()&&!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
+  ${HT()?hLobby():SV()?sLobby():PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
+  ${HT()||SV()||BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
   ${scenDetail(S.scen,S.mode)}`}
   <button class="btn ghost" data-act="leave" style="width:100%">Выйти из комнаты</button></div></div>`;
   return h}
@@ -4908,15 +5165,16 @@ setInterval(()=>{if(S&&!isHost&&net.status&&net.badAt&&Date.now()-net.badAt>2000
 function gameView(){return gCols(gameViewRaw())}
 function gCols(x){if(ui.tab==='rules')x=x.replace(/<details class="box">/g,'<details class="box" open>');const i=x.indexOf('<!--body-->');if(i<0)return x;const head=x.slice(0,i);let body=x.slice(i+11);const side=[];body=body.replace(/<!--side-->([\s\S]*?)<!--\/side-->/g,(m,c)=>{side.push(c);return ''});
   return head+(side.length?`<div class="gcols"><div class="gmain">${body}</div><aside class="gside">${side.join('')}</aside></div>`:`<div class="gsolo">${body}</div>`)}
-function gameViewRaw(){const vp=viewPid();let h=(SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
+function gameViewRaw(){const vp=viewPid();let h=(HT()?hTop():SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
   h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':'Досье'}</button>${DT()&&DD().live?`<button class="${ui.tab==='dbd'?'on':''}" data-act="tab" data-v="dbd">Доска</button><button class="${ui.tab==='dnote'?'on':''}" data-act="tab" data-v="dnote">Блокнот</button>`:''}<button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
   if(DT()&&ui.tab==='dbd')return h+(ui.dDoc&&dCanSee(ui.dDoc,vp)?dDocView(ui.dDoc,vp):'')+dBoardView(vp);
   if(DT()&&ui.tab==='dnote')return h+dNoteView();
-  if(ui.tab==='dos')return h+(SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
+  if(ui.tab==='dos')return h+(HT()?hDossier(vp):SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
   if(ui.tab==='stats')return h+statsHtml();
-  if(ui.tab==='rules')return h+(SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
+  if(ui.tab==='rules')return h+(HT()?hRules():SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
   if(S.local&&S.lq&&S.lq.i<S.lq.q.length&&!S.lq.show){const pid=S.lq.q[S.lq.i];
     return h+`<div class="pass"><p class="mute">${esc({deal:'Раздача карт',mission:'Тайный выбор отряда',night:'Ночь',reveal:'Раскрытие карт'}[S.phase]||'')} · ${S.lq.i+1} из ${S.lq.q.length}</p><p>Передай телефон</p><div class="nmx">${esc(nm(pid))}</div><button class="btn pri" data-act="lqShow">Я ${esc(nm(pid))} — показать</button><p class="tiny mute">Остальные отворачиваются</p></div>`}
+  if(HT()){h+=hPhase(vp);if(vp&&P(vp)&&S.ht&&hP(vp)&&!['hdeal','end'].includes(S.phase))h+='<!--side-->'+hCard(vp)+'<!--/side-->';return h}
   if(SV()){h+=sPhase(vp);if(vp&&P(vp)&&S.sv&&!['sdeal','end'].includes(S.phase))h+='<!--side-->'+sCard(vp)+'<!--/side-->';return h}
   if(PK())return h+pPhase(vp);
   if(IM())return h+iPhase(vp);
@@ -5059,6 +5317,7 @@ function playerBar(){if(X3()&&['intro','inv'].includes(S.phase))return '';const 
     lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>${DT()?'Открыть дело':'Раздать карты'}</button>`}
   else if(ph==='end'){lab='<b>Партия окончена</b>'+(isHost?'Сыграть ещё раз тем же составом':'Новую партию запускает создатель');if(isHost)btn=`<button class="btn pri" data-act="again">Новая игра</button>`}
   else if(PK())return pBar();
+  else if(HT())return hBar();
   else if(SV())return sBar();
   else if(IM()){lab=`<b>${PHN[ph]||''}</b>${ph==='play'?(P(me.pid)?.alive?'Ходите по отсекам, выполняйте задания':'Вы призрак — молчите'):''}${ph==='play'?'':ph==='meet'?'Говорите вслух':ph==='ivote'?'Голосуйте на экране':''}`}
   else if(ES()&&ph==='esc'){const R=ERR();lab=ePat()?`<b style="color:#ff6b80">${esc(R.evBar||'Обход охраны')}</b>Не трогайте замки`:`<b>Таймер идёт</b>Ответ может ввести любой. Ошибка −${R.wrongPen||30} с${R.maxWrong?' · '+S.esc.wrong+'/'+R.maxWrong:''}`}
@@ -5113,6 +5372,8 @@ const A={
   pickCampHome:v=>{ui.camp=v;render()},
   pickCamp:v=>{if(!isHost)return;S.camp=v;ui.camp=v;commit()},
   slen:v=>{if(!isHost||S.phase!=='lobby')return;S.svlen=+v;commit()},
+  hev:v=>send('he',+v,me.pid),hof:v=>send('ho',/^\d$/.test(v)?+v:v,me.pid),hfp:v=>send('hp',v,me.pid),hfa:v=>send('hf',v,me.pid),
+  hab:v=>{const [a,b]=v.split(':');send('ha',a==='goal'?{v:b}:a==='shield'?{k:'shield',t:b}:a==='ask'?{t:b}:a==='open'?{k:'open'}:{k:a},me.pid)},
   sev:v=>send('ev',+v,me.pid),spl:v=>send('pl',v,me.pid),snx:v=>send('nx',+v,me.pid),sex:v=>send('ex',v,me.pid),sst:v=>send('st',v,me.pid),sdl:v=>send('dl',+v,me.pid),srd:v=>send('rd',v,me.pid),
   sup:v=>{if(!v)return send('up',null,me.pid);const [i,t]=v.split('|');send('up',{i:+i,t},me.pid)},
   vopen:()=>{ui.vOpen=true;LS.set('maf.seenv',VERSION);render()},
@@ -5225,7 +5486,7 @@ const A={
   toNight:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterVres();commit()},
   toDay:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterMorning();commit()},
   shot:v=>{const who=S.hunt&&S.hunt.pid;if(!who)return;if(S.local||isHost){if(input(who,'shot',v))commit()}else{send('shot',v,me.pid)}},
-  again:()=>{if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
+  again:()=>{if(HT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked;S=newState(code,false);S.mode='hst';S.players=pl;S.kicked=k||[];commit();return}if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
     if(IM()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.iopts;S=newState(code,loc);S.mode='imp';S.iopts=o;S.players=pl;S.kicked=k||[];ui.itask=null;ui.iwalk=null;commit();return}
     if(ES()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,rm=S.room;S=newState(code,loc);S.mode='esc';S.room=rm;S.players=pl;S.kicked=k||[];ui.ein={};ui.eDoc=null;ui.eLast=undefined;ui.eScare=undefined;commit();return}
     if(DT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,dc=S.dcase;S=newState(code,loc);S.mode=X3()?'x3':'det';S.dcase=dc;S.players=pl;S.kicked=k||[];ui.dAcc={};ui.dDoc=null;commit();return}
