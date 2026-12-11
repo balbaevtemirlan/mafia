@@ -15,6 +15,10 @@ b64 = lambda b: base64.b64encode(b).decode()
 normw = lambda w: re.sub(r'\s+', '', (w or '').lower().replace('ё', 'е'))
 normn = lambda n: re.sub(r'\s+', ' ', (n or '').lower().replace('ё', 'е')).strip()
 
+def short(h):
+    l = h.lower()
+    return 'Подарки (сумма до 15 000 ₸)' if 'ссылк' in l else 'Пожелания' if 'пожелан' in l else h
+
 def col(head, *keys):
     for i, h in enumerate(head):
         if any(k in h.lower() for k in keys): return i
@@ -32,7 +36,7 @@ def main():
     for r in body:  # последняя анкета человека перекрывает прошлые
         name = (r[ni] if ni is not None else '').strip()
         if not name: continue
-        people[normn(name)] = {'name': name, 'word': normw(r[wi]), 'w': [[head[i], r[i].strip()] for i in range(len(head)) if i not in skip and i < len(r) and r[i].strip()]}
+        people[normn(name)] = {'name': name, 'word': normw(r[wi]), 'w': [[short(head[i]), r[i].strip()] for i in range(len(head)) if i not in skip and i < len(r) and r[i].strip()]}
     P = list(people.values()); n = len(P)
     if n < 3: sys.exit(f'Мало участников: {n}')
     words = [p['word'] for p in P]
