@@ -331,7 +331,7 @@ body.x3on #app{position:relative;z-index:2;pointer-events:none}body.x3on .wrap{m
 .dsvg{display:block;width:100%;height:auto;border-radius:4px;margin:8px 0 10px;filter:sepia(.25) contrast(1.05);box-shadow:0 3px 10px rgba(0,0,0,.35)}.dsvg.sm{width:120px;float:right;margin:0 0 8px 12px}
 .pg-snt,.pg-santa{position:relative}
 .pg-snt::before,.pg-santa::before{content:'';position:fixed;inset:-40px 0 0 0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 110px,#fff,transparent),radial-gradient(2.5px 2.5px at 160px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 230px 160px,#fff,transparent),radial-gradient(2px 2px at 300px 20px,#fff,transparent);background-size:320px 200px;animation:xmsnow 18s linear infinite}
-.pg-snt>*,.pg-santa>*{position:relative;z-index:1}
+.pg-snt>*:not(.credit),.pg-santa>*:not(.credit){position:relative;z-index:1}
 @keyframes xmsnow{from{background-position:0 0}to{background-position:60px 200px}}
 .xmbox{text-align:center;padding:26px 10px}.xmgift{font-size:120px;line-height:1;background:none;border:0;cursor:pointer;animation:xmwob 1.8s ease-in-out infinite;filter:drop-shadow(0 10px 30px rgba(255,90,95,.45))}
 @keyframes xmwob{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-8deg) scale(1.04)}40%{transform:rotate(7deg) scale(1.06)}60%{transform:rotate(-4deg) scale(1.03)}80%{transform:rotate(2deg)}}
@@ -1161,7 +1161,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(isHost){if(net.peer&&net.peer.disconnected&&!net.peer.destroyed)try{net.peer.reconnect()}catch(e){}broadcast()}
   else if(mode==='net'&&!(net.host&&net.host.open)){if(net.retry){clearTimeout(net.retry);net.retry=null}reconnectSoon()}});
 const SITE='Вечер игр';
-const GAMES={santa:{t:'Тайный Санта',mode:'snt',min:3,pic:'hsanta',acc:'#ff5a5f',bg:'#140b0d',sub:'Кто кому дарит — секрет до праздника',d:'Новогодняя жеребьёвка подарков. Каждому выпадает свой подопечный и тайное имя-персонаж. Виш-листы подтягиваются из Google Таблицы, а спросить подопечного о размере или цвете можно в анонимном чате.'},
+const GAMES={santa:{t:'Тайный Санта',mode:'snt',min:0,pic:'hsanta',acc:'#ff5a5f',bg:'#140b0d',sub:'Кто кому дарит — секрет до праздника',d:'Новогодняя жеребьёвка подарков. Заполняете анкету с подарком мечты, а после жеребьёвки по секретному слову узнаёте, кому дарите. Бюджет у всех одинаковый.'},
   mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'hmafia',acc:'#ff5c7a',bg:'#120a10',sub:'Найди предателей и выживи',d:'Классическая мафия, но вы ещё и спасаетесь от катастрофы: кризисы, общий инвентарь, тайные вылазки отрядов. Две цели — вычислить мафию и дожить до эвакуации.'},
   survive:{t:'Выживание',mode:'surv',min:3,pic:'hsurv',acc:'#8fe3d2',bg:'#0b1316',sub:'Все вместе против катастрофы',d:'Сюжетная кампания на 5–10 дней, в новых картах — до 40. У каждого профессия, тайная цель и своя тайная информация каждое утро. Вылазки по карте, мастерская, ночные сцены. Смерть навсегда. В конце нужно выбраться: вертолёт, транспорт или пешком.'},
   bunker:{t:'Бункер',mode:'bunker',min:4,pic:'bunker',acc:'#f2b84b',bg:'#14110b',sub:'Мест на всех не хватит',d:'Катастрофа, а в бункере мест на половину. Открываете карты, спорите, голосуете, кто останется снаружи. Изгнанные не выбывают: у них своя игра на поверхности.'},
@@ -5054,14 +5054,35 @@ function xmLobby(){const host=isHost||S.local,x=host?xmInit():(S.xm||{}),v=x.she
 function xmSaved(){const L=LS.get('maf.santa',[]);if(!L.length)return '';return L.map((e,i)=>{if(i===0&&e.sheet)xmLoad(e.sheet);const op=ui.xmOpen===e.gid;if(op&&e.sheet)xmLoad(e.sheet);
   return `<div class="box acc"><div class="lbl">Ваш подопечный · ${new Date(e.at).toLocaleDateString('ru-RU')}</div><div class="xmname">${esc(e.to)}</div><p class="small">Ваше тайное имя: <b>${e.ae||''} ${esc(e.al)}</b>${e.budget?' · бюджет '+esc(e.budget):''}${e.date?' · обмен '+esc(e.date):''}</p>
   ${op?`<div class="box" style="margin:8px 0 0">${xmWish(e.sheet,e.toSheet||e.to,e.to)}</div>`:`<div class="row" style="gap:6px"><button class="btn sm" data-act="xsvopen" data-v="${esc(e.gid)}">Показать виш-лист</button><button class="btn sm ghost" data-act="xsvroom" data-v="${esc(e.code)}">Вернуться в комнату</button></div>`}</div>`}).join('')}
-function santaHome(g){return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
-  <div class="hero"><h1><span>Тайный Санта</span></h1><p class="mute">${esc(g.d)} От ${g.min} человек.</p></div>
-  ${xmSaved()}
-  <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Как в таблице с виш-листами" value="${esc(me.name)}" autocomplete="off">
-  ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
-  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Создать жеребьёвку</button></div>
-  <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код комнаты" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
-  <p class="tiny mute">Каждый со своего телефона: свой подопечный виден только вам. Можно собраться не в одной комнате, а по ссылке: главное, чтобы у создателя была открыта страница.</p></div>${xmRules()}`}
+/* Тайный Санта по анкете: жеребьёвку проводит Claude по ответам Google Формы, результат лежит в santa.json зашифрованным */
+const XS={data:null,err:'',busy:false,res:null,tried:false};
+async function xsLoad(){if(XS.data||XS.busy)return;XS.busy=true;try{const r=await fetch('santa.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;XS.data=await r.json()}catch(e){XS.err='Не получилось загрузить данные жеребьёвки. Обновите страницу.'}XS.busy=false;render()}
+const xsB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const xsNormW=w=>String(w||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,'').trim();
+async function xsOpen(){const w=xsNormW(ui.xsWord);if(!w){ui.xsMsg='Введите своё секретное слово из анкеты.';return render()}
+  const D=XS.data;ui.xsMsg='Ищу вашего подопечного…';render();const out=[];
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(w),'PBKDF2',false,['deriveKey']);
+    for(const it of D.items||[]){try{const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:xsB64(it.s),iterations:D.iter||150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:xsB64(it.iv)},key,xsB64(it.c));out.push(JSON.parse(new TextDecoder().decode(pt)))}catch(e){}}}catch(e){ui.xsMsg='Этот браузер не умеет расшифровывать. Откройте сайт в Safari или Chrome.';return render()}
+  if(!out.length){ui.xsMsg='Не нашёл. Проверьте секретное слово: его нужно ввести так же, как в анкете (регистр и пробелы не важны).';return render()}
+  XS.res=out;ui.xsMsg='';LS.set('maf.santa2',{w:ui.xsWord,at:Date.now()});try{SND.sting('win')}catch(e){}render()}
+function xsResCard(r){return `<div class="box acc xmpop"><div class="lbl">Вы — тайный Санта для</div><div class="xmname">${esc(r.to)}</div>
+  ${r.al?`<p class="small">Ваше тайное имя: <b>${esc(r.ae||'')} ${esc(r.al)}</b>. Им можно подписать открытку.</p>`:''}
+  <p class="small mute">Бюджет: <b>${esc(XS.data.budget||'15 000 ₸')}</b>${XS.data.date?' · обмен: <b>'+esc(XS.data.date)+'</b>':''}</p></div>
+  <div class="box"><div class="lbl">Что хочет ${esc(r.to)}</div>${(r.w||[]).filter(([,v])=>v).map(([h,v])=>`<div class="xmw"><span class="tiny mute">${esc(h)}</span><p>${xmLink(v)}</p></div>`).join('')||'<p class="small mute">Пожеланий не оставил(а). Придётся угадывать 🙂</p>'}</div>
+  <p class="tiny mute" style="text-align:center">Никому не показывайте этот экран. Секретное слово запомнено на этом телефоне.</p>`}
+function santaHome(g){if(!XS.data&&!XS.err)setTimeout(xsLoad,0);const D=XS.data;
+  if(D&&!XS.tried&&D.state==='drawn'){XS.tried=true;const sv=LS.get('maf.santa2',null);if(sv&&sv.w&&!ui.xsWord){ui.xsWord=sv.w;setTimeout(xsOpen,0)}}
+  let b='';
+  if(XS.err)b=`<div class="box"><p class="small" style="color:#ff8a90">${esc(XS.err)}</p></div>`;
+  else if(!D)b='<div class="box"><p class="small mute">Загружаю…</p></div>';
+  else if(D.state==='revealed'){b=`<div class="win town"><h1>Санты раскрыты 🎄</h1><p>Кто кому дарил</p></div><div class="box"><div class="lbl">Цепочка</div>${(D.reveal||[]).map(r=>`<div class="pl"><span class="av">${esc(r.ae||'🎁')}</span><span class="nm"><b>${esc(r.from)}</b><span class="tiny mute">${esc(r.al||'')} · дарит → ${esc(r.to)}</span></span></div>`).join('')}</div>`}
+  else if(D.state==='drawn'){b=XS.res?XS.res.map(xsResCard).join(''):`<div class="xmbox"><div class="xmgift" style="cursor:default">🎁</div><p><b>Жеребьёвка проведена!</b></p><p class="small mute">Введите секретное слово, которое вы указали в анкете.</p></div>
+    <div class="box"><input id="xsWord" data-bind="xsWord" value="${esc(ui.xsWord||'')}" placeholder="Секретное слово" autocomplete="off" autocapitalize="off"><button class="btn pri" style="width:100%;margin-top:8px" data-act="xsopen">Открыть подарок</button>${ui.xsMsg?`<p class="small" style="margin-top:6px">${esc(ui.xsMsg)}</p>`:''}</div>`}
+  else{b=`<div class="box acc"><div class="lbl">Регистрация открыта</div><p>1. Заполните анкету: имя, ссылка на подарок мечты, пожелания и <b>секретное слово</b>. Запомните его!</p><p>2. ${D.deadline?'После '+esc(D.deadline)+' пройдёт':'Скоро пройдёт'} жеребьёвка.</p><p>3. Вернитесь на эту страницу, введите секретное слово и узнайте, кому дарите.</p><p class="small mute">Бюджет у всех одинаковый: <b>${esc(D.budget||'15 000 ₸')}</b>.</p>${D.form?`<a class="btn pri" style="width:100%;display:block;text-align:center;margin-top:8px;text-decoration:none" href="${esc(D.form)}" target="_blank" rel="noopener">Заполнить анкету</a>`:'<p class="small mute">Ссылка на анкету скоро появится.</p>'}</div>`}
+  return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
+  <div class="hero"><h1><span>Тайный Санта</span></h1><p class="mute">${esc(g.d)}</p></div>${b}
+  <details class="box"><summary>Как это работает</summary><ul class="rules small"><li>Каждый заполняет анкету: имя, ссылка на подарок, пожелания и секретное слово.</li><li>После окончания сбора проходит жеребьёвка: каждому выпадает подопечный, никто не дарит сам себе.</li><li>Результат лежит на сайте в зашифрованном виде. Открыть свою пару можно только своим секретным словом, чужие пары не видны.</li><li>Каждый получает тайное имя-персонажа, чтобы подписать открытку.</li><li>В день обмена все пары раскрываются на этой же странице.</li></ul></details>`}
 function xmShareText(){return `Тайный Санта 🎄\n`+S.players.map(p=>{const e=(S.xm.pr||{})[p.pid];return e?`${p.name} → ${nm(e.to)} (${xmAl(e.al)[0]})`:''}).filter(Boolean).join('\n')+'\n'+location.origin+location.pathname+'#santa'}
 let xmMyMsgs=[];
 function xmSend(role){const v=xmV();if(!v)return;const k='xm_'+role,t=clean(ui[k]||'').slice(0,400);if(!t)return;const e=role==='s'?v.my:v.inn;if(!e)return;
@@ -5135,6 +5156,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.25',d:'12.12.2026',t:'Тайный Санта по анкете',i:['«Тайный Санта» теперь без комнат: каждый заполняет анкету (имя, подарок мечты, пожелания, секретное слово).','После сбора анкет проходит жеребьёвка. Свою пару каждый открывает на сайте своим секретным словом, чужие пары зашифрованы.','Бюджет у всех одинаковый — 15 000 ₸.','Исправлено: на телефоне значок версии наезжал на кнопку «Все игры».']},
  {v:'3.24',d:'12.12.2026',t:'Новая игра: Тайный Санта',i:['«Тайный Санта» на главной: новогодняя жеребьёвка подарков, каждый со своего телефона, от 3 человек.','Каждому выпадает свой подопечный и тайное имя-персонаж (Помощник Аяз Ата, Мандариновый Гном, Пушистый Корсак…). Чужие пары не видит никто.','Виш-листы подтягиваются из Google Таблицы: создатель вставляет ссылку, каждый отмечает свою строку, Санта видит пожелания своего подопечного.','Бюджет, дата обмена и пары, которые не дарят друг другу (например, супруги).','Анонимный чат: можно спросить подопечного о размере или цвете, он видит только ваше тайное имя. Отметка «подарок готов».','Результат сохраняется на телефоне, а в день обмена создатель раскрывает всю цепочку Сант.']},
  {v:'3.23',d:'08.12.2026',t:'Ограбление на обновлении',i:['«Ограбление» временно закрыто: доводим режим. Карточка в меню пока недоступна.']},
  {v:'3.22',d:'08.12.2026',t:'Ограбление для двоих и троих',i:['«Ограбление» теперь можно запускать от двух человек: роли, секреты и скрытые задания подстроены под маленькую команду.','Личное предложение в четвёртой главе приходит уже при троих игроках.']},
@@ -5573,6 +5595,7 @@ const A={
   xopen:()=>{ui.xmJust=S.gid;try{SND.sting('win')}catch(e){}send('xopen',true,me.pid)},
   xrd:()=>send('xrd',!((S.xm||{}).ready||{})[me.pid],me.pid),
   xsend:v=>xmSend(v),
+  xsopen:()=>xsOpen(),
   xreload:()=>{const u=[S&&S.xm&&S.xm.sheet,...LS.get('maf.santa',[]).map(e=>e.sheet)].filter(Boolean);[...new Set(u.map(x=>x.trim()))].forEach(x=>xmLoad(x,true))},
   xsvopen:v=>{ui.xmOpen=ui.xmOpen===v?null:v;render()},
   xsvroom:v=>joinGame(v),
