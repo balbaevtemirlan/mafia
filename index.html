@@ -5056,7 +5056,7 @@ function xmSaved(){const L=LS.get('maf.santa',[]);if(!L.length)return '';return 
   ${op?`<div class="box" style="margin:8px 0 0">${xmWish(e.sheet,e.toSheet||e.to,e.to)}</div>`:`<div class="row" style="gap:6px"><button class="btn sm" data-act="xsvopen" data-v="${esc(e.gid)}">Показать виш-лист</button><button class="btn sm ghost" data-act="xsvroom" data-v="${esc(e.code)}">Вернуться в комнату</button></div>`}</div>`}).join('')}
 /* Тайный Санта по анкете: жеребьёвку проводит Claude по ответам Google Формы, результат лежит в santa.json зашифрованным */
 const XS={data:null,err:'',busy:false,res:null,tried:false};
-async function xsLoad(){if(XS.data||XS.busy)return;XS.busy=true;try{const r=await fetch('santa.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;XS.data=await r.json()}catch(e){XS.err='Не получилось загрузить данные жеребьёвки. Обновите страницу.'}XS.busy=false;render()}
+async function xsLoad(){if(XS.data||XS.busy)return;XS.busy=true;try{const r=await fetch((/[?&]santa=test/.test(location.search)?'santa-test.json?':'santa.json?')+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;XS.data=await r.json()}catch(e){XS.err='Не получилось загрузить данные жеребьёвки. Обновите страницу.'}XS.busy=false;render()}
 const xsB64=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 const xsNormW=w=>String(w||'').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,'').trim();
 async function xsOpen(){const w=xsNormW(ui.xsWord);if(!w){ui.xsMsg='Введите своё секретное слово из анкеты.';return render()}
