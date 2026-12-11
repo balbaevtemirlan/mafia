@@ -329,6 +329,16 @@ body.x3on #app{position:relative;z-index:2;pointer-events:none}body.x3on .wrap{m
 @media (min-width:1500px){.wrap,.hostbar .in{max-width:1380px}.gcols{grid-template-columns:minmax(0,1fr) 440px}}
 
 .dsvg{display:block;width:100%;height:auto;border-radius:4px;margin:8px 0 10px;filter:sepia(.25) contrast(1.05);box-shadow:0 3px 10px rgba(0,0,0,.35)}.dsvg.sm{width:120px;float:right;margin:0 0 8px 12px}
+.pg-snt,.pg-santa{position:relative}
+.pg-snt::before,.pg-santa::before{content:'';position:fixed;inset:-40px 0 0 0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 110px,#fff,transparent),radial-gradient(2.5px 2.5px at 160px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 230px 160px,#fff,transparent),radial-gradient(2px 2px at 300px 20px,#fff,transparent);background-size:320px 200px;animation:xmsnow 18s linear infinite}
+.pg-snt>*,.pg-santa>*{position:relative;z-index:1}
+@keyframes xmsnow{from{background-position:0 0}to{background-position:60px 200px}}
+.xmbox{text-align:center;padding:26px 10px}.xmgift{font-size:120px;line-height:1;background:none;border:0;cursor:pointer;animation:xmwob 1.8s ease-in-out infinite;filter:drop-shadow(0 10px 30px rgba(255,90,95,.45))}
+@keyframes xmwob{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-8deg) scale(1.04)}40%{transform:rotate(7deg) scale(1.06)}60%{transform:rotate(-4deg) scale(1.03)}80%{transform:rotate(2deg)}}
+.xmname{font-size:34px;font-weight:800;color:var(--acc);margin:4px 0 8px;line-height:1.15}
+.xmpop{animation:xmpop .7s cubic-bezier(.2,1.6,.4,1)}@keyframes xmpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.xmw{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}.xmw p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}.xmw a{color:var(--acc)}
+.xmchat{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}.xmmsg{align-self:flex-start;max-width:85%;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 10px}.xmmsg.me{align-self:flex-end;background:color-mix(in srgb,var(--acc) 22%,transparent)}.xmmsg p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}.xmmsg a{color:var(--acc)}
 </style>
 <script type="importmap">{"imports":{"three":"./d3/lib/three.module.min.js"}}</script>
 </head>
@@ -1046,7 +1056,7 @@ const nm=pid=>P(pid)?.name||'—';
 const crDef=()=>sc().cr[S.crisis.i];
 const teamSize=()=>Math.max(1,Math.min(alive().length,alive().length<=6?2:3));
 const COOP=()=>S&&S.mode==='coop';
-const minP=()=>(S&&S.mode==='x3')?1:(S&&S.mode==='hst')?2:(COOP()||SV())?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
+const minP=()=>(S&&S.mode==='snt')?3:(S&&S.mode==='x3')?1:(S&&S.mode==='hst')?2:(COOP()||SV())?3:(S&&(S.mode==='det'||S.mode==='esc'||S.mode==='pok'))?2:(S&&S.mode==='classic')?5:4;
 const SPEC={grd:{n:'Телохранитель',min:5,d:'Каждую ночь закрываешь собой одного игрока, но не себя. Если на него нападут, погибнешь ты, а он выживет.'},
 jur:{n:'Журналист',min:5,d:'Один раз за игру ночью расследуешь игрока, и утром всем публикуется, из мафии он или нет. Потом просто наблюдаешь.'},
 wit:{n:'Свидетель',min:5,d:'В начале игры ты кое-что видел(а): тебе тайно назовут двоих, и один из них точно из мафии. Дальше ты обычный мирный — решай, когда об этом рассказать.'},
@@ -1118,7 +1128,7 @@ function hostOpenW(code,kind){return new Promise((res,rej)=>{let done=false;cons
 function onHostData(c,d){if(!d||typeof d!=='object'||!S)return;let e=net.conns.get(c.connectionId);if(!e){e={c,pr:{}};net.conns.set(c.connectionId,e)}
   if(d.t==='q'){if(Array.isArray(d.p)&&d.p.length===4&&e.pr&&e.pr.pid)x3pos[e.pr.pid]=d.p.map(Number);return}
   if(d.t==='p'&&d.p&&typeof d.p==='object'){e.pr=d.p;if(d.p.code!==S.code)return;let ack=false;const sq=+d.p.seq||0,pid=d.p.pid;if(sq&&typeof pid==='string'&&P(pid)){S.ack=S.ack||{};if(sq!==S.ack[pid]){S.ack[pid]=sq;ack=true}}if(handlePeer(e.pr)||ack)commit();else sendState(c)}}
-function sendState(c){try{if(c.open)c.send({t:'s',S})}catch(e){}}
+function sendState(c){try{if(c.open){let st=S;if(S&&S.mode==='snt'){const e=net.conns.get(c.connectionId);st=xmRedact(e&&e.pr&&e.pr.pid)}c.send({t:'s',S:st})}}catch(e){}}
 function broadcast(){for(const {c} of net.conns.values())sendState(c)}
 function onlinePids(){return new Set([...net.conns.values()].map(e=>e.pr&&e.pr.pid).filter(Boolean))}
 async function clientOpen(code){if(RELAY){try{return await clientOpenW(code,'relay')}catch(e){if(typeof window.Peer!=='function'||(e==='nohost'&&S&&net.kind==='relay'))throw e}}return clientOpenW(code,'p2p')}
@@ -1151,7 +1161,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
   if(isHost){if(net.peer&&net.peer.disconnected&&!net.peer.destroyed)try{net.peer.reconnect()}catch(e){}broadcast()}
   else if(mode==='net'&&!(net.host&&net.host.open)){if(net.retry){clearTimeout(net.retry);net.retry=null}reconnectSoon()}});
 const SITE='Вечер игр';
-const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'hmafia',acc:'#ff5c7a',bg:'#120a10',sub:'Найди предателей и выживи',d:'Классическая мафия, но вы ещё и спасаетесь от катастрофы: кризисы, общий инвентарь, тайные вылазки отрядов. Две цели — вычислить мафию и дожить до эвакуации.'},
+const GAMES={santa:{t:'Тайный Санта',mode:'snt',min:3,pic:'hsanta',acc:'#ff5a5f',bg:'#140b0d',sub:'Кто кому дарит — секрет до праздника',d:'Новогодняя жеребьёвка подарков. Каждому выпадает свой подопечный и тайное имя-персонаж. Виш-листы подтягиваются из Google Таблицы, а спросить подопечного о размере или цвете можно в анонимном чате.'},
+  mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'hmafia',acc:'#ff5c7a',bg:'#120a10',sub:'Найди предателей и выживи',d:'Классическая мафия, но вы ещё и спасаетесь от катастрофы: кризисы, общий инвентарь, тайные вылазки отрядов. Две цели — вычислить мафию и дожить до эвакуации.'},
   survive:{t:'Выживание',mode:'surv',min:3,pic:'hsurv',acc:'#8fe3d2',bg:'#0b1316',sub:'Все вместе против катастрофы',d:'Сюжетная кампания на 5–10 дней, в новых картах — до 40. У каждого профессия, тайная цель и своя тайная информация каждое утро. Вылазки по карте, мастерская, ночные сцены. Смерть навсегда. В конце нужно выбраться: вертолёт, транспорт или пешком.'},
   bunker:{t:'Бункер',mode:'bunker',min:4,pic:'bunker',acc:'#f2b84b',bg:'#14110b',sub:'Мест на всех не хватит',d:'Катастрофа, а в бункере мест на половину. Открываете карты, спорите, голосуете, кто останется снаружи. Изгнанные не выбывают: у них своя игра на поверхности.'},
   impostor:{t:'Самозванец',mode:'imp',min:4,pic:'himp',acc:'#59d0ff',bg:'#0b1220',sub:'Кто-то на борту не тот, кем кажется',d:'Игра в реальном времени на станции из 9 отсеков: ходите по карте, выполняйте мини-задания, а самозванец устраняет экипаж, саботирует реактор и прячется в люках. Нашли тело — собрание и голосование.'},
@@ -1165,7 +1176,7 @@ const GAMES={mafia:{t:'Мафия: Выживание',mode:'mafia',min:4,pic:'h
   det3d:{t:'Детектив 3D',mode:'x3',min:2,pic:'hdet3d',acc:'#e8a64a',bg:'#0d0a08',sub:'Ходите по месту преступления сами',d:'Расследование в 3D: каждый ходит своим персонажем по месту преступления, вместе осматриваете улики и сами допрашиваете подозреваемых, выбирая вопросы. Лучше всего на компьютере, на телефоне управление касанием.'},
   escape:{t:'Побег из комнаты',mode:'esc',min:2,pic:'hesc',acc:'#e0a24a',bg:'#0f0d0a',sub:'Сорок минут до полуночи',d:'Кооперативный квест на время. Улики разложены по телефонам: у тебя часы на стене, у друга — записка, без которой они ничего не значат. Коды, механизмы, шифры и последняя дверь.'}};
 function pageFromHash(){const h=(location.hash||'').slice(1);return GAMES[h]&&!GAMES[h].soon?h:'hub'}
-const pageOf=md=>md==='hst'?'heist':md==='x3'?'det3d':md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
+const pageOf=md=>md==='snt'?'santa':md==='hst'?'heist':md==='x3'?'det3d':md==='surv'?'survive':md==='pok'?'poker':md==='imp'?'impostor':md==='esc'?'escape':md==='det'?'detective':md==='coop'?'survive':md==='bunker'?'bunker':md==='classic'?'classic':'mafia';
 function setTitle(){try{document.title=S?GAMES[pageOf(S.mode)].t:ui.page!=='hub'?GAMES[ui.page].t:SITE}catch(e){}}
 function goPage(p){ui.page=p;ui.err='';try{if(p==='hub')history.replaceState(null,'',location.pathname+location.search);else location.hash=p}catch(e){}window.scrollTo(0,0);render()}
 function initNet(){
@@ -1178,20 +1189,20 @@ function initNet(){
 }
 
 /* ---------- engine (host) ---------- */
-function newState(code,local){return {v:1,mode:ui.page==='heist'?'hst':ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='det3d'?'x3':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.page==='det3d'?(x3Open(D3CASES[ui.x3case])?ui.x3case||'dinner':'dinner'):(ui.dcase||'quiet'),camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
+function newState(code,local){return {v:1,mode:ui.page==='santa'?'snt':ui.page==='heist'?'hst':ui.page==='poker'?'pok':ui.page==='impostor'?'imp':ui.page==='escape'?'esc':ui.page==='detective'?'det':ui.page==='det3d'?'x3':ui.page==='survive'?'surv':ui.page==='bunker'?'bunker':ui.page==='classic'?'classic':'mafia',cat:ui.cat,copts:{don:true,lov:true,man:false,open:true},gid:rid(6),dcase:ui.page==='det3d'?(x3Open(D3CASES[ui.x3case])?ui.x3case||'dinner':'dinner'):(ui.dcase||'quiet'),camp:ui.camp||'zone',svlen:7,room:ui.room||'clock',rev:0,code:code||'',local:!!local,hostPid:local?null:me.pid,scen:ui.scen,phase:'lobby',pn:0,pk:0,players:[],kicked:[],day:0,evac:4,meters:{a:4,b:4,c:4},inv:{},inp:{},log:[],chron:[],priv:{},votes:[],missions:[],crisis:null,timer:null,deck:[],lead:[],li:0,lastHeal:null,shield:false,res:null,win:null,ai:null,lq:null,opts:{},hostNow:Date.now()}}
 const ADV=['intro','cres','discuss','vres','morning','inv','dnight','eintro','sintro','smorn','sday'],WAIT=['deal','crisis','team','mission','vote','night','reveal','bvote','accuse','sevent','splan','snight','sexit','sseat'];
 const pool=()=>S.phase==='deal'?S.players:alive();
 const goN=()=>pool().filter(p=>S.inp[p.pid]?.go).length;
 const goNeed=()=>Math.floor(pool().length/2)+1;
 const age=()=>(Date.now()+((isHost||S.local)?0:ui.skew)-(S.phAt||0))/1000;
-function advance(){if(HT())return hAdvance();if(SV())return sAdvance();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
+function advance(){if(ST())return;if(HT())return hAdvance();if(SV())return sAdvance();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return dAdvance();if(CL())return cAdvance();if(BK())return bAdvance();if(S.hunt&&age()<60)return;S.hunt=null;switch(S.phase){case 'intro':startDay();break;case 'cres':afterCres();break;case 'discuss':COOP()?goNight():setPhase('vote');break;case 'vres':afterVres();break;case 'morning':afterMorning();break}}
 function setPhase(ph){S.phase=ph;S.pk=++S.pn;S.inp={};S.phAt=Date.now();if(ph!=='discuss')S.timer=null;S.lq=null;
   if(S.local){let q=null;if(ph==='deal')q=S.players.map(p=>p.pid);else if(ph==='mission')q=[...S.crisis.team];else if(ph==='night')q=alive().map(p=>p.pid);else if(ph==='reveal'&&S.mode==='bunker')q=S.players.filter(p=>p.out||BCARD.some(([k])=>!p.rev[k])).map(p=>p.pid);if(q)S.lq={q:shufIf(ph,q),i:0,show:false}}}
 const shufIf=(ph,q)=>ph==='night'?q:q;
 function chron(t){S.chron.push({d:S.day,t})}
 function addPriv(pid,t){(S.priv[pid]=S.priv[pid]||[]).push(t)}
 
-function startGame(){if(HT())return hStart();if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(SV())return sStart();if(COOP())return startCoop();
+function startGame(){if(ST())return startSanta();if(HT())return hStart();if(SVM()&&S.phase==='lobby')svResolve();if(PK())return pStart();if(IM())return iStart();if(ES())return eStart();if(DT())return dStart();if(CL())return cStart();if(BK())return startBunker();if(SV())return sStart();if(COOP())return startCoop();
   const n=S.players.length,k=n<=6?1:n<=9?2:n<=12?3:4,s=sc();
   let free=n-k-2;const sp=[];for(const r of shuf(['grd','jur','wit','hun','man','trt']))if(S.opts&&S.opts[r]&&n>=SPEC[r].min&&free>1){sp.push(r);free--}
   const roles=shuf([...Array(k).fill('maf'),'doc','det',...sp,...Array(free).fill('civ')]);
@@ -1243,6 +1254,7 @@ function svStrip(){const L=svLeader(),my=(S.sv||{})[me.pid],items=SV()?Object.va
   <div class="row" style="margin:6px 0 10px"><button class="btn sm ${my==='rnd'?'pri':'ghost'}" data-act="svote" data-v="rnd">🎲 Мне всё равно — случайно ${chip('rnd')}</button></div>`}
 function input(pid,k,v){
   if(k==='sv'){if(S.phase!=='lobby'||!SVM()||!(v==='rnd'||svList().includes(v)))return false;S.sv=S.sv||{};if(S.sv[pid]===v)return false;S.sv[pid]=v;if(!S.svLock){const L=svLeader();if(L.best.length===1&&L.best[0]!=='rnd'){if(SV())S.camp=L.best[0];else if(ES())S.room=L.best[0];else if(DT())S.dcase=L.best[0];else if(BK())S.cat=L.best[0];else S.scen=L.best[0]}}return true}
+  if(ST())return xmInput(pid,k,v);
   if(HT())return hInput(pid,k,v);
   if(SV())return sInput(pid,k,v);
   if(PK())return pInput(pid,k,v);
@@ -1272,7 +1284,7 @@ function input(pid,k,v){
   return true;
 }
 const has=(pid,k)=>S.inp[pid]&&S.inp[pid][k]!==undefined;
-function need(){if(HT())return hNeed();if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
+function need(){if(ST())return null;if(HT())return hNeed();if(SV())return sNeed();if(ES()||IM()||PK())return null;if(DT())return dNeed();if(CL())return cNeed();if(BK())return bNeed();const A=alive();switch(S.phase){
   case 'deal':return S.players.map(p=>[p.pid,'ready']);
   case 'crisis':return A.map(p=>[p.pid,'cv']);
   case 'team':return [[S.crisis.lead,'team']];
@@ -1280,6 +1292,7 @@ function need(){if(HT())return hNeed();if(SV())return sNeed();if(ES()||IM()||PK(
   case 'vote':return A.map(p=>[p.pid,'vote']);
   case 'night':return [...A.map(p=>[p.pid,'na']),...(S.nev!=null?A.map(p=>[p.pid,'ne']):[])];}return null}
 function auto(){
+  if(ST())return;
   if(HT())return hAuto();
   if(SV())return sAuto();
   if(PK())return pAuto();
@@ -1296,7 +1309,7 @@ function auto(){
   switch(S.phase){case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':S.crisis.team=S.inp[S.crisis.lead].team;setPhase('mission');break;
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
-function force(){if(HT())return hForce();if(SV())return sForce();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
+function force(){if(ST())return;if(HT())return hForce();if(SV())return sForce();if(PK())return pForce();if(IM())return iForce();if(ES())return eAdvance();if(DT())return S.phase==='accuse'?dFinish():dAdvance();if(CL())return cForce();if(BK())return bForce();switch(S.phase){
   case 'deal':setPhase('intro');break;case 'crisis':resolveChoice();break;
   case 'team':{const L=S.crisis.lead;const t=[L,...shuf(alive().map(p=>p.pid).filter(x=>x!==L))].slice(0,teamSize());S.crisis.team=t;setPhase('mission');break}
   case 'mission':resolveMission();break;case 'vote':resolveVote();break;case 'night':resolveNight();break}}
@@ -2666,7 +2679,8 @@ PIC.hdetkill=`<rect width="300" height="130" fill="#120b0c"/><rect x="34" y="12"
 PIC.hheist=`<rect width="300" height="130" fill="#0d0c08"/><circle cx="150" cy="62" r="50" fill="#2a2618" stroke="#6a5a2a" stroke-width="6"/><circle cx="150" cy="62" r="34" fill="#1d1a10" stroke="#8a7432" stroke-width="3"/><g stroke="#e8c25a" stroke-width="5" stroke-linecap="round"><path d="M150 40v44M128 62h44M135 47l30 30M165 47l-30 30"/></g><circle cx="150" cy="62" r="8" fill="#e8c25a"/><g stroke="#ff3040" stroke-width="1.6" opacity=".85"><path d="M0 104L300 86M0 118L300 100M0 90L300 120"/></g><g fill="#3e8a4a"><rect x="214" y="96" width="34" height="14" rx="2"/><rect x="222" y="86" width="34" height="14" rx="2"/></g><g fill="#e8c25a"><circle cx="58" cy="104" r="7"/><circle cx="70" cy="108" r="7"/><circle cx="62" cy="96" r="7"/></g>`;
 PIC.hd3d=`<rect width="300" height="150" fill="#0d0a08"/><image href="d3/dinner.jpg" x="0" y="0" width="300" height="150" preserveAspectRatio="xMidYMid slice"/>`;PIC.hdet3d=`<rect width="300" height="150" fill="#0d0a08"/><image href="d3/cover.jpg" x="0" y="0" width="300" height="150" preserveAspectRatio="xMidYMid slice"/>`;
 /* иллюстрации карточек главного экрана */
-const CVR={hmafia:'mafia',hsurv:'survive',bunker:'bunker',himp:'impostor',hnoir:'classic',hesc3d:'esc3d',hdetkill:'detkill',hheist:'heist',hcol:'colony',hpoker:'poker',hdet:'detective',hesc:'escape'};for(const k in CVR)PIC[k]=`<rect width="300" height="150" fill="#0b0b0d"/><image href="covers/${CVR[k]}.webp" x="0" y="0" width="300" height="150" preserveAspectRatio="xMidYMid slice"/>`;
+PIC.hsanta=`<rect width="300" height="150" fill="#140b0d"/><g fill="#fff" opacity=".7"><circle cx="30" cy="20" r="2"/><circle cx="80" cy="60" r="1.5"/><circle cx="260" cy="30" r="2"/><circle cx="220" cy="100" r="1.5"/><circle cx="50" cy="120" r="2"/><circle cx="280" cy="130" r="1.5"/><circle cx="120" cy="15" r="1.5"/></g><rect x="105" y="62" width="90" height="70" rx="6" fill="#c9343b"/><rect x="98" y="46" width="104" height="22" rx="5" fill="#e8424f"/><rect x="143" y="46" width="14" height="86" fill="#f2c94c"/><path d="M150 46c-18-26-42-14-30 0zM150 46c18-26 42-14 30 0z" fill="none" stroke="#f2c94c" stroke-width="7" stroke-linejoin="round"/><text x="150" y="146" fill="#ffd9db" font-size="11" text-anchor="middle" font-family="sans-serif" opacity=".8">кто кому дарит?</text>`;
+const CVR={hmafia:'mafia',hsurv:'survive',bunker:'bunker',himp:'impostor',hnoir:'classic',hesc3d:'esc3d',hdetkill:'detkill',hheist:'heist',hsanta:'santa',hcol:'colony',hpoker:'poker',hdet:'detective',hesc:'escape'};for(const k in CVR)PIC[k]=`<rect width="300" height="150" fill="#0b0b0d"/><image href="covers/${CVR[k]}.webp" x="0" y="0" width="300" height="150" preserveAspectRatio="xMidYMid slice"/>`;
 
 const dcStrip=(sel,act)=>`<div class="strip">${Object.values(DCASES).map(x=>`<button class="sc ${sel===x.id?'on':''}" style="--a:${x.acc};--b:${x.bg}" data-act="${act}" data-v="${x.id}"><span class="pic">${pic(x.pic)}</span><span class="tx"><small>Дело №${esc(x.no)}</small><h3>${esc(x.title)}</h3></span></button>`).join('')}</div>`;
 const dStatKey=()=>X3()?'x3_'+S.dcase:(S&&S.dcase&&S.dcase!=='quiet')?'det_'+S.dcase:'det';
@@ -3561,7 +3575,7 @@ function handlePeer(pr){let c=false,pl=P(pr.pid);const name=clean(pr.name).slice
   if(!pl){if(S.phase==='lobby'&&S.players.length<16&&!S.kicked.includes(pr.pid)){S.players.push({pid:pr.pid,name,alive:true});c=true;pl=P(pr.pid)}else return false}
   else if(S.phase==='lobby'&&pl.name!==name){pl.name=name;c=true}
   if(Array.isArray(pr.sp)){const ids=new Set(S.log.map(l=>l.i));for(const e of pr.sp.slice(-4)){if(e&&typeof e.i==='string'&&!ids.has(e.i)&&typeof e.t==='string'&&clean(e.t)){addLog({i:e.i,d:S.day,s:P(e.s)?e.s:pr.pid,by:pr.pid,t:clean(e.t).slice(0,280)});c=true}}}
-  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','xfind','xask','xlab','xcode','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd','he','ho','hp','hf','ha'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
+  if(pr.pk===S.pk&&pr.a&&typeof pr.a==='object'){for(const k of ['pa','rb','sv','mv','vn','tk','kl','rp','btn','sab','fix','iv','rdy','ans','hint','req','share','code','ivs','ivq','ive','xfind','xask','xlab','xcode','acc','dn','shot','ready','cv','team','ms','vote','na','go','ne','use','rv','oa','bv','act','ev','pl','up','nx','ex','st','dl','rd','he','ho','hp','hf','ha','xme','xset','xex','xopen','xrd','xmsg'])if(pr.a[k]!==undefined&&input(pr.pid,k,pr.a[k]))c=true}
   return c}
 function onRemote(d){if(!d||!d.gid)return;if(S&&S.gid===d.gid&&d.rev<S.rev)return;
   S=JSON.parse(JSON.stringify(d));ui.skew=(S.hostNow||Date.now())-Date.now();
@@ -3585,7 +3599,7 @@ async function createGame(){if(ui.page==='det3d'&&ui.x3case&&!x3Open(D3CASES[ui.
   ui.err='Создаю комнату…';render();let code,ok=false;
   for(let i=0;i<4&&!ok;i++){code=newCode();try{await hostOpen(code);ok=true}catch(e){if(e!=='unavailable-id'){ui.err='Не удалось создать комнату ('+e+'). Проверьте интернет.';return render()}}}
   if(!ok){ui.err='Не удалось создать комнату, попробуйте ещё раз';return render()}
-  S=newState(code,false);S.players=[{pid:me.pid,name:me.name,alive:true}];mode='net';isHost=true;ui.screen='game';ui.err='';net.code=code;
+  S=newState(code,false);if(S.mode==='snt')xmInit();S.players=[{pid:me.pid,name:me.name,alive:true}];mode='net';isHost=true;ui.screen='game';ui.err='';net.code=code;
   try{location.hash='g-'+code}catch(e){}wake();commit()}
 async function resumeHost(st){if(!hasPeer()){setTimeout(()=>resumeHost(st),500);return}
   ui.err='Восстанавливаю игру…';render();
@@ -3642,6 +3656,7 @@ const SND={ctx:null,on:LS.get('maf.snd',false),amb:null,tk:null,cur:null,nb:null
  tone(f,dur,vol,o={}){const c=this.ctx,t=c.currentTime+(o.at||0),os=c.createOscillator(),g=c.createGain();os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+dur*(o.bend||1));g.gain.setValueAtTime(0,c.currentTime);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);os.connect(g).connect(o.dest||c.destination);os.start(t);os.stop(t+dur+.05)},
  burst(dur,vol,o={}){const c=this.ctx,t=c.currentTime+(o.at||0),n=c.createBufferSource();n.buffer=this.nbuf();const bf=c.createBiquadFilter();bf.type=o.type||'bandpass';bf.frequency.setValueAtTime(o.f||1000,t);if(o.f2)bf.frequency.exponentialRampToValueAtTime(o.f2,t+dur);bf.Q.value=o.q||1;const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+(o.attack||.002));g.gain.exponentialRampToValueAtTime(.0001,t+dur);n.connect(bf).connect(g).connect(o.dest||c.destination);n.start(t,Math.random()*1.5);n.stop(t+dur+.05)},
  EV:{
+  jingle(s,d){const n=5+Math.floor(Math.random()*5);for(let k=0;k<n;k++){const a=k*.13+Math.random()*.04;s.burst(.05,.05,{type:'highpass',f:5200,at:a,dest:d});s.tone(2600+Math.random()*900,.16,.022,{at:a,dest:d});s.tone(3900+Math.random()*700,.12,.014,{at:a+.01,dest:d})}},
   drip(s,d){s.tone(1500+Math.random()*1200,.13,.06,{f2:850,dest:d})},
   knock(s,d){const n=2+Math.floor(Math.random()*2);for(let i=0;i<n;i++){s.burst(.12,.4,{type:'lowpass',f:240,at:i*.38,dest:d});s.tone(82,.16,.28,{at:i*.38,dest:d})}},
   knock3(s,d){[0,.4,.8,2,2.4,2.8].forEach(a=>{s.burst(.13,.45,{type:'lowpass',f:220,at:a,dest:d});s.tone(75,.17,.3,{at:a,dest:d})})},
@@ -3687,7 +3702,8 @@ const SND={ctx:null,on:LS.get('maf.snd',false),amb:null,tk:null,cur:null,nb:null
   clocks:{dr:44,nz:[400,.7,.035],tick:[[1000,2400],[750,3100],[1333,1800]],ev:[['chime',.035],['creak',.05]]},
   deep:{dr:30,nz:[180,.7,.12],ev:[['sonar',.14],['groan',.08],['drip',.2],['bubbles',.1],['knock3',.04]]},
   prison:{dr:45,nz:[300,.6,.03],surf:.18,ev:[['gull',.12],['clang',.06],['steps',.05],['keys',.04]]},
-  lounge:{pad:[130.8,164.8,196,246.9],nz:[600,.4,.02],ev:[['glass',.05]]}},
+  lounge:{pad:[130.8,164.8,196,246.9],nz:[600,.4,.02],ev:[['glass',.05]]},
+  xmas:{pad:[196,246.9,293.7,392],nz:[900,.5,.05],wind:1,ev:[['jingle',.09],['chime',.04]]}},
  start(id){this.stop();if(!this.on||!this.init())return;this.cur=id;const c=this.ctx,P=this.P[id]||{dr:50,nz:[500,.7,.07]},g=c.createGain(),eb=c.createGain(),nodes=[],ivs=[];
   g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.45,c.currentTime+3);g.connect(c.destination);eb.gain.value=1;eb.connect(c.destination);
   if(P.dr)[P.dr,P.dr*1.5,P.dr*2.01].forEach((f,i)=>{const o=c.createOscillator();o.frequency.value=f;const og=c.createGain();og.gain.value=[.14,.05,.025][i];o.connect(og).connect(g);o.start();nodes.push(o)});
@@ -3723,10 +3739,10 @@ function pSfx(){if(!S||!PK()||!S.po||!SND.on)return;const o=S.po,cur={g:S.gid,h:
   if(cur.l!==pv.l&&cur.ph==='hand'){let pl={};try{pl=JSON.parse(pv.l)||{}}catch(e){}const ch=Object.entries(o.last).find(([p,v])=>JSON.stringify(pl[p])!==JSON.stringify(v));if(ch){const t=ch[1].t;if(t==='check')SND.fx('check');else if(t==='fold')SND.fx('fold');else if(t==='allin')SND.fx('allin');else if(t==='call')SND.fx('chips',3);else if(t==='bet'||t==='raise')SND.fx('chips',5)}}
   if(cur.b>pv.b)setTimeout(()=>SND.fx('flip',cur.b-pv.b),450);
   if(cur.ph==='hand'&&cur.c===me.pid&&pv.c!==me.pid)setTimeout(()=>SND.fx('turn'),cur.b>pv.b?900:300)}
-function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=HT()?'noir':SV()?SVCAMP().amb:PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
+function ambient(){if(!SND.on)return;if(!S||S.phase==='lobby'){if(SND.cur)SND.stop();return}const id=ST()?'xmas':HT()?'noir':SV()?SVCAMP().amb:PK()?'lounge':IM()?'station':ES()?(ERR().amb||'hotel'):DT()?(DD().amb||'house'):CL()?'noir':BK()?BAMB[S.cat]:S.scen;if(SND.cur!==id)SND.start(id)}
 function phaseSound(){if(!S||!SND.on||ui.sndPk===S.pk)return;const first=ui.sndPk==null;ui.sndPk=S.pk;if(first)return;
   const ph=S.phase;if(PK()&&ph!=='end')return;if(SV()&&ph!=='end'){if(ph==='snight'){SND.sting('night');setTimeout(()=>SND.ev('knock3'),900)}else if(ph==='smorn')SND.sting(S.sv.mres&&S.sv.mres.deaths.length?'death':'morning');else if(ph!=='lobby')SND.sting('phase');return}if(DT()&&ph==='dnight'){SND.sting('night');setTimeout(()=>SND.ev(DD().nightSnd||'knock3'),900);return}if(ph==='night')SND.sting('night');else if(ph==='morning')SND.sting(S.res&&S.res.deaths&&S.res.deaths.length?'death':'morning');
-  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(HT()||SV()||BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
+  else if(ph==='vres')SND.sting(S.res&&S.res.pid?'death':'phase');else if(ph==='end'){const p=P(me.pid);const lost=(ST()||HT()||SV()||BK()||DT()||ES()||IM()||PK())?(p&&S.final&&!S.final.won[p.pid]):(!S.local&&p&&SIDE(p.role)!==S.win.side);SND.sting(lost?'lose':'win')}else if(ph!=='lobby')SND.sting('phase')}
 
 /* ---------- stats ---------- */
 function loadStats(){const st=LS.get('maf.stats',null)||{};if(!st.v){const old=st;const nw={v:2,gids:old.gids||[],m:{mafia:{p:old.p||{},g:old.g||[]},coop:{p:{},g:[]}}};LS.set('maf.stats',nw);return nw}return st}
@@ -4880,6 +4896,179 @@ function heistHome(g){return `<button class="btn ghost sm" data-act="page" data-
 function hShareText(){const F=S.final;return `Ограбление · ${HEND[F.end].t}\n${S.win.why}\n`+S.players.map(p=>`${p.name} (${HROLE[p.hr].n}${p.hid?', '+HHID[p.hid].n:''}) — ${F.pts[p.pid]||0} оч.`).join('\n')+'\n'+location.origin+location.pathname+'#heist'}
 
 
+/* ---------- Тайный Санта ---------- */
+const ST=()=>!!S&&S.mode==='snt';
+const XM_SHEET_DEFAULT='';
+const XMAL=[['Помощник Аяз Ата','🎅'],['Снежный Барс','🐆'],['Мандариновый Гном','🍊'],['Пряничный Человечек','🍪'],['Северный Олень','🦌'],['Хрустальная Снежинка','❄️'],['Полярная Сова','🦉'],['Шоколадный Эльф','🍫'],['Ледяной Ёжик','🦔'],['Звёздный Сурок','⭐'],['Тайный Снеговик','☃️'],['Медовый Баурсак','🍩'],['Серебряный Колокольчик','🔔'],['Сонный Пингвин','🐧'],['Огонёк Гирлянды','✨'],['Ворчливый Морж','🦭'],['Корица в Шарфе','🧣'],['Мятный Леденец','🍬'],['Ночная Ёлочка','🎄'],['Пушистый Корсак','🦊']];
+const xmAl=i=>XMAL[i%XMAL.length];
+const xmNorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-яәіңғүұқөһ0-9 ]/gi,' ').replace(/\s+/g,' ').trim();
+function xmInit(){S.xm=S.xm||{sheet:XM_SHEET_DEFAULT||LS.get('maf.santaSheet',''),budget:LS.get('maf.santaBudget',''),date:'',ex:[],me:{}};return S.xm}
+/* что видит конкретный игрок: только своего подопечного и анонимный чат */
+function xmVFor(pid){const x=S.xm||{},pr=x.pr||{};if(!x.pr)return null;
+  const my=pr[pid]?{to:pr[pid].to,id:pr[pid].id,al:pr[pid].al}:null;
+  const ie=Object.values(pr).find(e=>e.to===pid);const inn=ie?{id:ie.id,al:ie.al}:null;
+  const chat={};[my,inn].forEach(e=>{if(e)chat[e.id]=(x.chat||{})[e.id]||[]});
+  return {my,inn,chat}}
+function xmRedact(pid){if(!S||S.mode!=='snt'||!S.xm||!S.xm.pr||S.phase==='end')return S;
+  const xm={...S.xm,v:xmVFor(pid)};delete xm.pr;delete xm.chat;return {...S,xm}}
+const xmV=()=>{if(!S||!S.xm)return null;if(isHost||S.local)return xmVFor(me.pid);return S.xm.v||null};
+function xmDraw(){const x=S.xm,ids=S.players.map(p=>p.pid),n=ids.length;
+  const bad=(a,b)=>a===b||(x.ex||[]).some(([p,q])=>(p===a&&q===b)||(p===b&&q===a));
+  let best=null;
+  for(let t=0;t<30000;t++){const o=shuf(ids);let ok=true;for(let i=0;i<n;i++)if(bad(ids[i],o[i])){ok=false;break}if(!ok)continue;
+    /* стараемся избежать пар «друг другу» (А→Б и Б→А), если можно */
+    const mutual=ids.some((a,i)=>o[ids.indexOf(o[i])]===a);if(!mutual||n<3){best=o;break}if(!best)best=o}
+  if(!best)return null;const al=shuf(XMAL.map((_,i)=>i));const pr={};
+  ids.forEach((a,i)=>{pr[a]={to:best[i],id:rid(6),al:al[i%al.length]}});return pr}
+function xmStart(){const x=xmInit();const pr=xmDraw();if(!pr){ui.err='Не получается распределить с такими исключениями. Уберите одно-два исключения и попробуйте снова.';toast(ui.err);return false}
+  x.pr=pr;x.chat={};x.seen={};x.ready={};x.at=Date.now();S.day=0;S.log=[];S.chron=[];S.priv={};S.win=null;S.final=null;
+  chron('Тайный Санта: жеребьёвка, участников '+S.players.length);setPhase('xgame');return true}
+function startSanta(){if(!xmStart())return;}
+function xmInput(pid,k,v){const p=P(pid);if(!p)return false;const x=xmInit(),host=pid===S.hostPid||S.local;
+  if(k==='xme'){if(S.phase!=='lobby'||typeof v!=='string')return false;v=clean(v).slice(0,60);if(x.me[pid]===v)return false;x.me={...x.me,[pid]:v};return true}
+  if(k==='xset'){if(!host||S.phase!=='lobby'||!v||typeof v!=='object')return false;const nv={sheet:String(v.sheet||'').trim().slice(0,400),budget:clean(v.budget).slice(0,40),date:clean(v.date).slice(0,40)};
+    if(nv.sheet===x.sheet&&nv.budget===x.budget&&nv.date===x.date)return false;Object.assign(x,nv);return true}
+  if(k==='xex'){if(!host||S.phase!=='lobby'||!Array.isArray(v)||v.length!==2)return false;const [a,b]=v;if(a===b||!P(a)||!P(b))return false;
+    const i=(x.ex||[]).findIndex(([p,q])=>(p===a&&q===b)||(p===b&&q===a));x.ex=[...(x.ex||[])];if(i>=0)x.ex.splice(i,1);else x.ex.push([a,b]);return true}
+  if(!x.pr||S.phase!=='xgame')return false;
+  if(k==='xopen'){if(x.seen[pid])return false;x.seen[pid]=true;return true}
+  if(k==='xrd'){const b=!!v;if(!!x.ready[pid]===b)return false;x.ready={...x.ready,[pid]:b};return true}
+  if(k==='xmsg'){if(!Array.isArray(v))return false;const my=x.pr[pid],ie=Object.values(x.pr).find(e=>e.to===pid);let ch=false;
+    for(const m of v.slice(-8)){if(!m||typeof m.i!=='string'||typeof m.t!=='string')continue;const t=clean(m.t).slice(0,400);if(!t)continue;
+      const f=my&&m.id===my.id?'s':ie&&m.id===ie.id?'g':null;if(!f)continue;const L=x.chat[m.id]=x.chat[m.id]||[];if(L.some(q=>q.i===m.i))continue;L.push({i:m.i,f,t,at:Date.now()});if(L.length>200)L.splice(0,L.length-200);ch=true}
+    return ch}
+  return false}
+function xmReveal(){const x=S.xm;S.win={side:'town',why:'Санты раскрыты'};const won={},goals={},pts={};S.players.forEach(p=>{won[p.pid]=true;goals[p.pid]=!!x.ready[p.pid];pts[p.pid]=0});S.final={won,goals,pts,awards:[]};chron('Санты раскрыты');setPhase('end')}
+
+/* ---------- таблица с виш-листами ---------- */
+const xmSh={};
+function xmSheetSrc(u){u=String(u||'').trim();if(!u)return null;
+  const gid=(u.match(/[#&?]gid=(\d+)/)||[])[1]||'';
+  const pub=u.match(/\/spreadsheets\/d\/e\/([\w-]+)/);if(pub)return {csv:`https://docs.google.com/spreadsheets/d/e/${pub[1]}/pub?output=csv${gid?'&gid='+gid:''}`};
+  const m=u.match(/\/spreadsheets\/d\/([\w-]{20,})/)||u.match(/^([\w-]{30,})$/);if(!m)return null;const id=m[1];
+  return {csv:`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv${gid?'&gid='+gid:''}`,js:`https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json${gid?'&gid='+gid:''}`}}
+function xmCsv(t){const R=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);R.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);R.push(row)}return R}
+function xmJsonp(url){return new Promise((res,rej)=>{const cb='__xm'+rid(6);const s=document.createElement('script');const to=setTimeout(()=>{fin();rej('timeout')},12000);
+  function fin(){clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove()}
+  window[cb]=d=>{fin();try{if(d.status==='error')return rej('closed');const T=d.table;const head=T.cols.map(c=>c.label||'');const rows=T.rows.map(r=>(r.c||[]).map(c=>c?(c.f!=null?String(c.f):c.v!=null?String(c.v):''):''));res([head,...rows])}catch(e){rej('parse')}};
+  s.onerror=()=>{fin();rej('net')};s.src=url+'&tqx=out:json;responseHandler:'+cb;document.head.appendChild(s)})}
+const XM_SKIP=/^(отметка времени|timestamp|время|дата заполнения|адрес электронной почты|email|e-mail|почта)$/i;
+function xmParse(R){R=R.filter(r=>r.some(c=>String(c).trim()));if(!R.length)return {head:[],rows:[]};
+  let head=R[0].map(h=>String(h).trim());let body=R.slice(1);
+  /* если заголовка нет (первая строка похожа на данные) — придумываем подписи */
+  if(head.every(h=>!h)){head=head.map((_,i)=>i?'Пожелание '+i:'Имя')}
+  let ni=head.findIndex(h=>/(^|\s)(имя|фио|name|участник|кто ты|как тебя|ник)/i.test(h)&&!XM_SKIP.test(h));
+  if(ni<0)ni=head.findIndex(h=>!XM_SKIP.test(h));if(ni<0)ni=0;
+  const cols=head.map((h,i)=>i).filter(i=>i!==ni&&!XM_SKIP.test(head[i]));
+  const by=new Map();for(const r of body){const name=clean(r[ni]||'');if(!name)continue;by.set(xmNorm(name),{name,f:cols.map(i=>[head[i]||'Пожелание',String(r[i]??'').trim()]).filter(([,v])=>v)})}
+  return {head,ni,rows:[...by.values()]}}
+async function xmLoad(url,force){const k=String(url||'').trim();if(!k)return;const st=xmSh[k];if(st&&(st.loading||(!force&&(st.rows||st.err)&&Date.now()-st.at<120000)))return;
+  const src=xmSheetSrc(k);if(!src){xmSh[k]={err:'Не похоже на ссылку на Google Таблицу. Скопируйте адрес из строки браузера.',at:Date.now()};setTimeout(render,0);return}
+  xmSh[k]={...(st||{}),loading:true};await Promise.resolve();setTimeout(render,0);let R=null,err='';
+  try{const r=await fetch(src.csv,{cache:'no-store'});if(!r.ok)throw r.status;const t=await r.text();if(/^\s*</.test(t))throw 'html';R=xmCsv(t)}catch(e){err=String(e)}
+  if(!R&&src.js){try{R=await xmJsonp(src.js)}catch(e){err=String(e)}}
+  if(!R){xmSh[k]={err:'Не получилось открыть таблицу. В Google Таблицах нажмите «Настройки доступа» и выберите «Все, у кого есть ссылка — читатель».',at:Date.now()};render();return}
+  const P_=xmParse(R);xmSh[k]={rows:P_.rows,head:P_.head,at:Date.now()};render()}
+function xmFind(url,name,alt){const st=xmSh[String(url||'').trim()];if(!st||!st.rows)return null;const n=xmNorm(name),a=xmNorm(alt);
+  return st.rows.find(r=>xmNorm(r.name)===n)||(a&&st.rows.find(r=>xmNorm(r.name)===a))||st.rows.find(r=>n&&xmNorm(r.name).split(' ')[0]===n.split(' ')[0])||(a&&st.rows.find(r=>xmNorm(r.name).split(' ')[0]===a.split(' ')[0]))||null}
+const xmLink=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,45)+'…':u}</a>`);
+function xmWish(url,name,alt){if(!url)return `<p class="small mute">Таблицу с виш-листами ещё не подключили. Спросите подопечного анонимно в чате ниже, о чём он мечтает.</p>`;
+  const st=xmSh[String(url).trim()];if(!st||st.loading)return `<p class="small mute">Загружаю виш-лист…</p>`;
+  if(st.err)return `<p class="small" style="color:#ff8a90">${esc(st.err)}</p><button class="btn sm ghost" data-act="xreload">Попробовать ещё раз</button>`;
+  const r=xmFind(url,name,alt);if(!r)return `<p class="small">В таблице пока нет строки для «${esc(name)}». Может, ещё не заполнил(а) — загляните позже или спросите анонимно в чате.</p><button class="btn sm ghost" data-act="xreload">Обновить</button>`;
+  return `${r.f.length?r.f.map(([h,v])=>`<div class="xmw"><span class="tiny mute">${esc(h)}</span><p>${xmLink(v)}</p></div>`).join(''):'<p class="small mute">Строка есть, но пожелания пустые.</p>'}<button class="btn sm ghost" data-act="xreload" style="margin-top:6px">Обновить виш-лист</button>`}
+
+/* ---------- сохранение результата на телефоне ---------- */
+function xmSaveMine(){const v=xmV();if(!S||!v||!v.my)return;const k=S.gid+v.my.to;if(ui.xmSaved===k)return;ui.xmSaved=k;const x=S.xm,[an,ae]=xmAl(v.my.al);
+  const L=LS.get('maf.santa',[]).filter(e=>e.gid!==S.gid);L.unshift({gid:S.gid,code:S.code,to:nm(v.my.to),toSheet:(x.me||{})[v.my.to]||'',al:an,ae,sheet:x.sheet||'',budget:x.budget||'',date:x.date||'',at:Date.now()});LS.set('maf.santa',L.slice(0,5))}
+
+/* ---------- экраны ---------- */
+function xmTop(){const x=S.xm||{},g=GAMES.santa,n=S.players.length;
+  let t=`<div class="top"><div class="t1"><b>${esc(g.t)}</b><span class="small mute">${S.phase==='end'?'Санты раскрыты':'Жеребьёвка проведена'}</span>${toggles()}</div>`;
+  if(x.pr||x.seen)t+=`<div class="inv sres"><span class="chip">Открыли <b>${Object.keys(x.seen||{}).length}/${n}</b></span><span class="chip acc">Подарки готовы <b>${Object.values(x.ready||{}).filter(Boolean).length}/${n}</b></span>${x.budget?`<span class="chip">Бюджет <b>${esc(x.budget)}</b></span>`:''}${x.date?`<span class="chip">Обмен <b>${esc(x.date)}</b></span>`:''}</div>`;
+  return t+'</div>'}
+function xmChat(id,role,al){const v=xmV(),L=((v&&v.chat)||{})[id]||[];const mine=role;const pend=(ui.xmPend||[]).filter(m=>m.id===id&&!L.some(q=>q.i===m.i));
+  const [an,ae]=xmAl(al);const who=f=>f===mine?'Вы':role==='s'?(v&&v.my?nm(v.my.to):'Подопечный'):`${ae} ${an}`;
+  const k='xm_'+role;
+  return `<div class="xmchat">${L.length||pend.length?[...L,...pend.map(m=>({...m,f:mine,p:1}))].map(m=>`<div class="xmmsg ${m.f===mine?'me':''}"><span class="tiny mute">${esc(who(m.f))}${m.p?' · отправляется…':''}</span><p>${xmLink(m.t)}</p></div>`).join(''):`<p class="tiny mute">${role==='s'?'Сообщений пока нет. Подопечный увидит вас только как «'+esc(an)+'».':'Сообщений пока нет. Ваш Санта может написать первым.'}</p>`}</div>
+  <div class="row" style="gap:6px;margin-top:6px"><textarea id="${k}" data-bind="${k}" rows="2" maxlength="400" placeholder="${role==='s'?'Например: какой у тебя размер?':'Ответить Санте…'}" style="flex:1 1 200px">${esc(ui[k]||'')}</textarea><button class="btn sm pri" data-act="xsend" data-v="${role}">Отправить</button></div>`}
+function xmGiftBox(){return `<div class="xmbox"><button class="xmgift" data-act="xopen" aria-label="Открыть подарок">🎁</button><p><b>Ваш подопечный внутри</b></p><p class="small mute">Убедитесь, что никто не смотрит в ваш телефон, и нажмите на коробку.</p></div>`}
+function xmCard(vp,big){const v=xmV(),x=S.xm||{};if(!v||!v.my)return '';const [an,ae]=xmAl(v.my.al);
+  return `<div class="box acc ${big?'xmpop':''}"><div class="lbl">Вы — тайный Санта для</div><div class="xmname">${esc(nm(v.my.to))}</div>
+  <p class="small">Ваше тайное имя: <b>${ae} ${esc(an)}</b>. Так вас видит подопечный в чате, и так можно подписать подарок.</p>
+  ${x.budget||x.date?`<p class="small mute">${x.budget?'Бюджет: '+esc(x.budget)+'. ':''}${x.date?'Обмен подарками: '+esc(x.date)+'.':''}</p>`:''}
+  <p class="tiny mute">Никому не показывайте этот экран. Результат сохранён на этом телефоне: его можно открыть позже на странице «Тайного Санты», даже без комнаты.</p></div>`}
+function xmPhase(vp){const x=S.xm||{},v=xmV(),p=P(vp),ph=S.phase;let out='';
+  if(ph==='xgame'){if(!p||!v||!v.my)return out+'<div class="box"><p>Жеребьёвка прошла без вас. Попросите создателя начать заново, чтобы вас добавить.</p></div>';
+    const opened=!!(x.seen||{})[vp];
+    if(!opened)return out+xmGiftBox();
+    xmSaveMine();if(x.sheet)xmLoad(x.sheet);
+    const toSheet=(x.me||{})[v.my.to];const [ian,iae]=v.inn?xmAl(v.inn.al):['',''];const rd=!!(x.ready||{})[vp];
+    out+=xmCard(vp,ui.xmJust===S.gid);
+    out+=`<div class="box"><div class="lbl">Виш-лист: ${esc(nm(v.my.to))}</div>${xmWish(x.sheet,toSheet||nm(v.my.to),nm(v.my.to))}</div>`;
+    out+=`<div class="box"><div class="lbl">Подарок</div><button class="opt ${rd?'on':''}" data-act="xrd"><b>${rd?'✓ Подарок готов':'Отметить: подарок готов'}</b><span class="tiny mute" style="display:block">Все видят только общее число готовых подарков, без имён.</span></button></div>`;
+    out+=`<div class="box"><div class="lbl">Анонимно спросить: ${esc(nm(v.my.to))}</div>${xmChat(v.my.id,'s',v.my.al)}</div>`;
+    if(v.inn)out+=`<div class="box"><div class="lbl">Ваш Санта: ${iae} ${esc(ian)}</div><p class="tiny mute">Кто это — узнаете в день обмена. Можно ответить на вопросы или дать подсказку.</p>${xmChat(v.inn.id,'g',v.inn.al)}</div>`;
+    return out}
+  if(ph==='end'){const pr=x.pr||{};const seen=new Set(),chains=[];
+    for(const a of S.players.map(p=>p.pid)){if(seen.has(a)||!pr[a])continue;const c=[];let cur=a;while(cur&&!seen.has(cur)&&pr[cur]){seen.add(cur);c.push(cur);cur=pr[cur].to}chains.push(c)}
+    return out+`<div class="win town"><h1>Санты раскрыты 🎄</h1><p>Кто кому дарил, вся цепочка целиком.</p></div>
+    <div class="box"><div class="lbl">Кто чей Санта</div>${chains.map(c=>c.map(a=>{const [an,ae]=xmAl(pr[a].al);return `<div class="pl"><span class="av">${ae}</span><span class="nm"><b>${esc(nm(a))}</b><span class="tiny mute">${esc(an)} · дарит → ${esc(nm(pr[a].to))}${(x.ready||{})[a]?' · подарок был готов':''}</span></span></div>`}).join('')).join('<div class="sep"></div>')}</div>
+    <div class="row"><button class="btn" data-act="sharecard">Поделиться</button></div>`}
+  return out}
+function xmDossier(){const x=S.xm||{};return `<div class="box"><div class="lbl">Участники</div>${S.players.map(p=>`<div class="pl"><span class="av">${esc(p.name.slice(0,1).toUpperCase())}</span><span class="nm"><b>${esc(p.name)}</b><span class="tiny mute">${(x.seen||{})[p.pid]?'открыл(а) подарок':'ещё не открыл(а)'}${(x.me||{})[p.pid]?' · в таблице: '+esc(x.me[p.pid]):''}</span></span></div>`).join('')}</div>
+  ${x.ex&&x.ex.length?`<div class="box"><div class="lbl">Не дарят друг другу</div>${x.ex.map(([a,b])=>`<p class="small">${esc(nm(a))} и ${esc(nm(b))}</p>`).join('')}</div>`:''}
+  <div class="box"><div class="lbl">Хроника</div>${S.chron.map(c=>`<p class="small">${esc(c.t)}</p>`).join('')}</div>`}
+function xmRules(){return `<details class="box"><summary>Как это работает</summary><ul class="rules small">
+<li>Все заходят в комнату по коду или QR, каждый со своего телефона. От 3 человек.</li>
+<li>Создатель вставляет ссылку на Google Таблицу с виш-листами (доступ «Все, у кого есть ссылка — читатель»). В таблице нужна колонка с именем, остальные колонки считаются пожеланиями. Подходит и таблица ответов Google Формы.</li>
+<li>Каждый отмечает, какая строка таблицы его. Создатель может задать бюджет, дату обмена и пары, которые не дарят друг другу (например, супруги).</li>
+<li>Жеребьёвка: каждому выпадает подопечный, никто не дарит сам себе. Каждый Санта получает тайное имя-персонажа.</li>
+<li>Открыв коробку, вы видите, кому дарите, и его виш-лист из таблицы. Чужие пары не видны никому.</li>
+<li>Через анонимный чат можно спросить подопечного о размере или любимом цвете: он видит только ваше тайное имя.</li>
+<li>Результат сохраняется на телефоне. В день обмена создатель нажимает «Раскрыть Сант», и все видят цепочку целиком.</li></ul></details>`}
+function xmBar(){const ph=S.phase;let lab='',btn='';const x=S.xm||{},n=S.players.length;
+  if(ph==='xgame'){lab=`<b>Тайный Санта</b>Открыли ${Object.keys(x.seen||{}).length}/${n} · подарки готовы ${Object.values(x.ready||{}).filter(Boolean).length}/${n}`;
+    if(isHost)btn=ui.xmRev?`<button class="btn sm pri" data-act="xreveal">Точно раскрыть?</button><button class="btn sm ghost" data-act="xrevno">Нет</button>`:`<button class="btn sm" data-act="xrevask">Раскрыть Сант</button>`}
+  return `<div class="hostbar"><div class="in"><div class="lab">${lab}</div>${btn}</div></div>`}
+function xmLobby(){const host=isHost||S.local,x=host?xmInit():(S.xm||{}),v=x.sheet?xmSh[x.sheet.trim()]:null;if(x.sheet)xmLoad(x.sheet);
+  const sb=ui.xmSheet??x.sheet,bb=ui.xmBudget??x.budget,db=ui.xmDate??x.date;
+  let h=`<div class="box"><div class="lbl">Таблица с виш-листами</div>`;
+  if(host)h+=`<input id="xmSheet" data-bind="xmSheet" value="${esc(sb)}" placeholder="Ссылка на Google Таблицу" autocomplete="off" style="margin-bottom:6px">
+    <div class="row" style="gap:6px"><input id="xmBudget" data-bind="xmBudget" value="${esc(bb)}" placeholder="Бюджет, например 10 000 ₸" autocomplete="off" style="flex:1 1 140px"><input id="xmDate" data-bind="xmDate" value="${esc(db)}" placeholder="Дата обмена, например 30 декабря" autocomplete="off" style="flex:1 1 140px"></div>
+    <button class="btn sm pri" data-act="xset" style="margin-top:6px">Сохранить</button><p class="tiny mute">Доступ к таблице: «Все, у кого есть ссылка — читатель». Колонка с именем + любые колонки с пожеланиями.</p>`;
+  else h+=x.sheet?`<p class="small">Таблица подключена.</p>`:`<p class="small mute">Создатель ещё не вставил ссылку на таблицу.</p>`;
+  if(!host&&(x.budget||x.date))h+=`<p class="small">${x.budget?'Бюджет: <b>'+esc(x.budget)+'</b>. ':''}${x.date?'Обмен: <b>'+esc(x.date)+'</b>.':''}</p>`;
+  if(x.sheet)h+=!v||v.loading?'<p class="small mute">Читаю таблицу…</p>':v.err?`<p class="small" style="color:#ff8a90">${esc(v.err)}</p><button class="btn sm ghost" data-act="xreload">Ещё раз</button>`:`<p class="small">В таблице ${v.rows.length} ${v.rows.length%10===1&&v.rows.length%100!==11?'человек':'человек'} с виш-листами. <button class="btn sm ghost" data-act="xreload">Обновить</button></p>`;
+  h+='</div>';
+  if(x.sheet&&v&&v.rows&&P(me.pid)){const mine=(x.me||{})[me.pid]||'';
+    if(!mine&&ui.xmAuto!==S.gid){const r=xmFind(x.sheet,me.name);if(r){ui.xmAuto=S.gid;setTimeout(()=>send('xme',r.name,me.pid),0)}}
+    h+=`<div class="box"><div class="lbl">Какая строка таблицы ваша?</div><p class="tiny mute">По ней ваш Санта увидит ваш виш-лист.</p><div class="row" style="gap:6px;flex-wrap:wrap">${v.rows.map(r=>`<button class="btn sm ${mine===r.name?'pri':'ghost'}" data-act="xme" data-v="${esc(r.name)}">${esc(r.name)}</button>`).join('')}</div>${mine?`<p class="small" style="margin-top:6px">Вы: <b>${esc(mine)}</b></p>`:'<p class="small" style="margin-top:6px;color:#ff8a90">Выберите себя. Если вас нет в списке — заполните таблицу и нажмите «Обновить».</p>'}</div>`}
+  if(x.sheet&&v&&v.rows){const miss=S.players.filter(p=>!(x.me||{})[p.pid]).map(p=>p.name);if(miss.length)h+=`<p class="tiny mute">Ещё не выбрали строку: ${esc(miss.join(', '))}. Можно начинать и так: игра поищет по имени.</p>`}
+  if(host&&S.players.length>=2){const a=ui.xmA;h+=`<div class="box"><div class="lbl">Не дарят друг другу (необязательно)</div><p class="tiny mute">Нажмите на двух человек, например супругов. Нажмите на пару ещё раз, чтобы убрать.</p><div class="row" style="gap:6px;flex-wrap:wrap">${S.players.map(p=>`<button class="btn sm ${a===p.pid?'pri':'ghost'}" data-act="xexp" data-v="${esc(p.pid)}">${esc(p.name)}</button>`).join('')}</div>${(x.ex||[]).map(([p,q])=>`<div class="row" style="gap:6px;margin-top:6px"><span class="small" style="flex:1">${esc(nm(p))} и ${esc(nm(q))}</span><button class="btn sm ghost" data-act="xexdel" data-v="${esc(p+'|'+q)}">Убрать</button></div>`).join('')}</div>`}
+  else if((x.ex||[]).length)h+=`<div class="box"><div class="lbl">Не дарят друг другу</div>${x.ex.map(([p,q])=>`<p class="small">${esc(nm(p))} и ${esc(nm(q))}</p>`).join('')}</div>`;
+  return h}
+function xmSaved(){const L=LS.get('maf.santa',[]);if(!L.length)return '';return L.map((e,i)=>{if(i===0&&e.sheet)xmLoad(e.sheet);const op=ui.xmOpen===e.gid;if(op&&e.sheet)xmLoad(e.sheet);
+  return `<div class="box acc"><div class="lbl">Ваш подопечный · ${new Date(e.at).toLocaleDateString('ru-RU')}</div><div class="xmname">${esc(e.to)}</div><p class="small">Ваше тайное имя: <b>${e.ae||''} ${esc(e.al)}</b>${e.budget?' · бюджет '+esc(e.budget):''}${e.date?' · обмен '+esc(e.date):''}</p>
+  ${op?`<div class="box" style="margin:8px 0 0">${xmWish(e.sheet,e.toSheet||e.to,e.to)}</div>`:`<div class="row" style="gap:6px"><button class="btn sm" data-act="xsvopen" data-v="${esc(e.gid)}">Показать виш-лист</button><button class="btn sm ghost" data-act="xsvroom" data-v="${esc(e.code)}">Вернуться в комнату</button></div>`}</div>`}).join('')}
+function santaHome(g){return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
+  <div class="hero"><h1><span>Тайный Санта</span></h1><p class="mute">${esc(g.d)} От ${g.min} человек.</p></div>
+  ${xmSaved()}
+  <div class="box" id="enter"><div class="lbl">Ваше имя</div><input id="nm" maxlength="20" placeholder="Как в таблице с виш-листами" value="${esc(me.name)}" autocomplete="off">
+  ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
+  <div class="sep"></div><div class="row"><button class="btn pri" data-act="create">Создать жеребьёвку</button></div>
+  <div class="row" style="margin-top:10px"><input id="code" maxlength="8" placeholder="Код комнаты" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn" data-act="join">Войти</button></div>
+  <p class="tiny mute">Каждый со своего телефона: свой подопечный виден только вам. Можно собраться не в одной комнате, а по ссылке: главное, чтобы у создателя была открыта страница.</p></div>${xmRules()}`}
+function xmShareText(){return `Тайный Санта 🎄\n`+S.players.map(p=>{const e=(S.xm.pr||{})[p.pid];return e?`${p.name} → ${nm(e.to)} (${xmAl(e.al)[0]})`:''}).filter(Boolean).join('\n')+'\n'+location.origin+location.pathname+'#santa'}
+let xmMyMsgs=[];
+function xmSend(role){const v=xmV();if(!v)return;const k='xm_'+role,t=clean(ui[k]||'').slice(0,400);if(!t)return;const e=role==='s'?v.my:v.inn;if(!e)return;
+  const m={i:rid(6),id:e.id,t};ui[k]='';
+  if(isHost||S.local){if(xmInput(me.pid,'xmsg',[m]))commit();return}
+  xmMyMsgs=[...xmMyMsgs,m].slice(-8);ui.xmPend=[...(ui.xmPend||[]),m].slice(-8);send('xmsg',xmMyMsgs,me.pid)}
+
 /* ---------- Детектив 3D: экран и связь со сценой ---------- */
 let X3C=null,X3L=false,X3K='';const x3pos={};
 function x3Players(){return S.players.map((p,i)=>({pid:p.pid,name:p.name,model:X3_MODELS[i%X3_MODELS.length]}))}
@@ -4946,6 +5135,7 @@ function x3Home(g){const C=DD();return `<button class="btn ghost sm" data-act="p
 /* ---------- версия и обновления ---------- */
 setInterval(()=>{if(!S&&(ui.page==='det3d'||ui.page==='hub')&&(x3Soon()||Object.values(GAMES).some(g=>g.rel&&Date.now()<g.rel))&&!(document.activeElement||document.body).matches('input,textarea'))render()},30000);
 const CHANGELOG=[
+ {v:'3.24',d:'12.12.2026',t:'Новая игра: Тайный Санта',i:['«Тайный Санта» на главной: новогодняя жеребьёвка подарков, каждый со своего телефона, от 3 человек.','Каждому выпадает свой подопечный и тайное имя-персонаж (Помощник Аяз Ата, Мандариновый Гном, Пушистый Корсак…). Чужие пары не видит никто.','Виш-листы подтягиваются из Google Таблицы: создатель вставляет ссылку, каждый отмечает свою строку, Санта видит пожелания своего подопечного.','Бюджет, дата обмена и пары, которые не дарят друг другу (например, супруги).','Анонимный чат: можно спросить подопечного о размере или цвете, он видит только ваше тайное имя. Отметка «подарок готов».','Результат сохраняется на телефоне, а в день обмена создатель раскрывает всю цепочку Сант.']},
  {v:'3.23',d:'08.12.2026',t:'Ограбление на обновлении',i:['«Ограбление» временно закрыто: доводим режим. Карточка в меню пока недоступна.']},
  {v:'3.22',d:'08.12.2026',t:'Ограбление для двоих и троих',i:['«Ограбление» теперь можно запускать от двух человек: роли, секреты и скрытые задания подстроены под маленькую команду.','Личное предложение в четвёртой главе приходит уже при троих игроках.']},
  {v:'3.21',d:'08.12.2026',t:'Новая игра: Ограбление',i:['«Ограбление» вышло: текстовый криминальный триллер на 4–8 человек, 30–60 минут, каждый со своего телефона.','У каждого роль со способностью, личный секрет и тайное задание. Пять глав: общие события с голосованием и личные сообщения, которые приходят не всем.','Предатель есть не всегда: скрытые роли (информатор, двойной агент), предложения полиции и сделки раздаются случайно. Тайные поступки оставляют следы, которые видит вся команда.','В финале все тайно голосуют, что делать с добычей и кого подозревать. После партии игра раскрывает все роли и объясняет, какие решения привели к концовке (всего семь вариантов).']},
@@ -4993,7 +5183,7 @@ function verModal(){if(!ui.vOpen)return '';return `<div class="vmodal"><div clas
   <p class="tiny mute" style="margin-top:12px">С каждым обновлением номер версии растёт, а здесь появляется список изменений.</p></div></div>`}
 
 /* ---------- share card ---------- */
-async function shareCard(){if(!S||!S.win)return;if(PK()||IM()||SV()||HT()){const txt=HT()?hShareText():PK()?pShareText():SV()?sShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+async function shareCard(){if(!S||!S.win)return;if(PK()||IM()||SV()||HT()||ST()){const txt=ST()?xmShareText():HT()?hShareText():PK()?pShareText():SV()?sShareText():iShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(ES()){const txt=eShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(DT()){const txt=dShareText();try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(CL()){const F=S.final;const txt=`Мафия: Классика\n${S.win.side==='town'?'Город победил':S.win.side==='man'?'Маньяк победил':'Мафия победила'}\n`+S.players.map(p=>`${p.name} — ${CROLE[p.role].n} (${F.pts[p.pid]||0} оч.)`).join('\n')+'\n'+location.origin+location.pathname+'#classic';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}if(BK()){const F=S.final,c=bcat();const txt=`Бункер · ${c.title}\n${({both:'Выжили все',in:'Бункер выжил',out:'Выжили снаружи',none:'Никто не выжил'})[S.win.side]}\nВ бункере: ${inside().map(p=>p.name+' ('+p.cards.prof.t.split(',')[0]+')').join(', ')}\nСнаружи: ${outside().map(p=>p.name).join(', ')||'—'}\n`+S.players.map(p=>p.name+': '+(F.pts[p.pid]||0)+' оч.').join('\n')+'\n'+location.origin+location.pathname+'#bunker';try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);toast('Итоги скопированы')}catch(e){toast('Не получилось поделиться')}return}const s=sc(),F=S.final||{pts:{},awards:[]},W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle=s.bg;x.fillRect(0,0,W,H);const gr=x.createRadialGradient(W/2,0,50,W/2,0,900);gr.addColorStop(0,s.acc+'55');gr.addColorStop(1,'transparent');x.fillStyle=gr;x.fillRect(0,0,W,H);
   x.fillStyle=s.acc;x.font='bold 44px Manrope, sans-serif';x.fillText((COOP()?'ВЫЖИВАНИЕ':'МАФИЯ: ВЫЖИВАНИЕ')+' · '+s.title.toUpperCase(),70,110);
   const t=COOP()?(S.win.side==='town'?'Мы выжили':'Группа не выжила'):S.win.side==='town'?'Выжившие победили':S.win.side==='man'?'Маньяк победил':s.roles.maf.pl+' победили';
@@ -5017,7 +5207,7 @@ function render(){if(S&&S.svNote&&S.phase!=='lobby'&&ui.svSeen!==S.gid){ui.svSee
   const app=$('#app');if(!app)return;
   if(pDown){pPend=true;return}
   const a=document.activeElement,fid=a&&a.id,ss=a&&a.selectionStart;
-  const s=(HT()||(!S&&ui.page==='heist'))?GAMES.heist:SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(X3()||(!S&&ui.page==='det3d'))?GAMES.det3d:(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
+  const s=(ST()||(!S&&ui.page==='santa'))?GAMES.santa:(HT()||(!S&&ui.page==='heist'))?GAMES.heist:SV()?SVCAMP():(!S&&ui.page==='survive')?(SVC[ui.camp]||SVC.zone):(PK()||(!S&&ui.page==='poker'))?GAMES.poker:(IM()||(!S&&ui.page==='impostor'))?GAMES.impostor:(ES()||(!S&&ui.page==='escape'))?ERR():(X3()||(!S&&ui.page==='det3d'))?GAMES.det3d:(DT()||(!S&&ui.page==='detective'))?GAMES.detective:(CL()||(!S&&ui.page==='classic'))?GAMES.classic:(BK()||(!S&&ui.page==='bunker'))?bcat():sc();const hubAcc=!S&&ui.page==='hub';document.body.style.setProperty('--acc',hubAcc?'#b5d94a':s.acc);document.body.style.setProperty('--sbg',hubAcc?'#0d0f14':s.bg);setTitle();
   let h;
   if(!S)h=homeView();else if(S.phase==='lobby')h=lobbyView();else h=X3()?xView():gameView();
   document.body.classList.toggle('night',!!S&&S.phase==='night');
@@ -5059,13 +5249,13 @@ function bunkerHome(g){return `<button class="btn ghost sm" data-act="page" data
   <details class="box"><summary>Статистика: Бункер</summary>${statsHtml('bunker')}</details>${bRules()}`}
 function hubView(){
   return `${vSeen()?'':`<button class="vbanner" data-act="vopen"><b>Обновление ${VERSION}</b> · ${esc(CHANGELOG[0].t)} <span>Что нового →</span></button>`}<div class="hero"><h1 class="brand"><img src="icon.svg" alt="" width="56" height="56">${esc(SITE)}</h1><p class="mute">Игры для компании в одной комнате. Каждый играет со своего телефона, без регистрации и без ведущего.</p></div>
-  <div class="games">${['classic','mafia','survive','detective','det3d','bunker','escape','impostor','poker','colony','esc3d','detkill','heist'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${k==='det3d'&&x3Soon()?`<span class="x3hub" title="${esc(X3TIP)}">🔒 Новое дело «${esc(x3Soon().title)}» — в субботу, 5 декабря, в 20:00 · ${x3Left(x3Soon())}<i>${esc(X3TIP)}</i></span>`:''}${g.soon?`${g.rel&&Date.now()<g.rel?`<span class="x3hub">🔒 Выйдет ${new Date(g.rel).getUTCDate()} декабря, в 20:00 · ${x3Left(g)}</span>`:''}<span class="chip" style="margin-top:8px">${g.upd?'На обновлении':'Скоро'}</span>`:`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
+  <div class="games">${['santa','classic','mafia','survive','detective','det3d','bunker','escape','impostor','poker','colony','esc3d','detkill','heist'].filter(k=>GAMES[k]).map(k=>[k,GAMES[k]]).map(([k,g])=>`<button class="gcard ${g.soon?'soon':''}" style="--a:${g.acc};--b:${g.bg}" ${g.soon?'disabled':`data-act="page" data-v="${k}"`}><span class="pic">${pic(g.pic)}</span><span class="tx"><small>${esc(g.sub)}${g.min?' · от '+g.min+' игроков':''}</small><h2>${esc(g.t)}</h2><span class="small mute" style="display:block">${esc(g.d)}</span>${k==='det3d'&&x3Soon()?`<span class="x3hub" title="${esc(X3TIP)}">🔒 Новое дело «${esc(x3Soon().title)}» — в субботу, 5 декабря, в 20:00 · ${x3Left(x3Soon())}<i>${esc(X3TIP)}</i></span>`:''}${g.soon?`${g.rel&&Date.now()<g.rel?`<span class="x3hub">🔒 Выйдет ${new Date(g.rel).getUTCDate()} декабря, в 20:00 · ${x3Left(g)}</span>`:''}<span class="chip" style="margin-top:8px">${g.upd?'На обновлении':'Скоро'}</span>`:`<span class="go">Открыть</span>`}</span></button>`).join('')}</div>
   <div class="box"><div class="lbl">Есть код от друзей?</div><input id="nm" maxlength="20" placeholder="Ваше имя" value="${esc(me.name)}" autocomplete="off" style="margin-bottom:8px">
   <div class="row"><input id="code" maxlength="8" placeholder="Код игры" value="${esc(ui.code)}" style="flex:1 1 120px;text-transform:uppercase" autocomplete="off"><button class="btn pri" data-act="join">Войти</button></div>
   ${ui.err?`<p class="small" style="color:${/…$/.test(ui.err)?'var(--mute)':'#ff8a90'}">${esc(ui.err)}</p>`:''}
   <p class="tiny mute">Код сам приведёт в нужную игру.</p></div>
   ${hubStats()}`}
-function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='hst')return heistHome(g);if(md==='surv')return survHome(g);if(md==='x3')return x3Home(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
+function gameHome(pg){const g=GAMES[pg],md=g.mode;const isC=md==='coop';if(md==='snt')return santaHome(g);if(md==='hst')return heistHome(g);if(md==='surv')return survHome(g);if(md==='x3')return x3Home(g);if(md==='bunker')return bunkerHome(g);if(md==='classic')return classicHome(g);if(md==='det')return detHome(g);if(md==='esc')return escHome(g);if(md==='imp')return impHome(g);if(md==='pok')return pokHome(g);
   return `<button class="btn ghost sm" data-act="page" data-v="hub" style="margin-top:6px">← Все игры</button>
   <div class="hero"><h1>${isC?'<span>Выживание</span>':'Мафия:<br><span>Выживание</span>'}</h1><p class="mute">${esc(g.d)} От ${g.min} игроков.</p></div>
   <div class="lbl">Истории</div>
@@ -5102,9 +5292,9 @@ function lobbyView(){const s=sc(),host=isHost||S.local;
   ${BK()?(S.local?catStrip(S.cat,'pickCat'):'')+catDetail(S.cat):''}
   ${ES()&&S.local?`<div class="lbl">Комната — выберите</div>${erStrip(S.room,'pickRoom')}`:''}
   ${DT()&&S.local?`<div class="lbl">Дело — выберите</div>${dcStrip(S.dcase,'pickDcase')}`:''}
-  ${!HT()&&!SV()&&!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
-  ${HT()?hLobby():SV()?sLobby():PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
-  ${HT()||SV()||BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
+  ${!ST()&&!HT()&&!SV()&&!COOP()&&!BK()&&!CL()&&!DT()&&!ES()&&!IM()&&!PK()&&S.players.length===4?'<div class="box"><p class="small">Вчетвером первая ночь — ночь знакомства: убивать нельзя, детектив уже проверяет.</p></div>':''}
+  ${ST()?xmLobby():HT()?hLobby():SV()?sLobby():PK()?pLobby():IM()?iLobby():ES()?eLobby():DT()?dLobby():CL()?cOptsHtml():COOP()||BK()?'':optsHtml()}
+  ${ST()||HT()||SV()||BK()||CL()||DT()||ES()||IM()||PK()?'':`${S.local?`<div class="lbl">Сценарий — выберите</div>${scenStrip(S.scen,'pickScen')}`:''}
   ${scenDetail(S.scen,S.mode)}`}
   <button class="btn ghost" data-act="leave" style="width:100%">Выйти из комнаты</button></div></div>`;
   return h}
@@ -5167,15 +5357,16 @@ setInterval(()=>{if(S&&!isHost&&net.status&&net.badAt&&Date.now()-net.badAt>2000
 function gameView(){return gCols(gameViewRaw())}
 function gCols(x){if(ui.tab==='rules')x=x.replace(/<details class="box">/g,'<details class="box" open>');const i=x.indexOf('<!--body-->');if(i<0)return x;const head=x.slice(0,i);let body=x.slice(i+11);const side=[];body=body.replace(/<!--side-->([\s\S]*?)<!--\/side-->/g,(m,c)=>{side.push(c);return ''});
   return head+(side.length?`<div class="gcols"><div class="gmain">${body}</div><aside class="gside">${side.join('')}</aside></div>`:`<div class="gsolo">${body}</div>`)}
-function gameViewRaw(){const vp=viewPid();let h=(HT()?hTop():SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
-  h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':'Досье'}</button>${DT()&&DD().live?`<button class="${ui.tab==='dbd'?'on':''}" data-act="tab" data-v="dbd">Доска</button><button class="${ui.tab==='dnote'?'on':''}" data-act="tab" data-v="dnote">Блокнот</button>`:''}<button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
+function gameViewRaw(){const vp=viewPid();let h=(ST()?xmTop():HT()?hTop():SV()?sTop():PK()?pTop():IM()?iTop():ES()?eTop():DT()?dTop():CL()?cTop():BK()?bTop():topBar())+netBanner();
+  h+=`<div class="tabs"><button class="${ui.tab==='game'?'on':''}" data-act="tab" data-v="game">Игра</button><button class="${ui.tab==='dos'?'on':''}" data-act="tab" data-v="dos">${PK()?'История':ST()?'Участники':'Досье'}</button>${DT()&&DD().live?`<button class="${ui.tab==='dbd'?'on':''}" data-act="tab" data-v="dbd">Доска</button><button class="${ui.tab==='dnote'?'on':''}" data-act="tab" data-v="dnote">Блокнот</button>`:''}<button class="${ui.tab==='rules'?'on':''}" data-act="tab" data-v="rules">Правила</button></div><!--body-->`;
   if(DT()&&ui.tab==='dbd')return h+(ui.dDoc&&dCanSee(ui.dDoc,vp)?dDocView(ui.dDoc,vp):'')+dBoardView(vp);
   if(DT()&&ui.tab==='dnote')return h+dNoteView();
-  if(ui.tab==='dos')return h+(HT()?hDossier(vp):SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
+  if(ui.tab==='dos')return h+(ST()?xmDossier():HT()?hDossier(vp):SV()?sDossier(vp):PK()?pDossier():IM()?iDossier(vp):ES()?eDossier(vp):DT()?dDossier(vp):BK()?bDossier():dossier());
   if(ui.tab==='stats')return h+statsHtml();
-  if(ui.tab==='rules')return h+(HT()?hRules():SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
+  if(ui.tab==='rules')return h+(ST()?xmRules():HT()?hRules():SV()?sRules():PK()?pRules()+pCombos():IM()?iRules():ES()?eRules():DT()?dRules():CL()?cRules():BK()?bRules():goals()+(COOP()?coopRules():rulesHtml()));
   if(S.local&&S.lq&&S.lq.i<S.lq.q.length&&!S.lq.show){const pid=S.lq.q[S.lq.i];
     return h+`<div class="pass"><p class="mute">${esc({deal:'Раздача карт',mission:'Тайный выбор отряда',night:'Ночь',reveal:'Раскрытие карт'}[S.phase]||'')} · ${S.lq.i+1} из ${S.lq.q.length}</p><p>Передай телефон</p><div class="nmx">${esc(nm(pid))}</div><button class="btn pri" data-act="lqShow">Я ${esc(nm(pid))} — показать</button><p class="tiny mute">Остальные отворачиваются</p></div>`}
+  if(ST())return h+xmPhase(vp);
   if(HT()){h+=hPhase(vp);if(vp&&P(vp)&&S.ht&&hP(vp)&&!['hdeal','end'].includes(S.phase))h+='<!--side-->'+hCard(vp)+'<!--/side-->';return h}
   if(SV()){h+=sPhase(vp);if(vp&&P(vp)&&S.sv&&!['sdeal','end'].includes(S.phase))h+='<!--side-->'+sCard(vp)+'<!--/side-->';return h}
   if(PK())return h+pPhase(vp);
@@ -5316,9 +5507,10 @@ const PHN={ideal:'Роли',play:'Станция',meet:'Собрание',ivote:
 function playerBar(){if(X3()&&['intro','inv'].includes(S.phase))return '';const ph=S.phase,p=P(me.pid);let lab='',btn='';
   const tts='';
   if(ph==='lobby'){if(!isHost)return `<div class="hostbar"><div class="in"><div class="lab"><b>Ждём игроков</b>Игру начнёт создатель, когда соберутся все</div></div></div>`;
-    lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>${DT()?'Открыть дело':'Раздать карты'}</button>`}
+    lab=`<b>Вы создатель и тоже игрок</b>${S.players.length<minP()?'Нужно ещё '+(minP()-S.players.length):'Все в сборе?'}`;btn=`<button class="btn pri" data-act="start" ${S.players.length<minP()?'disabled':''}>${ST()?'Провести жеребьёвку':DT()?'Открыть дело':'Раздать карты'}</button>`}
   else if(ph==='end'){lab='<b>Партия окончена</b>'+(isHost?'Сыграть ещё раз тем же составом':'Новую партию запускает создатель');if(isHost)btn=`<button class="btn pri" data-act="again">Новая игра</button>`}
   else if(PK())return pBar();
+  else if(ST())return xmBar();
   else if(HT())return hBar();
   else if(SV())return sBar();
   else if(IM()){lab=`<b>${PHN[ph]||''}</b>${ph==='play'?(P(me.pid)?.alive?'Ходите по отсекам, выполняйте задания':'Вы призрак — молчите'):''}${ph==='play'?'':ph==='meet'?'Говорите вслух':ph==='ivote'?'Голосуйте на экране':''}`}
@@ -5374,6 +5566,18 @@ const A={
   pickCampHome:v=>{ui.camp=v;render()},
   pickCamp:v=>{if(!isHost)return;S.camp=v;ui.camp=v;commit()},
   slen:v=>{if(!isHost||S.phase!=='lobby')return;S.svlen=+v;commit()},
+  xset:()=>{const x=S.xm||{},o={sheet:ui.xmSheet??x.sheet??'',budget:ui.xmBudget??x.budget??'',date:ui.xmDate??x.date??''};LS.set('maf.santaSheet',o.sheet);LS.set('maf.santaBudget',o.budget);send('xset',o,me.pid);if(o.sheet)xmLoad(o.sheet,true);toast('Сохранено')},
+  xme:v=>send('xme',v,me.pid),
+  xexp:v=>{if(!ui.xmA||ui.xmA===v){ui.xmA=ui.xmA===v?null:v;render();return}const a=ui.xmA;ui.xmA=null;send('xex',[a,v],me.pid)},
+  xexdel:v=>{const [a,b]=String(v).split('|');send('xex',[a,b],me.pid)},
+  xopen:()=>{ui.xmJust=S.gid;try{SND.sting('win')}catch(e){}send('xopen',true,me.pid)},
+  xrd:()=>send('xrd',!((S.xm||{}).ready||{})[me.pid],me.pid),
+  xsend:v=>xmSend(v),
+  xreload:()=>{const u=[S&&S.xm&&S.xm.sheet,...LS.get('maf.santa',[]).map(e=>e.sheet)].filter(Boolean);[...new Set(u.map(x=>x.trim()))].forEach(x=>xmLoad(x,true))},
+  xsvopen:v=>{ui.xmOpen=ui.xmOpen===v?null:v;render()},
+  xsvroom:v=>joinGame(v),
+  xrevask:()=>{ui.xmRev=true;render()},xrevno:()=>{ui.xmRev=false;render()},
+  xreveal:()=>{ui.xmRev=false;if(!isHost&&!S.local)return;xmReveal();commit()},
   hev:v=>send('he',+v,me.pid),hof:v=>send('ho',/^\d$/.test(v)?+v:v,me.pid),hfp:v=>send('hp',v,me.pid),hfa:v=>send('hf',v,me.pid),
   hab:v=>{const [a,b]=v.split(':');send('ha',a==='goal'?{v:b}:a==='shield'?{k:'shield',t:b}:a==='ask'?{t:b}:a==='open'?{k:'open'}:{k:a},me.pid)},
   sev:v=>send('ev',+v,me.pid),spl:v=>send('pl',v,me.pid),snx:v=>send('nx',+v,me.pid),sex:v=>send('ex',v,me.pid),sst:v=>send('st',v,me.pid),sdl:v=>send('dl',+v,me.pid),srd:v=>send('rd',v,me.pid),
@@ -5488,7 +5692,7 @@ const A={
   toNight:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterVres();commit()},
   toDay:()=>{if(S.hunt)return toast('Сначала охотник стреляет');afterMorning();commit()},
   shot:v=>{const who=S.hunt&&S.hunt.pid;if(!who)return;if(S.local||isHost){if(input(who,'shot',v))commit()}else{send('shot',v,me.pid)}},
-  again:()=>{if(HT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked;S=newState(code,false);S.mode='hst';S.players=pl;S.kicked=k||[];commit();return}if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
+  again:()=>{if(ST()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,o=S.xm||{};S=newState(code,false);S.mode='snt';S.players=pl;S.kicked=k||[];S.xm={sheet:o.sheet||'',budget:o.budget||'',date:o.date||'',ex:o.ex||[],me:o.me||{}};commit();return}if(HT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked;S=newState(code,false);S.mode='hst';S.players=pl;S.kicked=k||[];commit();return}if(SV()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,k=S.kicked,cm=S.camp,ln=S.svlen;S=newState(code,false);S.mode='surv';S.camp=cm;S.svlen=ln;S.players=pl;S.kicked=k||[];commit();return}if(PK()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.popts;S=newState(code,loc);S.mode='pok';S.popts=o;S.players=pl;S.kicked=k||[];ui.pkR=0;ui.pkOpen=null;commit();return}
     if(IM()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,o=S.iopts;S=newState(code,loc);S.mode='imp';S.iopts=o;S.players=pl;S.kicked=k||[];ui.itask=null;ui.iwalk=null;commit();return}
     if(ES()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,rm=S.room;S=newState(code,loc);S.mode='esc';S.room=rm;S.players=pl;S.kicked=k||[];ui.ein={};ui.eDoc=null;ui.eLast=undefined;ui.eScare=undefined;commit();return}
     if(DT()){const pl=S.players.map(p=>({pid:p.pid,name:p.name,alive:true}));const code=S.code,loc=S.local,k=S.kicked,dc=S.dcase;S=newState(code,loc);S.mode=X3()?'x3':'det';S.dcase=dc;S.players=pl;S.kicked=k||[];ui.dAcc={};ui.dDoc=null;commit();return}
