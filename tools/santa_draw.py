@@ -2,7 +2,7 @@
 Вход: CSV ответов формы (колонки: имя, ссылка на подарок, пожелания, секретное слово).
 Выход: santa.json — каждая пара зашифрована секретным словом дарящего (PBKDF2-SHA256 + AES-GCM),
 так её расшифровывает страница сайта. Секретные слова в файл не попадают.
-Запуск: python3 tools/santa_draw.py answers.csv santa.json [--budget "15 000 ₸"] [--date "..."] [--ex "Имя1|Имя2" ...]
+Запуск: python3 tools/santa_draw.py answers.csv santa.json [--budget "15 000 ₸"] [--date "..."] [--ex "Имя1|Имя2" ...] [--no "Даритель>Получатель" ...]
 """
 import csv, json, os, sys, base64, random, re, argparse
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
@@ -26,7 +26,7 @@ def col(head, *keys):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('csv'); ap.add_argument('out')
-    ap.add_argument('--budget', default='15 000 ₸'); ap.add_argument('--date', default=''); ap.add_argument('--ex', action='append', default=[])
+    ap.add_argument('--budget', default='15 000 ₸'); ap.add_argument('--date', default=''); ap.add_argument('--ex', action='append', default=[]); ap.add_argument('--no', action='append', default=[])
     a = ap.parse_args()
     rows = list(csv.reader(open(a.csv, encoding='utf-8')))
     head, body = rows[0], [r for r in rows[1:] if any(c.strip() for c in r)]
@@ -43,7 +43,10 @@ def main():
     if '' in words: sys.exit('У кого-то пустое секретное слово: ' + ', '.join(p['name'] for p in P if not p['word']))
     if len(set(words)) != n: sys.exit('Совпадают секретные слова, попросите сменить: ' + ', '.join(p['name'] for p in P if words.count(p['word']) > 1))
     ex = [tuple(normn(x) for x in e.split('|')) for e in a.ex]
-    bad = lambda g, r: g is r or any({normn(g['name']), normn(r['name'])} == set(e) for e in ex)
+    no = {tuple(normn(x) for x in e.split('>')) for e in a.no}  # одностороннее: первый не дарит второму
+    unknown = {x for e in list(ex) + list(no) for x in e} - set(people)
+    if unknown: sys.exit('Нет таких участников: ' + ', '.join(sorted(unknown)))
+    bad = lambda g, r: g is r or (normn(g['name']), normn(r['name'])) in no or any({normn(g['name']), normn(r['name'])} == set(e) for e in ex)
     rnd = random.SystemRandom()
     for _ in range(100000):  # один большой круг: никто не дарит сам себе и пары «друг другу» не бывает
         order = P[:]; rnd.shuffle(order)
