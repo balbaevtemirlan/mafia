@@ -37,7 +37,7 @@
   function guardKit() { if (!Net.gid || App.S || Net.lob) return; const p = Net.members().find(q => q.kit && Kits.get(q.kit).id === S.kit && (q.lob || q.id < Net.cid)); if (p) swapKit(taken(Net.gid)); }
   function kits() {
     const t = taken(Net.gid), h = S.kit + '|' + kitMsg + '|' + [...t].join(); $('kitN').textContent = Kits.get(S.kit).n; if (h === kitH) return; kitH = h; $('kitMsg').textContent = kitMsg; $('kitMsg').hidden = !kitMsg;
-    $('kits').innerHTML = Kits.LIST.map(k => { const w = t.get(k.id), l = w ? `${k.n}, занята: ${w}` : k.n; return `<button data-v="${k.id}" class="kit ${w && k.id !== S.kit ? 'busy' : ''}" aria-pressed="${k.id === S.kit}" aria-label="${esc(l)}" title="${esc(l)}">${Kits.svg(k)}${w && k.id !== S.kit ? `<small>${esc(w)}</small>` : ''}</button>`; }).join('');
+    $('kits').innerHTML = Kits.GROUPS.map(([g, l]) => `<h4>${g}</h4>` + l.map(k => { const w = t.get(k.id), l = w ? `${k.n}, занята: ${w}` : k.n; return `<button data-v="${k.id}" class="kit ${w && k.id !== S.kit ? 'busy' : ''}" aria-pressed="${k.id === S.kit}" aria-label="${esc(l)}" title="${esc(l)}">${Kits.svg(k)}${w && k.id !== S.kit ? `<small>${esc(w)}</small>` : ''}</button>`; }).join('')).join('');
   }
   $('kits').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v, w = taken(Net.gid).get(id); if (w && id !== S.kit) { kitMsg = `Форма «${Kits.get(id).n}» занята: её взял игрок «${w}».`; Sound.start(); Sound.blip(200, .12, .06); return kits(); } S.kit = id; kit0 = null; kitMsg = ''; save(); setup(); };
   const online = () => Net.running().find(r => r.mine);
