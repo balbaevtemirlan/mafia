@@ -35,6 +35,10 @@ select{font:inherit;color:inherit;background:#232c1c;border:1px solid #39452f;bo
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .box{background:#171d13;border:2px solid #39452f;border-radius:16px;padding:16px;width:100%;max-width:420px;max-height:85vh;overflow:auto}
 .box h1{text-align:center;margin-bottom:8px}.box.warn h1{color:#ff5a44}
+.grow{flex:1;width:100%}
+.step{flex-wrap:nowrap}.act .step button{min-width:44px}
+.go{position:sticky;bottom:-12px;background:#171d13;padding:8px 0 12px;margin-bottom:-12px}.go .main{flex:1}
+@media(max-width:819px){.sheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:46vh;overflow:auto;z-index:6;box-shadow:0 -6px 24px #000c;margin:0}.foot[data-move]{display:none}.wrap{padding-bottom:48vh}}
 .log div{padding:3px 0;border-top:1px solid #222a1b;font-size:13px}
 </style>
 </head>
@@ -77,6 +81,23 @@ const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;',
 const btn = (act, text, cls, off) => `<button data-a="${act}" class="${cls || ''}" ${off ? 'disabled' : ''}>${text}</button>`;
 const unitsText = u => Object.keys(C.UNITS).filter(t => u[t]).map(t => C.UNITS[t].i + u[t]).join(' ');
 
+const HELP = [
+  ['🎯 Цель', 'Соберите больше клеток, чем другие роды, и переживите набеги хана. Ваш цвет зелёный, стойбище ⛺ захватить нельзя.'],
+  ['👆 Как ходить', 'Нажмите на свою клетку: под картой появится, что на ней можно сделать. Всё постройте и назначьте, потом нажмите «Конец хода». Боты ходят одновременно с вами.'],
+  ['🏗 Ресурсы и стройка', 'Наверху ваши запасы и прирост за ход. Постройки до 3 уровня дают больше. Не хватает чего-то, меняйте на базаре.'],
+  ['⚔️ Войско', 'Нанимайте в казармах. Нажмите «Отправить войско», выберите отряд, потом клетку-цель. Пустую землю занимает один воин. Конница без пеших идёт на 2 клетки.'],
+  ['🍖 Голод и жажда', 'Двое воинов съедают за ход 1 еду и 1 воду. Если запас кончится, войско разбежится.'],
+  ['🔥 Хан, ⭐ батыр, туман', 'О набеге предупредят заранее: можно укрепиться или заплатить дань. Батыр усиливает отряд, но может попасть в плен. В тумане видно только то, что рядом с вами.']
+];
+let help = null;
+const helpSeen = () => { try { return localStorage.getItem('colony-help') === '1'; } catch (e) { return false; } };
+function helpView() {
+  if (help === null) return '';
+  const last = help === HELP.length - 1;
+  return `<div class="modal"><div class="box"><p class="muted">Обучение · ${help + 1} из ${HELP.length}</p><h1>${HELP[help][0]}</h1><p style="margin:10px 0 14px">${HELP[help][1]}</p>
+  <div class="row">${btn('hback', 'Назад', '', !help)}${btn('hnext', last ? 'Понятно, играть' : 'Дальше', 'main grow')}</div>${last ? '' : `<div style="text-align:center;margin-top:8px">${btn('hskip', 'Пропустить')}</div>`}</div></div>`;
+}
+
 function viewSetup() {
   const vals = END[setup.type][1];
   return `<h1>Колония: Стратегия</h1><p class="muted">Тестовая версия: вы против ботов. Степь, эпоха ханов.</p>
@@ -85,7 +106,7 @@ function viewSetup() {
   ${vals.length ? `<div class="row" style="margin-top:8px">${vals.map(v => btn('ev:' + v, v, setup.val === v ? 'on' : '')).join('')}</div>` : ''}
   <p class="muted" style="margin-top:8px">Побеждает тот, у кого больше клеток.</p></div>
   <div class="card"><h2>Туман войны</h2>${btn('fog', setup.fog ? 'Включён' : 'Выключен', setup.fog ? 'on' : '')}<p class="muted" style="margin-top:6px">Видны только ваши земли и соседние. Вышка и батыр видят дальше.</p></div>
-  <div class="card"><h2>Как играть</h2><p class="muted">Нажмите на свою клетку, чтобы строить, нанимать и отправлять войско. Отряды выходят, когда вы нажимаете «Конец хода»: боты ходят в тот же момент. Пустую клетку занимает любой отряд. Войско ест еду и пьёт воду: двое воинов — по одной единице за ход. Стойбище (⛺) захватить нельзя. Батыр (⭐) усиливает свой отряд; если отряд разбит, он попадает в плен, и его можно выкупить. От набега хана можно откупиться данью.</p></div>
+  <div class="card">${btn('help', '❓ Как играть', 'grow')}</div>
   <div class="card"><button class="main" data-a="start" style="width:100%">Начать партию</button></div>`;
 }
 
@@ -152,12 +173,12 @@ function yieldText(h) {
 function panel() {
   if (move) {
     const h = S.map[move.from], q = C.queued(S, move.from);
-    return `<div class="card"><h2>Отряд в путь</h2>${Object.keys(C.UNITS).filter(t => h.u[t] - q[t] > 0).map(t =>
-      `<div class="act"><span>${C.UNITS[t].i} ${C.UNITS[t].n} (дома ${h.u[t] - q[t]})</span><span class="row">${btn('m-:' + t, '−')}<b style="min-width:22px;text-align:center">${move.u[t]}</b>${btn('m+:' + t, '+')}</span></div>`).join('')}
+    return `<div class="card sheet"><h2>Отряд в путь</h2>${Object.keys(C.UNITS).filter(t => h.u[t] - q[t] > 0).map(t =>
+      `<div class="act"><span>${C.UNITS[t].i} ${C.UNITS[t].n} (дома ${h.u[t] - q[t]})</span><span class="row step">${btn('m-:' + t, '−')}<b style="min-width:22px;text-align:center">${move.u[t]}</b>${btn('m+:' + t, '+')}</span></div>`).join('')}
       <p class="muted">Сила атаки ${C.power(move.u, 'atk')}. Конница без пеших идёт на 2 клетки. ${move.to ? 'Цель выбрана.' : 'Теперь нажмите на клетку-цель на карте.'}</p>
       ${C.heroAt(S, 0, h) && !S.orders.some(o => o.p === 0 && o.hero) ? `<div class="act"><span>⭐ Батыр<br><span class="muted">+4 к силе и ещё 20%. Рискует попасть в плен</span></span>${btn('hero', move.hero ? 'Идёт с отрядом' : 'Остаётся', move.hero ? 'on' : '')}</div>` : ''}
       ${move.to ? targetInfo(S.map[move.to]) : ''}
-      <div class="row" style="margin-top:8px">${btn('send', 'Отправить', 'main', !move.to || !C.army(move))}${btn('cancel', 'Отмена')}</div></div>`;
+      <div class="row go">${btn('send', 'Отправить', 'main', !move.to || !C.army(move))}${btn('cancel', 'Отмена')}</div></div>`;
   }
   if (!sel) return `<div class="card muted">Нажмите на клетку на карте.</div>`;
   const h = S.map[sel], T = C.TERRAIN[h.t], P = S.p[0], vis = seenNow();
@@ -219,12 +240,11 @@ function viewGame() {
   ${report()}<div class="res">${res}</div>${raid}
   ${S.over !== null ? `<div class="card"><h1>${S.over === 0 ? 'Победа!' : 'Победил ' + esc(S.p[S.over].n)}</h1>${table}</div>` : ''}
   <div class="grid"><div><div class="card" style="padding:4px">${mapSvg()}</div>
-    <div class="card"><h2>Обмен на базаре (${rate} к 1)</h2><div class="row"><select data-s="give">${opt(give)}</select>→<select data-s="take">${opt(take)}</select>${btn('trade', 'Обменять', '', S.over !== null || give === take || P.res[give] < rate)}</div></div></div>
-    <div>${S.over === null ? panel() : ''}<div class="card"><h2>Роды</h2>${table}</div><div class="card log"><h2>Летопись</h2>${S.log.filter(l => !S.fog || S.over !== null || !Array.isArray(l.who) || l.who.includes(0)).slice(0, 14).map(l => `<div><span class="muted">${l.t}.</span> ${esc(l.text)}</div>`).join('')}</div></div></div>
-  <div class="foot"><div class="row">${S.over === null ? btn('end', 'Конец хода', 'main') + btn('finish', 'Завершить') : ''}${btn('quit', 'Новая партия', 'danger')}</div></div>`;
+    </div><div>${S.over === null ? panel() : ''}<div class="card"><h2>Обмен на базаре (${rate} к 1)</h2><div class="row"><select data-s="give">${opt(give)}</select>→<select data-s="take">${opt(take)}</select>${btn('trade', 'Обменять', '', S.over !== null || give === take || P.res[give] < rate)}</div></div><div class="card"><h2>Роды</h2>${table}</div><div class="card log"><h2>Летопись</h2>${S.log.filter(l => !S.fog || S.over !== null || !Array.isArray(l.who) || l.who.includes(0)).slice(0, 14).map(l => `<div><span class="muted">${l.t}.</span> ${esc(l.text)}</div>`).join('')}</div></div></div>
+  <div class="foot" ${move ? 'data-move' : ''}><div class="row">${btn('help', '?')}${S.over === null ? btn('end', 'Конец хода', 'main') + btn('finish', 'Завершить') : ''}${btn('quit', 'Новая партия', 'danger')}</div></div>`;
 }
 
-function render() { const y = scrollY; $.innerHTML = S ? viewGame() : viewSetup(); scrollTo(0, y); }
+function render() { const y = scrollY; $.innerHTML = (S ? viewGame() : viewSetup()) + helpView(); scrollTo(0, y); }
 
 $.addEventListener('change', e => {
   const s = e.target.dataset.s; if (!s) return;
@@ -250,7 +270,11 @@ $.addEventListener('click', e => {
   else if (a === 'hero') move.hero = !move.hero;
   else if (a === 'ransom') { if (C.ransom(S, 0)) SND.build(); }
   else if (a === 'tribute') { if (C.tribute(S, 0)) SND.build(); }
-  else if (a === 'start') { S = C.newGame({ players: setup.players, end: { type: setup.type, val: setup.val }, now: Date.now(), fog: setup.fog }); sel = S.p[0].cap; move = null; SND.turn(); scrollTo(0, 0); }
+  else if (a === 'help') help = 0;
+  else if (a === 'hback') help--;
+  else if (a === 'hnext' && help < HELP.length - 1) help++;
+  else if (a === 'hnext' || a === 'hskip') { help = null; try { localStorage.setItem('colony-help', '1'); } catch (e) {} }
+  else if (a === 'start') { help = helpSeen() ? null : 0; S = C.newGame({ players: setup.players, end: { type: setup.type, val: setup.val }, now: Date.now(), fog: setup.fog }); sel = S.p[0].cap; move = null; SND.turn(); scrollTo(0, 0); }
   else if (a === 'b') { if (C.build(S, 0, sel, v)) SND.build(); }
   else if (a === 'road') { if (C.road(S, 0, sel)) SND.build(); }
   else if (a === 'r') { if (C.recruit(S, 0, sel, v)) SND.tap(); }
