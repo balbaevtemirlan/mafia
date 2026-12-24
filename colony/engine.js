@@ -53,7 +53,7 @@ const pay = (P, c) => { for (const k in c) P.res[k] -= c[k]; };
 function newGame(opt) {
   const n = Math.max(2, Math.min(6, opt.players || 4));
   const R = n <= 3 ? 3 : 4;
-  const S = { v: 1, seed: (opt.seed ?? Date.now()) | 0, R, turn: 1, map: {}, p: [], end: opt.end || { type: 'turns', val: 30 },
+  const S = { v: 2, fog: opt.fog !== false, seed: (opt.seed ?? Date.now()) | 0, R, turn: 1, map: {}, p: [], end: opt.end || { type: 'turns', val: 30 },
     started: opt.now || 0, orders: [], log: [], raid: null, nextRaid: 6, over: null };
   const bag = ['pasture','pasture','pasture','steppe','steppe','steppe','lake','grove','grove','hills','hills'];
   for (let q = -R; q <= R; q++) for (let r = Math.max(-R, -q - R); r <= Math.min(R, -q + R); r++)
@@ -62,7 +62,7 @@ function newGame(opt) {
   const spots = { 2: [0,3], 3: [0,2,4], 4: [0,1,3,4], 5: [0,1,2,3,4], 6: [0,1,2,3,4,5] }[n];
   spots.forEach((c, i) => {
     const h = S.map[key(...corners[c])];
-    S.p.push({ n: PLAYERS[i].n, c: PLAYERS[i].c, bot: i > 0, cap: key(h.q, h.r), res: { food: 8, water: 8, wood: 8, stone: 5, money: 8 } });
+    S.p.push({ n: PLAYERS[i].n, c: PLAYERS[i].c, bot: i > 0, cap: key(h.q, h.r), hero: { k: key(h.q, h.r), by: null }, res: { food: 8, water: 8, wood: 8, stone: 5, money: 8 } });
     Object.assign(h, { t: 'steppe', o: i, b: 'barracks', l: 1 });
     h.u.inf = 2;
     // две соседние клетки с водой и едой, чтобы старт был честным
@@ -142,23 +142,58 @@ function queued(S, k) { // войска, уже получившие прика�
   for (const o of S.orders) if (o.from === k) for (const t in q) q[t] += o.u[t];
   return q;
 }
-function order(S, p, from, to, u) {
+function order(S, p, from, to, u, hero) {
   const h = S.map[from];
   if (!h || h.o !== p) return false;
   const q = queued(S, from), send = {};
   for (const t in UNITS) send[t] = Math.max(0, Math.min(u[t] | 0, h.u[t] - q[t]));
   if (!army({ u: send }) || !targets(S, from, send).some(x => key(x.q, x.r) === to)) return false;
-  S.orders.push({ p, from, to, u: send });
+  S.orders.push({ p, from, to, u: send, hero: !!hero && heroAt(S, p, h) && !S.orders.some(o => o.p === p && o.hero) });
   return true;
 }
 
 const power = (u, f) => Object.keys(UNITS).reduce((s, t) => s + u[t] * UNITS[t][f], 0);
+const RANSOM = 12;
+const HERO = v => (v + 4) * 1.2; // батыр: +4 к силе и ещё пятая часть сверху
+const heroAt = (S, p, h) => p >= 0 && S.p[p].hero.k === key(h.q, h.r);
+function capture(S, p, by) {
+  S.p[p].hero = { k: null, by };
+  log(S, `Батыр (${S.p[p].n}) попал в плен ${by === 'khan' ? 'к хану' : '(' + S.p[by].n + ')'}.`, by === 'khan' ? [p] : [p, by]);
+}
+function ransom(S, p) {
+  const P = S.p[p], by = P.hero.by;
+  if (by === null || P.res.money < RANSOM) return false;
+  P.res.money -= RANSOM;
+  if (by !== 'khan') S.p[by].res.money += RANSOM;
+  P.hero = { k: P.cap, by: null };
+  return true;
+}
+const tributeCost = S => 6 + Math.floor(S.turn / 3);
+// Откупившегося орда обходит: его клетки из целей заменяются соседскими.
+function tribute(S, p) {
+  const r = S.raid, P = S.p[p], c = tributeCost(S);
+  if (!r || r.paid.includes(p) || P.res.money < c) return false;
+  P.res.money -= c; r.paid.push(p);
+  const lost = r.targets.filter(k => S.map[k].o === p);
+  r.targets = r.targets.filter(k => !lost.includes(k));
+  const pool = shuffle(S, hexes(S).filter(h => h.o >= 0 && !r.paid.includes(h.o) && !r.targets.includes(key(h.q, h.r))));
+  r.targets.push(...pool.slice(0, lost.length).map(h => key(h.q, h.r)));
+  return true;
+}
+// Что видит игрок: свои клетки и соседние, вокруг вышки и батыра дальше.
+function vision(S, p) {
+  const seen = new Set(), look = (h, n) => { for (const x of hexes(S)) if (dist(h, x) <= n) seen.add(key(x.q, x.r)); };
+  for (const h of owned(S, p)) look(h, h.b === 'tower' ? 1 + Math.min(2, h.l) : 1);
+  if (S.p[p].hero.k) look(S.map[S.p[p].hero.k], 2);
+  return seen;
+}
 function defence(S, h) {
   let m = 1 + TERRAIN[h.t].def;
   if (h.b === 'fort') m += .25 * h.l;
   if (h.b === 'tower') m += .1 * h.l;
   if (h.o >= 0 && S.p[h.o].cap === key(h.q, h.r)) m += .5;
-  return power(h.u, 'def') * m;
+  const base = power(h.u, 'def');
+  return (heroAt(S, h.o, h) ? HERO(base) : base) * m;
 }
 function lose(S, u, share) { // убирает долю войска, случайных воинов
   let n = Math.round(army({ u }) * share);
@@ -180,16 +215,16 @@ function loot(S, from, to, limit) {
 const add = (a, b) => { for (const t in UNITS) a[t] += b[t]; };
 
 const mark = (S, h, by, res, o) => (S.marks = S.marks || []).push({ k: key(h.q, h.r), by, res, o });
-function fight(S, p, h, u) {
-  const o0 = h.o, r = battle(S, p, h, u);
+function fight(S, p, h, u, hero) {
+  const o0 = h.o, r = battle(S, p, h, u, hero);
   mark(S, h, p, r.res, o0);
   return r;
 }
-function battle(S, p, h, u) {
+function battle(S, p, h, u, hero) {
   const P = S.p[p], o = h.o, D = o >= 0 ? S.p[o] : null;
   const where = TERRAIN[h.t].n.toLowerCase();
   const def = defence(S, h) * (.85 + rnd(S) * .3);
-  const atk = power(u, 'atk') * (.85 + rnd(S) * .3);
+  const atk = (hero ? HERO(power(u, 'atk')) : power(u, 'atk')) * (.85 + rnd(S) * .3);
   const carry = () => Object.keys(UNITS).reduce((s, t) => s + u[t] * UNITS[t].carry, 0);
   const capital = D && D.cap === key(h.q, h.r);
   const ratio = def ? atk / def : 99;
@@ -201,6 +236,8 @@ function battle(S, p, h, u) {
       log(S, `${P.n}: прорыв в стойбище (${D.n}), добыча ${got}. Стойбище устояло.`, [p, o]);
       return { res: 'loot', back: u };
     }
+    if (heroAt(S, o, h)) capture(S, o, p);
+    if (hero) S.p[p].hero.k = key(h.q, h.r);
     if (D) { // выжившие защитники отступают в стойбище
       add(S.map[D.cap].u, h.u);
       loot(S, D, P, 2);
@@ -217,6 +254,7 @@ function battle(S, p, h, u) {
     return { res: 'loot', back: u };
   }
   lose(S, u, .6);
+  if (hero && D) capture(S, p, o);
   log(S, D ? `${D.n}: атака отбита (${P.n}).` : `${P.n}: отряд отступил.`, [p, o]);
   return { res: 'held', back: u };
 }
@@ -229,18 +267,24 @@ function resolveOrders(S) {
     if (h.o !== o.p) continue;
     const u = {};
     for (const t in UNITS) { u[t] = Math.min(o.u[t], h.u[t]); h.u[t] -= u[t]; }
-    if (army({ u })) moving.push({ ...o, u });
+    const hero = o.hero && heroAt(S, o.p, h);
+    if (!army({ u })) continue;
+    if (hero) S.p[o.p].hero.k = null; // в пути
+    moving.push({ ...o, u, hero });
   }
   S.orders = [];
   const home = o => S.map[o.from].o === o.p ? S.map[o.from] : S.map[S.p[o.p].cap];
   const moves = moving.filter(o => S.map[o.to].o === o.p);
-  for (const o of moves) add(S.map[o.to].u, o.u);
+  const arrive = (o, h) => { add(h.u, o.u); if (o.hero) S.p[o.p].hero.k = key(h.q, h.r); };
+  for (const o of moves) arrive(o, S.map[o.to]);
   for (const o of shuffle(S, moving.filter(o => !moves.includes(o)))) {
     const h = S.map[o.to];
-    if (h.o === o.p) { add(h.u, o.u); continue; }
-    const r = fight(S, o.p, h, o.u);
-    if (r.back) add(home(o).u, r.back);
+    if (h.o === o.p) { arrive(o, h); continue; }
+    const r = fight(S, o.p, h, o.u, o.hero);
+    if (r.back) { const b = home(o); add(b.u, r.back); if (o.hero && S.p[o.p].hero.by === null) S.p[o.p].hero.k = key(b.q, b.r); }
   }
+  // батыр, чью клетку захватили, пока он там стоял, уже в плену; на всякий случай возвращаем заблудившихся
+  S.p.forEach(P => { const h = P.hero.k && S.map[P.hero.k]; if (P.hero.by === null && (!h || S.p[h.o] !== P)) P.hero.k = P.cap; });
 }
 
 // ---------- набеги хана ----------
@@ -250,7 +294,10 @@ function planRaid(S) {
   const pool = hexes(S).filter(h => h.o >= 0).sort((a, b) => score(b) - score(a));
   const count = Math.min(pool.length, 2 + Math.floor(S.turn / 8) + Math.floor(S.p.length / 2));
   const t = shuffle(S, pool.slice(0, count * 2)).slice(0, count).map(h => key(h.q, h.r));
-  S.raid = { in: 3, side, targets: t, power: 6 + Math.floor(S.turn * .6) };
+  S.raid = { in: 3, side, targets: t, power: 6 + Math.floor(S.turn * .6), paid: [] };
+  S.p.forEach((P, p) => { // боты решают сразу, чтобы игрок видел, куда повернула орда
+    if (P.bot && P.res.money >= tributeCost(S) + 4 && S.raid.targets.some(k => S.map[k].o === p) && rnd(S) < .5) tribute(S, p);
+  });
 }
 function raidSight(S, p) { // за сколько ходов игрок видит набег и видит ли цели
   const lvl = Math.max(0, ...owned(S, p).filter(h => h.b === 'tower').map(h => h.l));
@@ -276,7 +323,7 @@ function runRaid(S) {
     const empty = !army(h) && k !== P.cap;
     log(S, `${P.n}: клетка «${where}» разорена${empty ? ' и потеряна' : ''}.`, [h.o]);
     mark(S, h, 'khan', empty ? 'take' : 'loot', h.o);
-    if (empty) h.o = -1;
+    if (empty) { if (heroAt(S, h.o, h)) capture(S, h.o, 'khan'); h.o = -1; }
   }
   S.raid = null;
   S.nextRaid = S.turn + 4 + Math.floor(rnd(S) * 3);
@@ -306,6 +353,7 @@ function botTurn(S, p) {
   const P = S.p[p], mine = () => owned(S, p);
   for (const k of ['food', 'water', 'wood', 'stone']) // меняет излишки на то, чего не хватает
     if (P.res[k] < 3) { const g = RES.filter(x => x !== k && P.res[x] > 10)[0]; if (g) trade(S, p, g, k); }
+  if (P.res.money >= RANSOM + 3) ransom(S, p);
   const inc = income(S, p);
   const cap = S.map[P.cap];
   const room = () => armyOf(S, p) < Math.min(2 * Math.min(inc.gain.food, inc.gain.water), 4 + mine().length);
@@ -338,7 +386,7 @@ function botTurn(S, p) {
       continue;
     }
     const weak = t.filter(x => power(u, 'atk') > defence(S, x) * 1.3 && S.turn > 5);
-    if (weak.length) { const x = pick(S, weak); order(S, p, k, key(x.q, x.r), u); continue; }
+    if (weak.length) { const x = pick(S, weak); order(S, p, k, key(x.q, x.r), u, army({ u }) >= 3); continue; }
     // нет цели рядом: подтянуться ближе к границе
     const enemy = hexes(S).filter(x => x.o !== p);
     const near = x => Math.min(...enemy.map(e => dist(x, e)));
@@ -372,7 +420,7 @@ function endTurn(S, now) {
   checkEnd(S, now || 0);
 }
 
-const api = { DIRS, RES, TERRAIN, BUILDINGS, ROADS, UNITS, PLAYERS, SIDES, key, dist, army, armyOf, owned, hexes, targets, queued,
+const api = { RANSOM, ransom, tribute, tributeCost, vision, heroAt, DIRS, RES, TERRAIN, BUILDINGS, ROADS, UNITS, PLAYERS, SIDES, key, dist, army, armyOf, owned, hexes, targets, queued,
   newGame, income, buildCost, build, roadCost, road, recruit, trade, marketRate, order, defence, power, raidSight,
   standings, endTurn, finish, canPay };
 if (typeof module !== 'undefined') module.exports = api; else root.Colony = api;

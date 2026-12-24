@@ -40,18 +40,18 @@ select{font:inherit;color:inherit;background:#232c1c;border:1px solid #39452f;bo
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<script src="engine.js?v=2"></script>
+<script src="engine.js?v=3"></script>
 <script>
 'use strict';
-const C = Colony, $ = document.getElementById('app'), SAVE = 'colony-test-v1';
+const C = Colony, $ = document.getElementById('app'), SAVE = 'colony-test-v2';
 const ICON = { food: '🍖', water: '💧', wood: '🪵', stone: '🪨', money: '₸' };
 const NAME = { food: 'еда', water: 'вода', wood: 'дерево', stone: 'камень', money: 'тенге' };
 const FILL = { pasture: '#4f7a34', steppe: '#8a7c42', lake: '#2e5c7d', grove: '#2c5234', hills: '#6b6a66' };
 const MARK = { pasture: '🌿', steppe: '🌾', lake: '〰️', grove: '🌲', hills: '⛰' };
 const END = { turns: ['Ходы', [20, 30, 40]], time: ['Минуты', [20, 30, 60]], goal: ['Клетки', [12, 18, 24]], free: ['Без ограничения', []] };
-let armed = '', S = load(), sel = null, move = null, setup = { players: 4, type: 'turns', val: 30 }, give = 'food', take = 'water';
+let armed = '', S = load(), sel = null, move = null, setup = { players: 4, type: 'turns', val: 30, fog: true }, give = 'food', take = 'water';
 
-function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 1 ? s : null; } catch (e) { return null; } }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && s.v === 2 ? s : null; } catch (e) { return null; } }
 function save() { try { S ? localStorage.setItem(SAVE, JSON.stringify(S)) : localStorage.removeItem(SAVE); } catch (e) {} }
 
 // свой звук: степной бубен и рог
@@ -84,11 +84,14 @@ function viewSetup() {
   <div class="card"><h2>Конец партии</h2><div class="row">${Object.keys(END).map(k => btn('et:' + k, END[k][0], setup.type === k ? 'on' : '')).join('')}</div>
   ${vals.length ? `<div class="row" style="margin-top:8px">${vals.map(v => btn('ev:' + v, v, setup.val === v ? 'on' : '')).join('')}</div>` : ''}
   <p class="muted" style="margin-top:8px">Побеждает тот, у кого больше клеток.</p></div>
-  <div class="card"><h2>Как играть</h2><p class="muted">Нажмите на свою клетку, чтобы строить, нанимать и отправлять войско. Отряды выходят, когда вы нажимаете «Конец хода»: боты ходят в тот же момент. Пустую клетку занимает любой отряд. Войско ест еду и пьёт воду: двое воинов — по одной единице за ход. Стойбище (⛺) захватить нельзя.</p></div>
+  <div class="card"><h2>Туман войны</h2>${btn('fog', setup.fog ? 'Включён' : 'Выключен', setup.fog ? 'on' : '')}<p class="muted" style="margin-top:6px">Видны только ваши земли и соседние. Вышка и батыр видят дальше.</p></div>
+  <div class="card"><h2>Как играть</h2><p class="muted">Нажмите на свою клетку, чтобы строить, нанимать и отправлять войско. Отряды выходят, когда вы нажимаете «Конец хода»: боты ходят в тот же момент. Пустую клетку занимает любой отряд. Войско ест еду и пьёт воду: двое воинов — по одной единице за ход. Стойбище (⛺) захватить нельзя. Батыр (⭐) усиливает свой отряд; если отряд разбит, он попадает в плен, и его можно выкупить. От набега хана можно откупиться данью.</p></div>
   <div class="card"><button class="main" data-a="start" style="width:100%">Начать партию</button></div>`;
 }
 
+const seenNow = () => !S.fog || S.over !== null ? null : C.vision(S, 0);
 function mapSvg() {
+  const vis = seenNow(), shown = k => !vis || vis.has(k);
   const s = 30, W = Math.sqrt(3) * s, pos = h => [W * (h.q + h.r / 2), 1.5 * s * h.r];
   const ext = W * (S.R + .5) + 40, eh = 1.5 * s * S.R + s + 30;
   const reach = move ? new Set(C.targets(S, move.from, move.u).map(h => C.key(h.q, h.r))) : null;
@@ -97,6 +100,11 @@ function mapSvg() {
   for (const h of C.hexes(S)) {
     const k = C.key(h.q, h.r), [x, y] = pos(h);
     const pts = r => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1); }).join(' ');
+    if (!shown(k)) { // туман: виден только рельеф
+      out += `<g class="hex" data-h="${k}" opacity="${reach && !reach.has(k) ? .35 : 1}"><polygon points="${pts(s - .8)}" fill="${FILL[h.t]}" fill-opacity=".28" stroke="#0f130c" stroke-width="1.5"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" opacity=".35">${MARK[h.t]}</text>${seen.has(k) ? `<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="14">🔥</text>` : ''}</g>`;
+      if (sel === k) top += `<polygon points="${pts(s - 1)}" fill="none" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
+      continue;
+    }
     const o = h.o >= 0 ? S.p[h.o] : null, cap = o && o.cap === k;
     const icon = cap ? '⛺' : h.b === 'prod' ? C.TERRAIN[h.t].prod.i : h.b ? C.BUILDINGS[h.b].i : MARK[h.t];
     out += `<g class="hex" data-h="${k}" opacity="${reach && !reach.has(k) && k !== move.from ? .35 : 1}">
@@ -106,13 +114,15 @@ function mapSvg() {
       ${h.l && !cap ? `<text x="${x + 14}" y="${y - 7}" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">${h.l}</text>` : ''}
       ${h.road ? `<text x="${x - 14}" y="${y - 7}" text-anchor="middle" font-size="9" fill="#ffe2a8">${'≡'.repeat(h.road)}</text>` : ''}
       ${C.army(h) ? `<rect x="${x - 11}" y="${y + 7}" width="22" height="13" rx="6" fill="#0f130c" stroke="${o.c}"/><text x="${x}" y="${y + 17}" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">${C.army(h)}</text>` : ''}
+      ${C.heroAt(S, h.o, h) ? `<text x="${x}" y="${y - 14}" text-anchor="middle" font-size="12">⭐</text>` : ''}
       ${seen.has(k) ? `<polygon class="pulse" points="${pts(s - 3)}" fill="#ff2a10" fill-opacity=".35" stroke="#ff3b24" stroke-width="4"/><text x="${x}" y="${y - 12}" text-anchor="middle" font-size="14">🔥</text>` : ''}</g>`;
     if (sel === k) top += `<polygon points="${pts(s - 1)}" fill="none" stroke="#fff" stroke-width="2.5" pointer-events="none"/>`;
   }
   for (const m of S.marks || []) {
     const [x, y] = pos(S.map[m.k]), khan = m.by === 'khan', c = khan ? '#ff3b24' : S.p[m.by].c;
     if (!khan && m.by !== 0 && m.o !== 0 && m.res !== 'take') continue;
-    if (!khan && m.o < 0) continue; // занятие пустой земли не отмечаем
+    if (!khan && m.o < 0) continue;
+    if (!shown(m.k) && m.o !== 0 && m.by !== 0) continue; // занятие пустой земли не отмечаем
     top += `<g pointer-events="none" class="${khan ? 'pulse' : ''}"><circle cx="${x}" cy="${y}" r="15" fill="${khan ? '#7a0d05' : '#10140d'}" stroke="${c}" stroke-width="3"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="17">${khan ? '🔥' : '⚔️'}</text></g>`;
   }
   if (S.raid && S.raid.in <= sight.turns) { // орда за краем карты, стрелка показывает, откуда идут
@@ -145,11 +155,13 @@ function panel() {
     return `<div class="card"><h2>Отряд в путь</h2>${Object.keys(C.UNITS).filter(t => h.u[t] - q[t] > 0).map(t =>
       `<div class="act"><span>${C.UNITS[t].i} ${C.UNITS[t].n} (дома ${h.u[t] - q[t]})</span><span class="row">${btn('m-:' + t, '−')}<b style="min-width:22px;text-align:center">${move.u[t]}</b>${btn('m+:' + t, '+')}</span></div>`).join('')}
       <p class="muted">Сила атаки ${C.power(move.u, 'atk')}. Конница без пеших идёт на 2 клетки. ${move.to ? 'Цель выбрана.' : 'Теперь нажмите на клетку-цель на карте.'}</p>
+      ${C.heroAt(S, 0, h) && !S.orders.some(o => o.p === 0 && o.hero) ? `<div class="act"><span>⭐ Батыр<br><span class="muted">+4 к силе и ещё 20%. Рискует попасть в плен</span></span>${btn('hero', move.hero ? 'Идёт с отрядом' : 'Остаётся', move.hero ? 'on' : '')}</div>` : ''}
       ${move.to ? targetInfo(S.map[move.to]) : ''}
       <div class="row" style="margin-top:8px">${btn('send', 'Отправить', 'main', !move.to || !C.army(move))}${btn('cancel', 'Отмена')}</div></div>`;
   }
   if (!sel) return `<div class="card muted">Нажмите на клетку на карте.</div>`;
-  const h = S.map[sel], T = C.TERRAIN[h.t], P = S.p[0];
+  const h = S.map[sel], T = C.TERRAIN[h.t], P = S.p[0], vis = seenNow();
+  if (vis && !vis.has(sel)) return `<div class="card"><h2>${MARK[h.t]} ${T.n}</h2><p class="muted">Туман войны: неизвестно, чья это земля и кто на ней. Подойдите ближе или постройте вышку.</p></div>`;
   const head = `<h2>${MARK[h.t]} ${T.n}${P.cap === sel ? ' · ваше стойбище' : ''}</h2><p class="muted">${h.o < 0 ? 'Ничья земля' : esc(S.p[h.o].n)} · даёт ${yieldText(h)}${T.def ? ` · защита +${T.def * 100}%` : ''}</p>`;
   if (h.o !== 0) return `<div class="card">${head}${targetInfo(h)}<p class="muted">Чтобы напасть, нажмите на свою клетку рядом и выберите «Отправить войско».</p></div>`;
   let a = '';
@@ -168,12 +180,14 @@ function panel() {
     rec += `<div class="act"><span>${U.i} ${U.n}<br><span class="muted">атака ${U.atk} · защита ${U.def}${t === 'cav' ? ' · ход на 2 клетки' : ''}${h.l < U.lvl ? ` · нужны казармы ур. ${U.lvl}` : ''}</span></span>${btn('r:' + t, cost(U.cost), '', h.l < U.lvl || !C.canPay(P, U.cost))}</div>`;
   }
   const q = C.queued(S, sel), free = Object.keys(C.UNITS).some(t => h.u[t] > q[t]);
-  const orders = S.orders.map((o, i) => o.p === 0 && o.from === sel ? `<div class="act"><span>В пути: ${unitsText(o.u)}</span>${btn('undo:' + i, 'Отменить')}</div>` : '').join('');
-  return `<div class="card">${head}<div class="act"><span>Войско: ${unitsText(h.u) || 'нет'}<br><span class="muted">сила защиты ${Math.round(C.defence(S, h))}</span></span>${btn('move', 'Отправить войско', 'main', !free)}</div>${orders}</div>
+  const orders = S.orders.map((o, i) => o.p === 0 && o.from === sel ? `<div class="act"><span>В пути: ${unitsText(o.u)}${o.hero ? ' ⭐' : ''}</span>${btn('undo:' + i, 'Отменить')}</div>` : '').join('');
+  return `<div class="card">${head}<div class="act"><span>Войско: ${unitsText(h.u) || 'нет'}${C.heroAt(S, 0, h) ? ' · ⭐ батыр' : ''}<br><span class="muted">сила защиты ${Math.round(C.defence(S, h))}</span></span>${btn('move', 'Отправить войско', 'main', !free)}</div>${orders}</div>
     ${rec ? `<div class="card"><h2>Нанять</h2>${rec}</div>` : ''}<div class="card"><h2>Построить</h2>${a}</div>`;
 }
 function targetInfo(h) {
   if (h.o === 0) return `<p>Переход на свою клетку.</p>`;
+  const vis = seenNow();
+  if (vis && !vis.has(C.key(h.q, h.r))) return `<p style="margin:6px 0">Что на этой клетке, скрыто туманом.</p>`;
   const d = C.defence(S, h);
   return `<p style="margin:6px 0">Войско защитников: ${unitsText(h.u) || 'нет'} · сила защиты <b>${Math.round(d)}</b></p>`;
 }
@@ -181,7 +195,7 @@ function targetInfo(h) {
 function report() {
   if (!S.news) return '';
   const where = m => C.TERRAIN[S.map[m.k].t].n.toLowerCase(), lines = [];
-  const khan = (S.marks || []).filter(m => m.by === 'khan');
+  const vis = seenNow(), khan = (S.marks || []).filter(m => m.by === 'khan' && (m.o === 0 || !vis || vis.has(m.k)));
   for (const m of khan) lines.push(`<p>🔥 <b>Хан</b> → ${m.o === 0 ? 'вы' : esc(S.p[m.o].n)} (${where(m)}): ${m.res === 'held' ? 'отбились' : m.res === 'take' ? 'клетка потеряна' : 'разорено'}</p>`);
   for (const m of (S.marks || []).filter(m => m.by !== 'khan' && m.o >= 0 && (m.by === 0 || m.o === 0)))
     lines.push(`<p>⚔️ <b style="color:${S.p[m.by].c}">${esc(S.p[m.by].n)}</b> → ${m.o === 0 ? 'вы' : esc(S.p[m.o].n)} (${where(m)}): ${m.res === 'take' ? 'клетка захвачена' : m.res === 'loot' ? 'земля устояла, добыча унесена' : 'атака отбита'}</p>`);
@@ -194,10 +208,11 @@ function viewGame() {
   const res = C.RES.map(k => { const d = inc.gain[k] - (k === 'food' || k === 'water' ? inc.eat : 0);
     return `<div>${ICON[k]} ${P.res[k]}<small>${NAME[k]} ${d >= 0 ? '+' : ''}${d}</small></div>`; }).join('');
   let raid = '';
-  if (S.raid && S.raid.in <= sight.turns) raid = `<div class="card warn">🔥 Набег хана ${C.SIDES[S.raid.side]} через ${S.raid.in} ход(а). Сила ${S.raid.power}. ${sight.exact ? 'Цели отмечены огнём.' : 'Постройте вышку, чтобы видеть цели.'}</div>`;
+  if (S.raid && S.raid.in <= sight.turns) raid = `<div class="card warn">🔥 Набег хана ${C.SIDES[S.raid.side]} через ${S.raid.in} ход(а). Сила ${S.raid.power}. ${sight.exact ? 'Цели отмечены огнём.' : 'Постройте вышку, чтобы видеть цели.'}<div style="margin-top:8px">${S.raid.paid.includes(0) ? 'Дань уплачена: орда обойдёт ваши земли.' : btn('tribute', `Заплатить дань ${C.tributeCost(S)}₸`, '', S.over !== null || P.res.money < C.tributeCost(S))}</div></div>`;
+  if (P.hero.by !== null) raid += `<div class="card warn">⭐ Ваш батыр в плену ${P.hero.by === 'khan' ? 'у хана' : '(' + esc(S.p[P.hero.by].n) + ')'}. ${btn('ransom', `Выкупить за ${C.RANSOM}₸`, '', S.over !== null || P.res.money < C.RANSOM)}</div>`;
   const e = S.end, left = e.type === 'turns' ? `ход ${Math.min(S.turn, e.val)} из ${e.val}` : e.type === 'goal' ? `ход ${S.turn} · цель ${e.val} клеток` :
     e.type === 'time' ? `ход ${S.turn} · осталось ${Math.max(0, Math.ceil(e.val - (Date.now() - S.started) / 60000))} мин` : `ход ${S.turn}`;
-  const table = C.standings(S).map((r, i) => `<div class="act"><span><span style="color:${r.c}">⬢</span> ${i + 1}. ${esc(r.n)}</span><span>${r.land} кл. · ${r.army} воинов</span></div>`).join('');
+  const table = C.standings(S).map((r, i) => `<div class="act"><span><span style="color:${r.c}">⬢</span> ${i + 1}. ${esc(r.n)}</span><span>${r.land} кл.${!S.fog || S.over !== null || r.p === 0 ? ` · ${r.army} воинов` : ''}</span></div>`).join('');
   const rate = C.marketRate(S, 0);
   const opt = v => C.RES.map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${ICON[k]} ${NAME[k]}</option>`).join('');
   return `<div class="row" style="justify-content:space-between"><h1>Колония</h1><span class="muted">${left}</span></div>
@@ -231,7 +246,11 @@ $.addEventListener('click', e => {
   if (a === 'pl') setup.players = +v;
   else if (a === 'et') { setup.type = v; setup.val = END[v][1][1] || 0; }
   else if (a === 'ev') setup.val = +v;
-  else if (a === 'start') { S = C.newGame({ players: setup.players, end: { type: setup.type, val: setup.val }, now: Date.now() }); sel = S.p[0].cap; move = null; SND.turn(); scrollTo(0, 0); }
+  else if (a === 'fog') setup.fog = !setup.fog;
+  else if (a === 'hero') move.hero = !move.hero;
+  else if (a === 'ransom') { if (C.ransom(S, 0)) SND.build(); }
+  else if (a === 'tribute') { if (C.tribute(S, 0)) SND.build(); }
+  else if (a === 'start') { S = C.newGame({ players: setup.players, end: { type: setup.type, val: setup.val }, now: Date.now(), fog: setup.fog }); sel = S.p[0].cap; move = null; SND.turn(); scrollTo(0, 0); }
   else if (a === 'b') { if (C.build(S, 0, sel, v)) SND.build(); }
   else if (a === 'road') { if (C.road(S, 0, sel)) SND.build(); }
   else if (a === 'r') { if (C.recruit(S, 0, sel, v)) SND.tap(); }
@@ -239,7 +258,7 @@ $.addEventListener('click', e => {
   else if (a === 'move') { const h = S.map[sel], q = C.queued(S, sel), u = {}; for (const t in C.UNITS) u[t] = h.u[t] - q[t]; move = { from: sel, to: null, u }; document.querySelector('svg').scrollIntoView({ block: 'center' }); }
   else if (a === 'm+' || a === 'm-') { const max = S.map[move.from].u[v] - C.queued(S, move.from)[v]; move.u[v] = Math.max(0, Math.min(max, move.u[v] + (a === 'm+' ? 1 : -1)));
     if (move.to && !C.targets(S, move.from, move.u).some(h => C.key(h.q, h.r) === move.to)) move.to = null; }
-  else if (a === 'send') { if (C.order(S, 0, move.from, move.to, move.u)) SND.tap(); move = null; }
+  else if (a === 'send') { if (C.order(S, 0, move.from, move.to, move.u, move.hero)) SND.tap(); move = null; }
   else if (a === 'cancel') move = null;
   else if (a === 'undo') S.orders.splice(+v, 1);
   else if (a === 'end') { move = null; const had = !!S.raid; C.endTurn(S, Date.now()); S.news = (S.marks || []).some(m => m.by === 'khan' || (m.o >= 0 && (m.by === 0 || m.o === 0))); (had && !S.raid) ? SND.raid() : SND.turn(); }
