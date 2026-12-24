@@ -2,6 +2,7 @@
 
 Игры для компании в одной комнате: каждый со своего телефона, без регистрации и ведущего.
 
+- **Фортуна ФК** — https://balbaevtemirlan.github.io/mafia/fortuna/ — футбольный менеджер-баттл, автор игры — друг компании. Отдельная страница в `fortuna/`; комнаты идут через релей сайта (`fortuna/room.js`).
 - **Тайный Санта** — https://balbaevtemirlan.github.io/mafia/#santa — жеребьёвка по анкете Google Формы (имя, подарок, пожелания, секретное слово). Пары считает `tools/santa_draw.py` и кладёт в `santa.json` зашифрованными (PBKDF2 + AES-GCM, ключ — секретное слово дарящего); каждый открывает свою пару на сайте своим словом.
 - **Мафия: Классика** — https://balbaevtemirlan.github.io/mafia/#classic
 - **Мафия: Выживание** — https://balbaevtemirlan.github.io/mafia/#mafia

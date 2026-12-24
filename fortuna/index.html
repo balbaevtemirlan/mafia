@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Фортуна ФК · Вечер игр</title>
+<meta name="description" content="Футбольный менеджер-баттл для компании: колесо фортуны, драфт состава, матчи, карты и трансферный рынок.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0918">
+<link rel="icon" href="../favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Rajdhani:wght@700&family=Tektur:wght@700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<style>.back{display:inline-flex;align-items:center;min-height:40px;grid-column:1/-1;justify-self:start;color:var(--mut);text-decoration:none;font-weight:600}.back:hover{color:var(--ink)}</style>
+</head>
+<body>
+<main id="home">
+<a class="back" href="../">← Все игры</a>
+<header><h1>Фортуна ФК</h1><button class="ic" data-set aria-label="Настройки"></button></header>
+<section><div class="turf" id="turf"><div id="xi"></div></div>
+<div class="start"><button id="old" hidden></button><button class="go" id="go" disabled>Загружаю игроков</button></div></section>
+<section class="set">
+<div class="pan"><h3>Друзья</h3><div id="room"></div></div>
+<div class="pan" id="solo"><h3>Боты</h3><span class="lbl">Сколько за столом</span><div class="row" id="nb"></div><span class="lbl">Сила</span><div class="row" id="lvls"></div></div>
+<div><label for="team">Название команды</label><input id="team" maxlength="18" autocomplete="off" value="Моя команда"></div>
+<div><span class="lbl">Форма: <span id="kitN"></span></span><div class="row" id="kits"></div><p id="kitMsg" role="status" hidden></p></div>
+<div><span class="lbl">Начальная схема</span><div class="row" id="forms"></div></div>
+<div><span class="lbl">Стиль игры</span><div class="tiles" id="tacs"></div><p id="tacNote"></p></div>
+</section>
+</main>
+
+<main id="draft" hidden>
+<div class="dtop"><button class="ic" data-exit aria-label="Выйти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button><h1 id="drRound"></h1><button class="ic" data-emo aria-label="Фразы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9.500h8M8 12.500h5"/></svg></button><button class="ic" data-set aria-label="Настройки"></button><div class="tm" id="drTime"></div></div>
+<div id="seats"></div>
+<section id="stage"></section>
+<section class="mine" id="mine"><div class="tabs" id="mtabs"><button data-mt="xi">Мой состав</button><button data-mt="form">Схема</button><span id="drAvg"></span></div>
+<div id="mineX"><p id="mhint"></p><div class="turf"><div id="drTurf"></div></div></div><div id="mineF" class="fgrid" hidden></div></section>
+</main>
+
+<main id="hub" hidden>
+<div class="dtop"><button class="ic" data-exit aria-label="Выйти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button><h1 id="hbTitle"></h1><button class="ic" data-emo aria-label="Фразы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9.500h8M8 12.500h5"/></svg></button><button class="ic" data-set aria-label="Настройки"></button><div class="tm" id="hbTime"></div></div>
+<div id="lives"></div>
+<div id="hb"></div>
+</main>
+
+<main id="game" hidden>
+<div class="bar"><button class="ic" data-exit aria-label="Выйти"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button><button class="ic" data-set aria-label="Настройки"></button>
+<div class="score"><span><span id="n0"></span><i class="chip" id="c0"></i></span><div class="num"><span class="sc" id="sc">0:0</span><small id="clk">0'</small></div><span><i class="chip" id="c1"></i><span id="n1"></span></span></div>
+<button class="ic" data-emo aria-label="Фразы"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9.500h8M8 12.500h5"/></svg></button><button class="ic" id="pause" aria-label="Пауза"><svg viewBox="0 0 24 24" fill="currentColor"><path id="pz" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+<div id="oth" hidden></div>
+<div class="mid"><div id="pitch"><canvas id="cv"></canvas><div id="pip" hidden><div class="pt"></div><canvas></canvas><b class="pv" hidden></b></div><div id="toast" hidden></div><div id="goal" hidden></div><button id="ask" hidden>Запросить VAR</button><div id="chips"></div><div id="say" aria-live="polite"></div></div><aside id="side"><div id="sq"></div><div id="log"></div></aside></div>
+<div class="ctl" id="ctl"></div>
+</main>
+
+<div id="emo" hidden></div><div id="emos" aria-live="polite"></div><div id="nets" hidden></div><div id="late" hidden></div>
+<div id="veil" class="veil" hidden></div>
+<div id="set" class="veil" hidden></div>
+<div id="deal" role="dialog" aria-label="Выбор карты" hidden></div>
+<div id="pen" hidden><div class="ph"><h2 id="ptitle"></h2><div id="ptime">7</div></div><div id="pcv"><canvas></canvas><button class="z" data-z="L">Лево</button><button class="z" data-z="C">Центр</button><button class="z" data-z="R">Право</button><div class="res big" hidden></div></div><div class="pf" id="pf"></div></div>
+
+<script src="room.js?v=1"></script>
+<script src="dm.js?v=1"></script>
+<script src="tactics.js?v=1"></script>
+<script src="deck.js?v=1"></script>
+<script src="engine.js?v=1"></script>
+<script src="squads.js?v=1"></script>
+<script src="draft.js?v=1"></script>
+<script src="world.js?v=1"></script>
+<script src="looks.js?v=1"></script>
+<script src="kits.js?v=1"></script>
+<script src="avatar.js?v=1"></script>
+<script src="fx.js?v=1"></script>
+<script src="stage.js?v=1"></script>
+<script src="replay.js?v=1"></script>
+<script src="settings.js?v=1"></script>
+<script src="music.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="cards.js?v=1"></script>
+<script src="wheel.js?v=1"></script>
+<script src="net.js?v=1"></script>
+<script src="draftui.js?v=1"></script>
+<script src="tacui.js?v=1"></script>
+<script src="cardsui.js?v=1"></script>
+<script src="match.js?v=1"></script>
+<script src="market.js?v=1"></script>
+<script src="hub.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

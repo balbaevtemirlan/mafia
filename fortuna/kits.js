@@ -1,0 +1,27 @@
+// Форма в цветах известных клубов: только сочетания цветов и рисунок, без эмблем
+(function (root) {
+  const K = (id, n, a, b, p, g, t) => ({ id, n, a, b, p, g: g || '#ffcf3f', t: t || b });
+  const LIST = [
+    K('madrid', 'Мадрид', '#f7f7fc', '#d8ab3c', 'trim', '#2de08a'), K('barca', 'Барселона', '#1d3fa0', '#b3123f', 'stripes', '#ffcf3f', '#f2c230'), K('dortmund', 'Дортмунд', '#ffe11f', '#15131c', 'yoke', '#ff5da8'), K('turin', 'Турин', '#ffffff', '#15131c', 'stripes', '#ff7a2f'),
+    K('milan', 'Милан', '#cf1130', '#15131c', 'stripes', '#ffcf3f', '#ffffff'), K('inter', 'Интер', '#1250d8', '#111016', 'stripes', '#ff7a2f', '#ffffff'), K('munich', 'Мюнхен', '#dc0a2f', '#ffffff', 'trim', '#2de08a'), K('london', 'Лондон', '#ef1020', '#ffffff', 'sleeve', '#ffcf3f'),
+    K('chelsea', 'Челси', '#1546c0', '#ffffff', 'trim', '#ffcf3f'), K('mcity', 'Манчестер, голубая', '#74b9ec', '#ffffff', 'trim', '#ff7a2f', '#1c2c5b'), K('mutd', 'Манчестер, красная', '#d81e27', '#15131c', 'yoke', '#2de08a', '#ffffff'), K('liver', 'Ливерпуль', '#b80f2a', '#f0d46a', 'trim', '#74b9ec'),
+    K('atleti', 'Мадрид, полосатая', '#d02a33', '#ffffff', 'stripes', '#ffcf3f', '#1c2c6b'), K('paris', 'Париж', '#12245c', '#e02a35', 'center', '#ffcf3f', '#ffffff'), K('ajax', 'Амстердам', '#ffffff', '#d3132f', 'center', '#2f6bff'), K('naples', 'Неаполь', '#17a2dd', '#ffffff', 'trim', '#ff7a2f'),
+    K('roma', 'Рим', '#8c1c30', '#f2b233', 'yoke', '#2de08a'), K('viola', 'Флоренция', '#5d2f91', '#ffffff', 'trim', '#ffcf3f'), K('celtic', 'Глазго', '#ffffff', '#139a4b', 'hoop', '#ff5da8'), K('sport', 'Лиссабон', '#0c8a55', '#ffffff', 'hoop', '#ffcf3f'),
+    K('boca', 'Буэнос-Айрес', '#143a96', '#f7c81e', 'band', '#ff7a2f'), K('miami', 'Майами', '#f6b0cd', '#15131c', 'trim', '#23e5d0'), K('kz', 'Казахстан', '#10acc9', '#ffd21c', 'sash', '#ff5da8'), K('orange', 'Нидерланды', '#ff6f12', '#ffffff', 'trim', '#74b9ec', '#1c2c5b')];
+  const MAP = Object.fromEntries(LIST.map(k => [k.id, k])), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mean = k => { const a = hex(k.a), b = hex(k.b), w = { stripes: .5, hoop: .45, center: .25, half: .5 }[k.p] || .08; return a.map((v, i) => v * (1 - w) + b[i] * w); };
+  const far = (x, y) => { const a = mean(x), b = mean(y); return Math.sqrt(2 * (a[0] - b[0]) ** 2 + 4 * (a[1] - b[1]) ** 2 + 3 * (a[2] - b[2]) ** 2) / 3; };
+  const lum = c => { const [r, g, b] = hex(c); return (r * .3 + g * .59 + b * .11) / 255; };
+  function away(k) { const light = lum(k.a) > .72 || k.p === 'stripes' && lum(k.b) > .8; return light ? { ...k, id: k.id + '2', a: '#191a33', b: lum(k.b) > .3 ? k.b : '#ffcf3f', t: '#ffffff', p: 'trim' } : { ...k, id: k.id + '2', a: '#f5f5fa', b: lum(k.a) < .85 ? k.a : k.b, t: k.a, p: 'trim' }; }
+  // пара для матча: если цвета похожи, гости переодеваются
+function pair(a, b) { const x = MAP[a] || LIST[0], y = MAP[b] || LIST[1]; if (x !== y && far(x, y) >= 112) return [x, y]; const o = [x === y ? null : y, away(y), { ...away(y), id: y.id + '3', a: '#191a33', b: lum(y.b) > .3 ? y.b : '#ffcf3f', t: '#ffffff' }, { ...away(y), id: y.id + '4', a: '#f5f5fa', b: lum(y.a) < .8 ? y.a : '#2f6bff', t: '#2f6bff' }].filter(Boolean).sort((p, q) => far(x, q) - far(x, p)); return [x, o[0]]; }
+  // рисунок майки: область шириной 2w от y0 до y1
+  function paint(c, k, gk, w, y0, y1) {
+    const a = gk ? k.g : k.a, b = gk ? '#1c1433' : k.b, h = y1 - y0; c.fillStyle = a; c.fillRect(-w, y0, 2 * w, h); c.fillStyle = b; if (gk) { c.fillRect(-w, y0, 2 * w, h * .1); return; }
+    if (k.p === 'stripes') { const s = w * 2 / 7; for (let i = 1; i < 7; i += 2) c.fillRect(-w + i * s, y0, s, h); } else if (k.p === 'hoop') { for (let i = 0; i < 3; i++) c.fillRect(-w, y0 + h * (.2 + i * .3), 2 * w, h * .15); } else if (k.p === 'center') { c.fillStyle = k.t; c.fillRect(-w * .33, y0, w * .66, h); c.fillStyle = b; c.fillRect(-w * .24, y0, w * .48, h); }
+    else if (k.p === 'sleeve') { c.fillRect(-w, y0, w * .42, h); c.fillRect(w * .58, y0, w * .42, h); } else if (k.p === 'yoke') { c.fillRect(-w, y0, 2 * w, h * .2); c.fillRect(-w, y0, w * .22, h); c.fillRect(w * .78, y0, w * .22, h); } else if (k.p === 'band') c.fillRect(-w, y0 + h * .34, 2 * w, h * .27);
+    else if (k.p === 'sash') { c.beginPath(); c.moveTo(-w, y0); c.lineTo(-w * .45, y0); c.lineTo(w, y1 - h * .2); c.lineTo(w, y1 + h * .3); c.fill(); } else { c.fillRect(-w, y0, w * .12, h); c.fillRect(w * .88, y0, w * .12, h); }
+  }
+  const PATH = 'M13 5 4 12l4 8 4-2v15h16V18l4 2 4-8-9-7c-3 3.6-11 3.6-14 0z'; const svgC = new Map();
+  function svg(k) { if (svgC.has(k.id)) return svgC.get(k.id); const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'); c.scale(3, 3); const P = new Path2D(PATH); c.save(); c.clip(P); c.translate(20, 0); paint(c, k, false, k.p === 'sleeve' ? 14 : k.p === 'trim' ? 8.4 : 13, 3, 34); if (k.p === 'trim') { c.fillStyle = k.a; c.fillRect(-18, 0, 9.6, 24); c.fillRect(8.4, 0, 9.6, 24); c.fillStyle = k.b; c.save(); c.rotate(.5); c.restore(); } c.fillStyle = 'rgba(10,8,24,.16)'; c.fillRect(4, 0, 16, 40); c.restore(); c.lineJoin = 'round'; c.strokeStyle = k.t; c.lineWidth = 2; c.beginPath(); c.moveTo(13, 5); c.quadraticCurveTo(20, 10.4, 27, 5); c.stroke(); c.strokeStyle = '#ffffffb0'; c.lineWidth = 1.1; c.stroke(P); const u = `<img class="kt" src="${cv.toDataURL()}" alt="">`; svgC.set(k.id, u); return u; }
+  root.Kits = { LIST, get: id => MAP[id] || LIST[0], pair, away, far, paint, svg, lum };
+})(window);
