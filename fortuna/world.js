@@ -134,7 +134,7 @@
       if (q.by >= 0) { const s = this.seats[q.by]; s.coins -= q.price; q.gone = this.join(s, p); } else q.gone = null; q.log.push({ id: p.id, i: q.by, price: q.price }); q.st = 'sold'; this.left = TIME.sold; this.rev++;
     }
     // новичок садится на скамейку; если мест нет, уходит самый слабый
-    join(s, p) { this.draft.mark(p); s.bench.push(p); if (s.bench.length <= BENCH) return null; const gk = s.bench.filter(b => b.pos === 'GK').length, w = s.bench.filter(b => b !== p && (b.pos !== 'GK' || gk > 1)).sort((a, b) => a.ovr - b.ovr)[0]; s.bench.splice(s.bench.indexOf(w), 1); this.used.delete(w.id); if (w.twin) this.used.delete(w.twin); return w.id; }
+    join(s, p) { this.draft.mark(p); s.bench.push(p); if (s.bench.length <= BENCH) return null; const gk = s.bench.filter(b => b.pos === 'GK').length, w = s.bench.filter(b => b !== p && (b.pos !== 'GK' || gk > 1)).sort((a, b) => a.ovr - b.ovr)[0]; s.bench.splice(s.bench.indexOf(w), 1); this.used.delete(w.id); for (const k of w.kin || []) this.used.delete(k); return w.id; }
   }
   const api = { World, COINS, LOTS, LIGHT, TIME, BENCH, lvl }; if (node) module.exports = api; else root.WorldCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -35,11 +35,11 @@
     place(s, p, min) { let b = null; for (const k of this.open(s)) { const ro = this.role(s, k); if ((ro === 'GK') !== (p.pos === 'GK')) continue; const f = E.fit(p, ro); if (f >= (min == null ? NATURAL : min) && (!b || f > b.f)) b = { slot: k, f, role: ro }; } return b; }
     match(p, sec, par) {
       if (this.used.has(p.id)) return false; if (sec === 'gold' || p.gold) return sec === 'gold' && !!p.gold; if (sec === 'legend') return p.legend; if (p.legend) return false;
-      return sec === 'league' ? p.league === par : sec === 'club' ? p.club === par : sec === 'nation' ? p.nation === par : sec === 'u25' ? p.born > this.c25 : sec === 'o30' ? p.born <= this.c31 : true;
+      return sec === 'league' ? p.league === par : sec === 'club' ? p.club === par : sec === 'nation' ? p.nation === par : sec === 'u25' ? (p.yo != null ? p.yo < 25 : p.born > this.c25) : sec === 'o30' ? (p.yo != null ? p.yo > 30 : p.born <= this.c31) : true;
     }
     list(s, sec, par) { return this.pool.filter(p => this.match(p, sec || this.sec.id, sec ? par : this.par) && this.place(s, p)); }
-    // золотая и обычная версии игрока в одной партии вместе не бывают
-    mark(p) { this.used.add(p.id); if (p.twin) this.used.add(p.twin); }
+    // две версии одного человека в партии вместе не бывают
+    mark(p) { this.used.add(p.id); for (const k of p.kin || []) this.used.add(k); }
     one(a) { return a[Math.floor(this.r() * a.length)]; }
 
     ready() { this.phase = 'ready'; this.left = this.seats[this.spinner].bot ? 1.6 : 12; this.sec = null; this.par = null; this.turnOf = -1; for (const s of this.seats) { s.opts = null; s.got = null; s.forSeat = s.i; } this.rev++; }

@@ -154,7 +154,41 @@ buzz 1:Franck Ribéry`;
 1 b side 0:Michael Laudrup
 1 b bald 0:Martin Škrtel,Jaap Stam
 1 l curly 0:Jean-Marie Pfaff
-1 k tail 4:David Seaman`;
+1 k tail 4:David Seaman
+2 k quiff 0:18:Cristiano Ronaldo
+3 l quiff 1:18:Neymar
+3 k fade 1:21:Neymar,24:Neymar
+2 b wavy 1:18:Antoine Griezmann
+1 b side 0:18:Kevin De Bruyne
+6 k fade 0:Idrissa Gueye,Joël Matip,Joel Matip,Eric Bailly,Wilfred Ndidi,Victor Wanyama,Jean Seri,Tiémoué Bakayoko,Tiemoué Bakayoko,Seko Fofana,Boulaye Dia,Serge Aurier,Carlos Kameni,Salomon Kalou,Moussa Marega,Vincent Aboubakar,Dakonam Djené,Asamoah Gyan,Victor Moses,Moussa Sissoko,Yves Bissouma,Ibrahim Sangaré,Joseph Aidoo,Hamari Traoré,Tanguy Ndombele,Cédric Bakambu,Salif Sané,Naby Keïta,Kurt Zouma,Randal Kolo Muani
+6 k buzz 1:Franck Yannick Kessié,Chancel Mbemba,Geoffrey Kondogbia,Bafétimbi Gomis,André Onana
+6 k twists 0:Samuel Chukwueze,Adama Traoré,Leon Bailey
+5 k fade 0:Thomas Partey,Samuel Umtiti,Danny Rose,Nathaniel Clyne,Anthony Martial,Keita Baldé,Quincy Promes,Thomas Lemar,Aaron Wan-Bissaka,Bruma,Wilfried Zaha,Benjamin Mendy,Moussa Dembélé,Presnel Kimpembe,Gelson Martins,Michail Antonio,Josuha Guilavogui,Michy Batshuayi,Jemerson,Willy-Arnaud Boly,Tammy Abraham,Callum Wilson,Jonathan Ikoné,Dan-Axel Zagadou,Kevin Mbabu,Djibril Sidibé,Paul-Georges Ntep,André Ayew,William Vainqueur,Francis Coquelin,Angelo Ogbonna,Jason Denayer,Axel Disasi,Jean-Clair Todibo,Sacha Boey,Lutsharel Geertruida,Etienne Capoue,Brice Samba,Jeremain Lens,Ibrahima Traoré,Jeffrey Bruma,Bruno Martins Indi,Yann M'Vila,Frank Fabra,Pervis Estupiñán,Steven Bergwijn,Arnaut Danjuma,Tyrone Mings,Ethan Pinnock,Marcus Edwards,Adrián Ramos,Layvin Kurzawa,Alassane Pléa,Alassane Plea
+5 k highcurl 0:Steven N'Zonzi,Steven Nzonzi,Nélson Semedo
+5 k short 1:William Carvalho,Sébastien Haller,Atiba Hutchinson
+5 k braids 0:Allan Saint-Maximin,Georginio Wijnaldum
+4 k fade 0:Jadon Sancho,Kyle Walker,João Mário,Alli,Alex Oxlade-Chamberlain,Ricardo Pereira,Alphonse Areola,Ryan Bertrand,John Brooks,Josef Martínez,Jeison Murillo,Diego Carlos,Lucas Moura,Douglas Luiz,Everton,Malcom,Richarlison,Lucas Paquetá,Taison,Willian José,Luis Muriel,Santiago Arias,Edson Álvarez,Karim Bellarabi,Corentin Tolisso,Kalvin Phillips,Alex Teixeira,Wendel,Jonathas
+4 k mohawk 2:Memphis Depay
+4 k short 2:Dimitri Payet
+3 k fade 1:Wissam Ben Yedder,Nabil Fekir,Riyad Mahrez,Hatem Ben Arfa,Hakim Ziyech,Ismaël Bennacer,Faouzi Ghoulam,Sofiane Boufal,Sofyan Amrabat,Noureddine Amrabat,Islam Slimani,Yacine Brahimi,Houssem Aouar,Renan Lodi,Felipe Anderson,Miguel Almirón,Gonzalo Montiel,Arthur,Ryad Boudebouz,Younès Belhanda
+3 k short 2:Adil Rami
+3 k curly 0:Ronald Araujo
+3 k long 1 band:Darwin Núñez
+2 k mohawk 1:Marek Hamšík,Ivan Perišić,Milan Škriniar,Marcelo Brozović
+2 k quiff 1:Morata,Lorenzo Insigne,Ciro Immobile,Saúl,Dušan Vlahović,Marco Asensio
+2 d quiff 2:Mauro Icardi,Kevin Trapp,Alejandro Gómez
+2 d curtain 0:Federico Chiesa
+2 k tail 2:Marko Arnautović
+2 k short 2:Carvajal,Raúl Jiménez,Mehdi Taremi
+2 k short 1:Azpilicueta,Edin Džeko,Giovanni Di Lorenzo
+2 b short 2:Iago Aspas
+2 d crop 0:Mason Mount,Ben Chilwell
+1 b spiky 1:Jamie Vardy
+1 b quiff 0:Timo Werner,Leon Goretzka,Aaron Ramsdale
+1 l side 0:Emil Forsberg,Niklas Süle,Oleksandr Zinchenko,Kasper Schmeichel,Gylfi Sigurðsson,Luuk de Jong,Max Kruse
+1 l short 0:Wout Weghorst,Andreas Granqvist
+1 l long 0:Loris Karius
+1 b short 1:Victor Lindelöf,Simon Kjær,Jordan Henderson,James Milner`;
   const L = {}, put = (n, o) => { L[n] = Object.assign(L[n] || {}, o); };
   for (const k in SKIN) for (const n of SKIN[k].split(',')) put(n, { s: +k }); for (const k in HAIR) for (const n of HAIR[k].split(',')) put(n, { c: k });
   for (const l of STYLE.trim().split('\n')) { const i = l.indexOf(':'), [h, b, x] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { h, b: +b, x: x || '' }); }
@@ -166,10 +200,10 @@ buzz 1:Franck Ribéry`;
   function learn(pool) { dist = {}; for (const p of pool) if (L[p.name] && L[p.name].s || p.ovr >= 79) (dist[p.nation] = dist[p.nation] || []).push((L[p.name] || {}).s || 2); }
   const cache = new Map();
   function look(p) {
-    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || p.era && !p.gold && L[p.era + ':' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
+    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.pid || p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || p.era && !p.gold && L[p.era + ':' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
     const o = { s, h: k.h || t[at(t.length, 5)], b: k.b != null ? k.b : [0, 1, 0, 1, 2, 0, 1, 3][at(8, 9)], x: k.x || '', c: k.c || (s >= 4 ? 'k' : s === 3 ? ['k', 'd'][at(2, 12)] : s === 1 ? ['b', 'l', 'd', 'b'][at(4, 12)] : ['d', 'd', 'b', 'k'][at(4, 12)]), f: at(3, 15), e: s <= 2 && at(3, 18) === 0 ? 1 : 0 };
-    Object.assign(o, own[p.id] || {}); cache.set(p.id, o); return o;
+    Object.assign(o, own[p.pid || p.id] || {}); cache.set(p.id, o); return o;
   }
-  function edit(p, o) { own[p.id] = Object.assign(own[p.id] || {}, o); cache.delete(p.id); try { localStorage.setItem('fortuna-looks', JSON.stringify(own)); } catch (e) { } }
+  function edit(p, o) { own[p.pid || p.id] = Object.assign(own[p.pid || p.id] || {}, o); cache.delete(p.id); try { localStorage.setItem('fortuna-looks', JSON.stringify(own)); } catch (e) { } }
   root.Looks = { look, learn, fresh: () => cache.clear(), edit, HAIRS: ['buzz', 'fade', 'short', 'crop', 'side', 'quiff', 'curtain', 'wavy', 'curly', 'highcurl', 'bigcurls', 'afro', 'twists', 'dreads', 'braids', 'long', 'tail', 'bun', 'mohawk', 'spiky', 'bald'], COLORS: ['k', 'd', 'b', 'l', 'r', 'g', 'w'], known: L };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

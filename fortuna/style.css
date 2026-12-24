@@ -213,3 +213,6 @@ button.fc.ballon:hover,.fc.ballon[aria-pressed=true]{background:radial-gradient(
 
 /* выбор части FIFA */
 .eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.eras button{display:grid;gap:2px;text-align:left;padding:12px 14px;line-height:1.25;font-weight:500}.eras b{font:700 24px/1.1 var(--ttl)}.eras small{font-size:14px;font-weight:700;color:var(--gold)}.eras span{font-size:13px;color:var(--mut)}.eras [aria-pressed=true] small,.eras [aria-pressed=true] span{color:var(--dark)}.eras button:disabled{opacity:.35}#eraN{color:var(--mut);font-weight:500}
+.eras{grid-template-columns:repeat(2,minmax(0,1fr))}.eras b{font-size:21px}@media(min-width:1100px){.eras{grid-template-columns:repeat(3,minmax(0,1fr))}}.eras [data-era=mix]:not([aria-pressed=true]){background:linear-gradient(120deg,#3a1766,#8a1f4e 60%,#a3471c)}.eras [data-era=mix] span{color:#ffffffc0}.eras [data-era=mix][aria-pressed=true] span{color:var(--dark)}
+.erb{position:absolute;right:5%;top:14%;z-index:3;text-decoration:none;font:700 12px/1 var(--num);background:#0b0918d9;color:#fff;border-radius:5px;padding:3px 6px}.sm .erb,.mkside .erb{font-size:11px;padding:2px 4px}@media(max-width:560px){.erb{font-size:11px;padding:2px 4px}}
+.eras button{align-content:start}
