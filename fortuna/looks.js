@@ -82,10 +82,83 @@ buzz 1:Franck Ribéry`;
 2 b curtain 0:*Lionel Messi
 2 k quiff 0:*Cristiano Ronaldo
 4 k buzz 0:*Ronaldo Nazário`;
+  // те же люди в 2014 году и герои того сезона; «15:» — внешность только для FIFA 15
+  const OLD = `
+2 b side 0:15:Lionel Messi,15:Mario Götze
+2 k quiff 0:15:Cristiano Ronaldo,Claudio Marchisio,James Rodríguez,15:Isco
+1 r side 0:15:Kevin De Bruyne
+2 l quiff 0:15:Antoine Griezmann
+4 k buzz 1:15:Karim Benzema,Dani Alves,Miranda
+6 k buzz 0:Seydou Doumbia,Emmanuel Adebayor,Vincent Enyeama,Demba Ba,Mamadou Sakho,Dame N'Doye,Chinenye Emenike,Aurélien Chedjou,Rio Mavuba,Kwadwo Asamoah,Nicolas Nkoulou,Eliaquim Mangala,Jonathan Biabiany,Yaya Touré,Sol Campbell
+6 k fade 1:Wilfried Bony,Jackson Martínez,Christian Benteke,Steve Mandanda,Blaise Matuidi
+6 k bald 0:Marcel Desailly,Lilian Thuram
+6 k braids 1:Gervinho,Clarence Seedorf
+6 k mohawk 0:Mario Balotelli
+5 k mohawk 0:Paul Pogba
+5 k fade 0:Daniel Sturridge,Raheem Sterling,Loïc Rémy,Alexandre Song,Ramires,Alex Sandro,Douglas Costa,Joleon Lescott,Ashley Williams,Lassana Diarra,Salomón Rondón,Alexandre Lacazette
+5 k buzz 0:Jermain Defoe,Paulinho
+5 k bald 0:Maicon,Naldo
+5 l braids 1:Bacary Sagna
+5 k dreads 0:Juan Cuadrado,Edgar Davids
+4 k fade 0:Thiago Silva,Theo Walcott,Aaron Lennon,Fernandinho,Luiz Gustavo,David Alaba,Nani,Antonio Valencia,Mousa Dembélé,Jefferson Farfán,Hernanes,Roberto Firmino,Younès Kaboul,Luisão,Fernando,Romário
+4 k fade 2:Jérôme Boateng,Leandro Castán
+4 k bald 0:Pepe,Gaël Clichy,Felipe Melo
+4 k bald 2:Tim Howard
+4 k buzz 0:Nigel de Jong
+4 k afro 1:Marouane Fellaini,Axel Witsel,Dante
+4 k mohawk 2:Kevin-Prince Boateng
+3 k mohawk 0:Neymar,Stephan El Shaarawy,Quaresma
+3 k mohawk 1:Arturo Vidal
+3 l mohawk 2:Radja Nainggolan
+3 k long 1:Falcao,Carlos Tévez,Ezequiel Lavezzi
+3 k quiff 1:Sergio Agüero,Alexis Sánchez,Samir Nasri,Fredy Guarín
+3 k short 1:Diego Costa,Medhi Benatia,Carlos Vela,Thiago,Mbark Boussoufa,Sofiane Feghouli,David Trezeguet,Juninho Pernambucano
+3 k short 2:Hulk,Sokratis,Carlos Bacca
+3 k buzz 1:Javier Mascherano
+3 k curtain 0:Sami Khedira,Adel Taarabt
+3 b bigcurls 1:David Luiz
+3 k curly 0:Deco,Hugo Sánchez,Giovani dos Santos
+3 l bigcurls 4:Carlos Valderrama
+2 b quiff 2:Sergio Ramos
+2 k quiff 2:Olivier Giroud,Leonardo Bonucci,Arda Turan
+2 k side 0:David Silva,Hugo Lloris,Jesús Navas,João Moutinho,Oscar,Coutinho,Shinji Kagawa,Juan Román Riquelme,Laurent Blanc
+2 k curly 2:Mats Hummels
+2 k curly 0:Stevan Jovetić
+2 k long 1 band:Edinson Cavani
+2 k long 0:Hernán Crespo
+2 b side 2:Juan Mata,Xabi Alonso,Santi Cazorla
+2 b short 2:Daniele De Rossi,Gonzalo Higuaín,Diego Godín
+2 k short 1:Javi Martínez,Andrea Barzagli,Negredo,Mario Mandžukić,Mario Gomez,Christian Vieri,Eric Cantona
+2 k short 2:İlkay Gündoğan,Filipe Luís,Miralem Pjanić
+2 d quiff 1:Cesc Fàbregas,Koke,Nicolás Gaitán,Dimitar Berbatov,Soldado
+2 k buzz 1:Rodrigo Palacio
+2 k mohawk 1:Marek Hamšik
+2 k bald 0:Thiago Motta
+2 b bald 2:Pepe Reina
+2 b wavy 2:Leighton Baines
+2 b quiff 0:De Gea,Marco Verratti,Aaron Ramsey
+2 l side 0:Honda
+2 k wavy 0:Michael Ballack
+2 k curtain 0:Rui Costa,Filippo Inzaghi
+2 k curtain 3:Robert Pirès
+2 d curtain 0:Gianfranco Zola,Gheorghe Hagi
+2 k short 0:Fernando Hierro,Bixente Lizarazu
+1 l quiff 0:Marco Reus,Marc-André ter Stegen,André Schürrle
+1 l side 0:Klaas-Jan Huntelaar,Christian Eriksen,Fernando Torres,Asmir Begović,Ronald Koeman
+1 l side 1:Ivan Rakitić
+1 l short 0:Per Mertesacker,Pablo Zabaleta,Jan Vertonghen,Alan Shearer
+1 l long 0:Stefan Kießling
+1 l long 2:Fernando Llorente
+1 b short 0:Joe Hart,Roman Weidenfeller,Paul Gascoigne,Gary Cahill,Jakub Błaszczykowski,Dries Mertens
+1 k short 1:Roy Keane,Daniel Agger,Jack Wilshere
+1 b side 0:Michael Laudrup
+1 b bald 0:Martin Škrtel,Jaap Stam
+1 l curly 0:Jean-Marie Pfaff
+1 k tail 4:David Seaman`;
   const L = {}, put = (n, o) => { L[n] = Object.assign(L[n] || {}, o); };
   for (const k in SKIN) for (const n of SKIN[k].split(',')) put(n, { s: +k }); for (const k in HAIR) for (const n of HAIR[k].split(',')) put(n, { c: k });
   for (const l of STYLE.trim().split('\n')) { const i = l.indexOf(':'), [h, b, x] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { h, b: +b, x: x || '' }); }
-  for (const l of GOLD.trim().split('\n')) { const i = l.indexOf(':'), [s, c, h, b] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { s: +s, c, h, b: +b, x: '' }); }
+  for (const l of (GOLD.trim() + '\n' + OLD.trim()).split('\n')) { const i = l.indexOf(':'), [s, c, h, b, x] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { s: +s, c, h, b: +b, x: x || '' }); }
   // причёски, которые подходят типу волос
   const BY = { a: ['side', 'crop', 'quiff', 'short', 'curtain', 'side', 'crop', 'wavy', 'quiff', 'short'], b: ['crop', 'fade', 'curly', 'quiff', 'short', 'side', 'fade'], c: ['fade', 'buzz', 'twists', 'fade', 'buzz', 'highcurl', 'braids', 'fade', 'dreads'] };
   let own = {}, dist = null; try { own = JSON.parse(localStorage.getItem('fortuna-looks')) || {}; } catch (e) { }
@@ -93,10 +166,10 @@ buzz 1:Franck Ribéry`;
   function learn(pool) { dist = {}; for (const p of pool) if (L[p.name] && L[p.name].s || p.ovr >= 79) (dist[p.nation] = dist[p.nation] || []).push((L[p.name] || {}).s || 2); }
   const cache = new Map();
   function look(p) {
-    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
+    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || p.era && !p.gold && L[p.era + ':' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
     const o = { s, h: k.h || t[at(t.length, 5)], b: k.b != null ? k.b : [0, 1, 0, 1, 2, 0, 1, 3][at(8, 9)], x: k.x || '', c: k.c || (s >= 4 ? 'k' : s === 3 ? ['k', 'd'][at(2, 12)] : s === 1 ? ['b', 'l', 'd', 'b'][at(4, 12)] : ['d', 'd', 'b', 'k'][at(4, 12)]), f: at(3, 15), e: s <= 2 && at(3, 18) === 0 ? 1 : 0 };
     Object.assign(o, own[p.id] || {}); cache.set(p.id, o); return o;
   }
   function edit(p, o) { own[p.id] = Object.assign(own[p.id] || {}, o); cache.delete(p.id); try { localStorage.setItem('fortuna-looks', JSON.stringify(own)); } catch (e) { } }
-  root.Looks = { look, learn, edit, HAIRS: ['buzz', 'fade', 'short', 'crop', 'side', 'quiff', 'curtain', 'wavy', 'curly', 'highcurl', 'bigcurls', 'afro', 'twists', 'dreads', 'braids', 'long', 'tail', 'bun', 'mohawk', 'spiky', 'bald'], COLORS: ['k', 'd', 'b', 'l', 'r', 'g', 'w'], known: L };
+  root.Looks = { look, learn, fresh: () => cache.clear(), edit, HAIRS: ['buzz', 'fade', 'short', 'crop', 'side', 'quiff', 'curtain', 'wavy', 'curly', 'highcurl', 'bigcurls', 'afro', 'twists', 'dreads', 'braids', 'long', 'tail', 'bun', 'mohawk', 'spiky', 'bald'], COLORS: ['k', 'd', 'b', 'l', 'r', 'g', 'w'], known: L };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

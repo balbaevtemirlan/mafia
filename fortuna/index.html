@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0918">
 <link rel="icon" href="../favicon-32.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Rajdhani:wght@700&family=Tektur:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <style>.back{display:inline-flex;align-items:center;min-height:40px;grid-column:1/-1;justify-self:start;color:var(--mut);text-decoration:none;font-weight:600}.back:hover{color:var(--ink)}</style>
 </head>
 <body>
@@ -18,6 +18,7 @@
 <section><div class="turf" id="turf"><div id="xi"></div></div>
 <div class="start"><button id="old" hidden></button><button class="go" id="go" disabled>Загружаю игроков</button></div></section>
 <section class="set">
+<div><span class="lbl">Игроки и рейтинги <small id="eraN"></small></span><div class="eras" id="eras"></div></div>
 <div class="pan"><h3>Друзья</h3><div id="room"></div></div>
 <div class="pan" id="solo"><h3>Боты</h3><span class="lbl">Сколько за столом</span><div class="row" id="nb"></div><span class="lbl">Сила</span><div class="row" id="lvls"></div></div>
 <div><label for="team">Название команды</label><input id="team" maxlength="18" autocomplete="off" value="Моя команда"></div>
@@ -56,33 +57,34 @@
 <div id="deal" role="dialog" aria-label="Выбор карты" hidden></div>
 <div id="pen" hidden><div class="ph"><h2 id="ptitle"></h2><div id="ptime">7</div></div><div id="pcv"><canvas></canvas><button class="z" data-z="L">Лево</button><button class="z" data-z="C">Центр</button><button class="z" data-z="R">Право</button><div class="res big" hidden></div></div><div class="pf" id="pf"></div></div>
 
-<script src="room.js?v=5"></script>
-<script src="dm.js?v=5"></script>
-<script src="tactics.js?v=5"></script>
-<script src="deck.js?v=5"></script>
-<script src="engine.js?v=5"></script>
-<script src="golden.js?v=5"></script>
-<script src="squads.js?v=5"></script>
-<script src="draft.js?v=5"></script>
-<script src="world.js?v=5"></script>
-<script src="looks.js?v=5"></script>
-<script src="kits.js?v=5"></script>
-<script src="avatar.js?v=5"></script>
-<script src="fx.js?v=5"></script>
-<script src="stage.js?v=5"></script>
-<script src="replay.js?v=5"></script>
-<script src="settings.js?v=5"></script>
-<script src="music.js?v=5"></script>
-<script src="sound.js?v=5"></script>
-<script src="cards.js?v=5"></script>
-<script src="wheel.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="draftui.js?v=5"></script>
-<script src="tacui.js?v=5"></script>
-<script src="cardsui.js?v=5"></script>
-<script src="match.js?v=5"></script>
-<script src="market.js?v=5"></script>
-<script src="hub.js?v=5"></script>
-<script src="game.js?v=5"></script>
+<script src="room.js?v=6"></script>
+<script src="dm.js?v=6"></script>
+<script src="tactics.js?v=6"></script>
+<script src="deck.js?v=6"></script>
+<script src="engine.js?v=6"></script>
+<script src="golden.js?v=6"></script>
+<script src="squads.js?v=6"></script>
+<script src="eras.js?v=6"></script>
+<script src="draft.js?v=6"></script>
+<script src="world.js?v=6"></script>
+<script src="looks.js?v=6"></script>
+<script src="kits.js?v=6"></script>
+<script src="avatar.js?v=6"></script>
+<script src="fx.js?v=6"></script>
+<script src="stage.js?v=6"></script>
+<script src="replay.js?v=6"></script>
+<script src="settings.js?v=6"></script>
+<script src="music.js?v=6"></script>
+<script src="sound.js?v=6"></script>
+<script src="cards.js?v=6"></script>
+<script src="wheel.js?v=6"></script>
+<script src="net.js?v=6"></script>
+<script src="draftui.js?v=6"></script>
+<script src="tacui.js?v=6"></script>
+<script src="cardsui.js?v=6"></script>
+<script src="match.js?v=6"></script>
+<script src="market.js?v=6"></script>
+<script src="hub.js?v=6"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

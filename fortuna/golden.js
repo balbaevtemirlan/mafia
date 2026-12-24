@@ -8,7 +8,7 @@ Raymond Kopa|Kopa|96|RW|CAM,RM|France|1958|1|91 88 93 97 44 68|64 88 60 84
 Luis Suárez Miramontes|Suárez|96|CM|CAM|Spain|1960|1|80 90 98 94 68 77|72 90 66 90
 Omar Sívori|Sívori|96|ST|CAM|Italy|1961|1|88 94 91 98 38 70|68 84 80 90
 Josef Masopust|Masopust|96|CM|CDM,LM|Czechia|1962|1|83 84 96 94 86 84|72 96 74 82
-Lev Yashin|Yashin|98|GK||Russia|1963|1|98 96 84 99 66 98|40 60 45 30
+Lev Yashin|Yashin|98|GK||USSR|1963|1|98 96 84 99 66 98|40 60 45 30
 Denis Law|Law|96|ST||Scotland|1964|1|90 97 82 91 48 84|95 88 86 78
 Eusébio|Eusébio|98|ST|RW|Portugal|1965|1|97 98 84 95 44 88|87 93 72 93
 Bobby Charlton|Charlton|97|CAM|CM,LW|England|1966|1|86 97 95 92 60 82|82 95 58 90
@@ -17,14 +17,14 @@ George Best|Best|98|RW|LW,CAM|Northern Ireland|1968|1|97 93 91 99 55 77|76 90 74
 Gianni Rivera|Rivera|96|CAM|CM|Italy|1969|1|80 90 98 95 48 66|66 84 50 92
 Gerd Müller|Müller|98|ST||Germany|1970|1|89 99 82 92 42 89|96 86 74 80
 Johan Cruyff|Cruyff|99|ST|LW,CAM|Holland|1974|3|96 95 97 99 52 79|84 92 72 88
-Oleg Blokhin|Blokhin|96|LW|ST|Ukraine|1975|1|99 93 85 94 42 80|80 92 66 84
+Oleg Blokhin|Blokhin|96|LW|ST|USSR|1975|1|99 93 85 94 42 80|80 92 66 84
 Franz Beckenbauer|Beckenbauer|98|CB|CDM|Germany|1976|2|86 80 95 93 98 88|89 93 74 84
 Allan Simonsen|Simonsen|96|RW|ST,LW|Denmark|1977|1|95 91 89 96 42 66|66 88 58 86
 Kevin Keegan|Keegan|96|ST|RW,CAM|England|1979|2|91 93 88 92 56 84|90 97 80 78
 Karl-Heinz Rummenigge|Rummenigge|97|ST|RW|Germany|1981|2|93 96 86 94 46 88|91 92 74 82
 Paolo Rossi|Rossi|96|ST||Italy|1982|1|90 97 80 92 40 74|88 84 58 76
 Michel Platini|Platini|98|CAM|CM|France|1984|3|82 96 98 95 56 78|86 90 60 98
-Igor Belanov|Belanov|96|ST|RW|Ukraine|1986|1|98 94 82 91 44 81|78 91 72 84
+Igor Belanov|Belanov|96|ST|RW|USSR|1986|1|98 94 82 91 44 81|78 91 72 84
 Ruud Gullit|Gullit|98|CAM|ST,CM,CB|Holland|1987|1|91 94 93 95 86 95|94 95 78 88
 Lothar Matthäus|Matthäus|98|CM|CDM,CB|Germany|1990|1|92 93 95 91 95 92|84 98 88 92
 Jean-Pierre Papin|Papin|96|ST||France|1991|1|91 97 80 89 42 82|89 87 70 85

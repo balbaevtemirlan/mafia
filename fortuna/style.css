@@ -210,3 +210,6 @@ button.fc.ballon:hover,.fc.ballon[aria-pressed=true]{background:radial-gradient(
 #mkpips i.bd{background:#ffd75e;border-color:#fff3b8;box-shadow:0 0 10px #ffb300;animation:hurt3 .9s infinite alternate}@keyframes hurt3{to{box-shadow:0 0 18px 3px #ffb300}}
 @media(max-width:560px){.bdo u{font-size:12px;padding:1px 4px}.bdo s{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.fc.ballon .ph,.bdo svg,#mkpips i.bd{animation:none!important}}
+
+/* выбор части FIFA */
+.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.eras button{display:grid;gap:2px;text-align:left;padding:12px 14px;line-height:1.25;font-weight:500}.eras b{font:700 24px/1.1 var(--ttl)}.eras small{font-size:14px;font-weight:700;color:var(--gold)}.eras span{font-size:13px;color:var(--mut)}.eras [aria-pressed=true] small,.eras [aria-pressed=true] span{color:var(--dark)}.eras button:disabled{opacity:.35}#eraN{color:var(--mut);font-weight:500}

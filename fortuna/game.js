@@ -2,9 +2,10 @@
 {
   const $ = i => document.getElementById(i), E = Engine, X = Tactics, { esc, POS, ecol } = UI; FX.init();
   const LV = { easy: 'Новички', even: 'Опытные', hard: 'Беспощадные' }, FOES = ['Дворовые Львы', 'Степные Волки', 'Ночной Экспресс', 'Медный Всадник', 'Кометы', 'Буря Столицы', 'Южный Ветер'], ALLK = Object.keys(E.FORMATIONS);
-  const S = { team: 'Моя команда', kit: Kits.LIST[Math.floor(Math.random() * 16)].id, form: '4-3-3', style: 'balance', lvl: 'even', bots: 4 }; Object.assign(S, Store('fortuna-setup') || {}); if (!X.STYLES[S.style]) S.style = 'balance'; if (!E.FORMATIONS[S.form]) S.form = '4-3-3'; if (!Kits.LIST.some(k => k.id === S.kit)) S.kit = 'madrid'; S.bots = Math.max(1, Math.min(5, S.bots | 0 || 4));
+  const S = { team: 'Моя команда', kit: Kits.LIST[Math.floor(Math.random() * 16)].id, form: '4-3-3', style: 'balance', lvl: 'even', bots: 4, era: '27' }; Object.assign(S, Store('fortuna-setup') || {}); if (!X.STYLES[S.style]) S.style = 'balance'; if (!E.FORMATIONS[S.form]) S.form = '4-3-3'; if (!Kits.LIST.some(k => k.id === S.kit)) S.kit = 'madrid'; S.bots = Math.max(1, Math.min(5, S.bots | 0 || 4));
+  S.era = Eras.id(S.era);
   const save = () => { Store('fortuna-setup', S); Net.profile({ nm: S.team, kit: S.kit, form: S.form, style: S.style }); };
-  let pool = [], byId = {}, last = 0, shown = '', emoN = 0, wantHost = 0;
+  let pool = [], byId = {}, joining = false, broken = false, last = 0, shown = '', emoN = 0, wantHost = 0;
   const veil = h => { $('veil').innerHTML = h ? `<div class="box" role="dialog" aria-modal="true">${h}</div>` : ''; $('veil').hidden = !h; };
 
   const App = window.App = {
@@ -24,6 +25,14 @@
 
   // ================= Старт =================
   const opts = (box, list, cur, fn, cls) => { $(box).innerHTML = list.map(([v, h, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}" ${l ? `aria-label="${esc(l)}" title="${esc(l)}"` : ''} ${cls ? `class="${cls}"` : ''}>${h}</button>`).join(''); $(box).onclick = e => { const b = e.target.closest('button'); if (b) { fn(b.dataset.v); save(); setup(); } }; };
+  // часть FIFA: в комнате решает ведущий
+  const lead = () => Net.gid && !Net.lob ? Net.members().find(p => p.lob) : null, curEra = () => { const h = lead(); return Eras.id(h ? h.lob.era : S.era); };
+  let eraH = '';
+  function eras() {
+    const e = curEra(), g = !!Net.gid && !Net.lob; pool = Eras.ready(e) || []; if (!pool.length && !broken) Eras.load(e).then(() => { if (!App.S) setup(); }, () => { broken = true; setup(); setTimeout(() => { broken = false; if (!App.S) setup(); }, 5000); });
+    const h = e + g; if (h === eraH) return; eraH = h; $('eras').innerHTML = Eras.ORDER.map(k => { const q = Eras.LIST[k]; return `<button data-era="${k}" aria-pressed="${k === e}" ${g && k !== e ? 'disabled' : ''}><b>${q.n}</b><small>Сезон ${q.s}</small><span>${q.d}</span></button>`; }).join(''); $('eraN').textContent = g ? 'выбирает ведущий' : '';
+  }
+  $('eras').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.era = b.dataset.era; if (Net.lob) { Net.lob.era = S.era; Net.dirty = true; } save(); setup(); };
   function setup() {
     kits(); opts('forms', ALLK.map(f => [f, f]), S.form, v => S.form = v); $('tacs').innerHTML = TacUI.styleTiles(null, S.style); $('tacs').onclick = e => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.style; save(); setup(); } }; opts('lvls', Object.entries(LV), S.lvl, v => S.lvl = v); opts('nb', [1, 2, 3, 4, 5].map(i => [i, i]), S.bots, v => S.bots = +v);
     $('tacNote').textContent = X.STYLES[S.style].d; if (document.activeElement !== $('team')) $('team').value = S.team; $('xi').innerHTML = UI.pitch(S.form, null, Kits.get(S.kit)); room(); resumeBtn();
@@ -41,34 +50,36 @@
   }
   $('kits').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v, w = taken(Net.gid).get(id); if (w && id !== S.kit) { kitMsg = `Форма «${Kits.get(id).n}» занята: её взял игрок «${w}».`; Sound.start(); Sound.blip(200, .12, .06); return kits(); } S.kit = id; kit0 = null; kitMsg = ''; save(); setup(); };
   const online = () => Net.running().find(r => r.mine);
-  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 10 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
+  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 11 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
   // комната
   let roomH = null;
   function room() {
-    const el = { set innerHTML(h) { if (roomH !== h) { roomH = h; $('room').innerHTML = h; } } }, st = Net.state, by = Net.members ? Net.members() : []; const go = $('go'); let gt = 'Играть с ботами', dis = !pool.length;
+    eras(); const el = { set innerHTML(h) { if (roomH !== h) { roomH = h; $('room').innerHTML = h; } } }, st = Net.state, by = Net.members ? Net.members() : []; const go = $('go'); let gt = 'Играть с ботами', dis = !pool.length;
     if (Net.gid) {
       const host = !!Net.lob, hs = by.find(p => p.lob), n = 1 + by.length, bots = host ? Net.lob.bots : hs ? hs.lob.bots : 0, all = [{ nm: S.team + ' (ты)', kit: S.kit }, ...by.map(p => ({ nm: p.nm, kit: p.kit, h: p.lob }))];
       el.innerHTML = `<div class="mem">${all.map(p => `<div><i class="ks">${Kits.svg(Kits.get(p.kit))}</i><b>${esc(p.nm)}</b>${p.h ? '<small>ведущий</small>' : ''}</div>`).join('')}${Array.from({ length: bots }, () => '<div><i class="ks">?</i><b>Бот</b></div>').join('')}</div>${host ? `<div class="row stp"><span>Добавить ботов</span><button data-bt="-1" ${bots ? '' : 'disabled'} aria-label="Меньше">−</button><em>${bots}</em><button data-bt="1" ${n + bots < 6 ? '' : 'disabled'} aria-label="Больше">+</button></div>` : hs ? '<p>Ведущий начнёт, когда все соберутся.</p>' : '<p>Ведущий вышел. Создай свою комнату.</p>'}<button data-lv>Выйти из комнаты</button>`;
       gt = host ? (n + bots < 2 ? 'Ждём друзей или добавь бота' : `Начать партию: ${n + bots} за столом`) : 'Ждём ведущего'; dis = dis || !host || n + bots < 2;
-    } else if (st === 'on') { const rs = Net.rooms(), rn = Net.running().filter(r => !r.mine); el.innerHTML = `${rs.map(r => `<div class="rm"><b>Комната «${esc(r.name)}»</b><span>игроков: ${r.n}</span><button class="go" data-jn="${esc(r.g)}">Войти</button></div>`).join('')}${rn.map(r => `<p>Партия «${esc(r.name)}» уже идёт, дождись следующей.</p>`).join('')}<button data-cr>Создать комнату</button><p>Пусть друзья откроют эту же страницу на «Вечере игр»: комната появится у них сама. Всего за столом до 6 команд.</p>`; }
+    } else if (st === 'on') { const rs = Net.rooms(), rn = Net.running().filter(r => !r.mine); el.innerHTML = `${rs.map(r => `<div class="rm"><b>Комната «${esc(r.name)}»</b><span>${Eras.get(r.host.lob.era).n}, игроков: ${r.n}</span><button class="go" data-jn="${esc(r.g)}">Войти</button></div>`).join('')}${rn.map(r => `<p>Партия «${esc(r.name)}» уже идёт, дождись следующей.</p>`).join('')}<button data-cr>Создать комнату</button><p>Пусть друзья откроют эту же страницу на «Вечере игр»: комната появится у них сама. Всего за столом до 6 команд.</p>`; }
     else el.innerHTML = st === 'wait' ? '<p>Подключаюсь к комнате</p>' : '<p>Комната сейчас недоступна. Проверь интернет и обнови страницу. С ботами можно играть и так.</p>';
-    $('solo').hidden = !!Net.gid; go.disabled = dis; const tx = pool.length ? gt : 'Загружаю игроков'; if (go.textContent !== tx) go.textContent = tx;
+    $('solo').hidden = !!Net.gid; go.disabled = dis; const tx = pool.length ? gt : broken ? 'База не загрузилась, пробую снова' : 'Загружаю игроков'; if (go.textContent !== tx) go.textContent = tx;
   }
-  $('room').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; Sound.start(); if ('cr' in d) Net.create(); else if (d.jn) { const t = taken(d.jn); if (t.has(S.kit)) swapKit(t); Net.join(d.jn); } else if ('lv' in d) { Net.leave(); kitMsg = ''; if (kit0 != null) { S.kit = kit0; kit0 = null; save(); } } else if (d.bt) { Net.lob.bots = Math.max(0, Net.lob.bots + +d.bt); Net.dirty = true; } setup(); };
+  $('room').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; Sound.start(); if ('cr' in d) { Net.create(); Net.lob.era = S.era; } else if (d.jn) { const t = taken(d.jn); if (t.has(S.kit)) swapKit(t); Net.join(d.jn); } else if ('lv' in d) { Net.leave(); kitMsg = ''; if (kit0 != null) { S.kit = kit0; kit0 = null; save(); } } else if (d.bt) { Net.lob.bots = Math.max(0, Net.lob.bots + +d.bt); Net.dirty = true; } setup(); };
   const today = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
   function table(hum, bots) {
     const seed = Math.floor(Math.random() * 1e9), r = E.rng(seed), mix = a => a.map(x => [r(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), taken = hum.map(h => h.kit), ks = mix(Kits.LIST.filter(k => !taken.includes(k.id) && hum.every(h => Kits.far(k, Kits.get(h.kit)) > 60))), ns = mix(FOES.filter(n => !hum.some(h => h.name === n)));
-    const seats = [...hum, ...Array.from({ length: bots }, (_, i) => ({ cid: '', name: ns[i], kit: (ks[i] || Kits.LIST[i + 9]).id, form: ALLK[Math.floor(r() * ALLK.length)], style: 'balance', bot: true, level: S.lvl }))]; return { seed, today: today(), hp: 3, seats };
+    const seats = [...hum, ...Array.from({ length: bots }, (_, i) => ({ cid: '', name: ns[i], kit: (ks[i] || Kits.LIST[i + 9]).id, form: ALLK[Math.floor(r() * ALLK.length)], style: 'balance', bot: true, level: S.lvl }))]; return { seed, era: S.era, today: Eras.get(S.era).day || today(), hp: 3, seats };
   }
   const meSeat = () => ({ cid: Net.cid, name: S.team, kit: S.kit, form: S.form, style: S.style });
-  function enter(s) { App.S = s; $('home').hidden = true; shown = ''; emoN = s.w.n; Play.reset(); Hub.reset(); DraftUI.reset(); Sound.start(); scrollTo(0, 0); last = performance.now(); window.__s = s; }
+  function enter(s) { App.S = s; App.pool = s.pool; byId = {}; for (const p of s.pool) byId[p.id] = p; UI.day = s.cfg.today; Looks.fresh(); Looks.learn(s.pool); Avatar.forget(); $('home').hidden = true; shown = ''; emoN = s.w.n; Play.reset(); Hub.reset(); DraftUI.reset(); Sound.start(); scrollTo(0, 0); last = performance.now(); window.__s = s; }
   $('go').onclick = () => {
     Sound.start(); if (!Net.gid) { Store('fortuna-game', null); return enter(new Session(pool, table([meSeat()], S.bots))); } if (!Net.lob) return; const seen = new Set([S.team]), nn = n => { n = String(n || 'Игрок').slice(0, 18); while (seen.has(n)) n += '*'; seen.add(n); return n; };
     const h = Net.members().filter(p => typeof p.id === 'string').sort((a, b) => a.id < b.id ? -1 : 1).slice(0, 5).map(p => ({ cid: p.id, name: nn(p.nm), kit: Kits.get(p.kit).id, form: E.FORMATIONS[p.form] ? p.form : '4-3-3', style: X.STYLES[p.style] ? p.style : 'balance' })), hum = [meSeat(), ...h]; hum.forEach((q, i) => { const o = hum.slice(0, i); if (o.some(z => z.kit === q.kit)) { const f = Kits.LIST.filter(k => !hum.some(z => z.kit === k.id)).sort((a, b) => Math.min(...o.map(z => Kits.far(b, Kits.get(z.kit)))) - Math.min(...o.map(z => Kits.far(a, Kits.get(z.kit)))))[0]; q.kit = f.id; } });
     enter(Net.begin(pool, table(hum, Math.min(Net.lob.bots, 6 - 1 - h.length))));
   };
-  function follow(r) { const s = new Session(pool, r.h.cfg, { online: true, host: false, term: r.h.t, gid: r.g }); Net.attach(s); enter(s); Net.sync(); }
-  $('old').onclick = () => { const on = online(); if (on) return follow(on); const j = Store('fortuna-game'); if (!j) return setup(); if (j.online) { const s = new Session(pool, j.cfg, { online: true, host: true, term: j.term + 1, gid: j.gid, log: j.log, n: j.n }); Net.attach(s); return enter(s); } enter(new Session(pool, j.cfg, { log: j.log, n: j.n })); };
+  function follow(r) {
+    const db = Eras.ready(r.h.cfg.era); if (!db) { if (joining) return; joining = true; const end = () => { joining = false; const q = !App.S && Net.running().find(z => z.g === r.g && z.mine); if (q) follow(q); }; Eras.load(r.h.cfg.era).then(end, () => setTimeout(end, 2000)); return; }
+    const s = new Session(db, r.h.cfg, { online: true, host: false, term: r.h.t, gid: r.g }); Net.attach(s); enter(s); Net.sync(); }
+  $('old').onclick = () => { const on = online(); if (on) return follow(on); const j = Store('fortuna-game'); if (!j) return setup(); const db = Eras.ready(j.cfg.era); if (!db) { if (!joining) { joining = true; Eras.load(j.cfg.era).then(() => { joining = false; if (!App.S) $('old').click(); }, () => { joining = false; }); } return; } if (j.online) { const s = new Session(db, j.cfg, { online: true, host: true, term: j.term + 1, gid: j.gid, log: j.log, n: j.n }); Net.attach(s); return enter(s); } enter(new Session(db, j.cfg, { log: j.log, n: j.n })); };
   $('team').oninput = e => { S.team = e.target.value.trim() || 'Моя команда'; save(); };
   Net.on(() => { if (App.S) return net(); if (Net.gid && pool.length) { const r = Net.running().find(q => q.g === Net.gid && q.mine); if (r) return follow(r); } guardKit(); kits(); room(); resumeBtn(); });
 
@@ -104,7 +115,6 @@
   Settings.init();
   const boot = d => {
     if (d && d.S) Object.assign(S, d.S); save(); setup(); Net.init(); Play.init(window.claude); requestAnimationFrame(loop);
-    fetch('players.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => { pool = Squads.parse(j); Looks.learn(pool); for (const p of pool) byId[p.id] = p; App.pool = pool; setup(); Net.emit(); }).catch(() => { $('go').textContent = 'База не загрузилась, обнови страницу'; });
   };
   const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ S })); hot && hot.ready ? hot.ready(boot) : boot((hot && hot.data) || {});
 }
