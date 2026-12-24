@@ -3635,7 +3635,7 @@ function pRing(vp){const o=S.po;let ids=o.seats.filter(p=>P(p));const i=ids.inde
     return `<div class="pks ${hero?'pk-me':''} ${turn?'pk-turn':''} ${inH&&!fold?'':'pk-out'} ${win?'pk-win':''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${cardsEl}
       <div class="pkp"><i style="background:${pAva(p)}">${esc(p.name.slice(0,1).toUpperCase())}</i><span><em>${esc(p.name)}</em><b>${pF(o.ch[pid]||0)}</b></span></div>${tag?`<div class="pkg">${tag}</div>`:''}${win?`<div class="pkwon">+${pF(o.won[pid])}</div>`:''}</div>`
       +(pid===o.btnP&&inH?`<div class="pkd ${hero?'pk-med':''}" style="${hero?`left:${x}%;top:${y}%`:`${at(.2)};margin-left:${c<0.3?30:-30}px`}">D</div>`:'')
-      +(S.phase==='hand'&&o.bet[pid]?`<div class="pkbet" style="${at(hero?.38:.34)}"><u></u>${pF(o.bet[pid])}</div>`:'')}).join('')}
+      +(S.phase==='hand'&&o.bet[pid]?`<div class="pkbet" style="${at(hero?.42:.34)}"><u></u>${pF(o.bet[pid])}</div>`:'')}).join('')}
 function pCtl(vp){const o=S.po;
   if(S.phase==='show'){const req=S.players.filter(p=>o.ch[p.pid]>0||pCanRb(p.pid)),g=req.filter(p=>S.inp[p.pid]?.go).length,my=S.inp[me.pid]?.go||mine('go',me.pid);
     const w=o.res.pots.map(x=>`<b>${x.win.map(p=>esc(nm(p))).join(' и ')}</b> ${x.win.length>1?'делят':'забирает'} ${pF(x.amt)}${x.name?' · '+esc(x.name):''}`).join('<br>');
