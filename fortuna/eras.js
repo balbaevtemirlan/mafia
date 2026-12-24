@@ -27,6 +27,12 @@
     for (const p of out) if (!p.pid) { const b = best.get(p.name); if (b) who.get(b.pid).push(p); else { const l = leg.get(p.name); l ? l.push(p) : leg.set(p.name, [p]); } }
     for (const g of [...who.values(), ...leg.values()]) if (g.length > 1) for (const p of g) p.kin = g.filter(q => q !== p).map(q => q.id); return out;
   }
+  // каталог: вообще все карточки, легенды и «Золотой мяч» по одному разу; parts нужны для внешности
+  function every() {
+    return Promise.all(PARTS.map(file)).then(rows => { const all = [], seen = new Set(), parts = PARTS.map((e, i) => {
+      const day = LIST[e].day || LIST.mix.day, Y = +day.slice(0, 4), md = day.slice(4), pool = Squads.parse(rows[i], { era: e, gold: LIST[e].gold });
+      for (const p of pool) { p.kin = null; if (p.legend || p.gold) { if (seen.has(p.id)) continue; seen.add(p.id); } else { p.pid = p.id; p.id += i * 1000000; p.tag = LIST[e].n; p.yo = Y - p.born.slice(0, 4) - (p.born.slice(4) > md ? 1 : 0); } all.push(p); } return { e, pool }; }); return { all, parts }; });
+  }
   function load(e) { e = id(e); const q = LIST[e]; return wait[e] = wait[e] || (e === 'mix' ? Promise.all(PARTS.map(file)).then(blend) : file(e).then(j => Squads.parse(j, { era: e, gold: q.gold }))).then(l => done[e] = l).catch(x => { delete wait[e]; throw x; }); }
-  root.Eras = { LIST, PARTS, ORDER: [...PARTS, 'mix'], id, blend, get: e => LIST[id(e)], load, ready: e => done[id(e)] || null };
+  root.Eras = { LIST, PARTS, ORDER: [...PARTS, 'mix'], id, blend, every, get: e => LIST[id(e)], load, ready: e => done[id(e)] || null };
 })(typeof window !== 'undefined' ? window : globalThis);

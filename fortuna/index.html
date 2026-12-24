@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0918">
 <link rel="icon" href="../favicon-32.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Rajdhani:wght@700&family=Tektur:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>.back{display:inline-flex;align-items:center;min-height:40px;grid-column:1/-1;justify-self:start;color:var(--mut);text-decoration:none;font-weight:600}.back:hover{color:var(--ink)}</style>
 </head>
 <body>
@@ -16,7 +16,7 @@
 <a class="back" href="../">← Все игры</a>
 <header><h1>Фортуна ФК</h1><button class="ic" data-set aria-label="Настройки"></button></header>
 <section><div class="turf" id="turf"><div id="xi"></div></div>
-<div class="start"><button id="old" hidden></button><button class="go" id="go" disabled>Загружаю игроков</button></div></section>
+<div class="start"><button id="old" hidden></button><button class="go" id="go" disabled>Загружаю игроков</button><button id="all">Посмотреть игроков</button></div></section>
 <section class="set">
 <div><span class="lbl">Игроки и рейтинги <small id="eraN"></small></span><div class="eras" id="eras"></div></div>
 <div class="pan"><h3>Друзья</h3><div id="room"></div></div>
@@ -26,6 +26,14 @@
 <div><span class="lbl">Начальная схема</span><div class="row" id="forms"></div></div>
 <div><span class="lbl">Стиль игры</span><div class="tiles" id="tacs"></div><p id="tacNote"></p></div>
 </section>
+</main>
+
+<main id="album" hidden>
+<div class="dtop"><button class="ic" id="alBack" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Все игроки</h1><span id="alN"></span></div>
+<div class="posr" id="alSet"></div>
+<div class="alf"><input id="alQ" type="search" placeholder="Имя или клуб" aria-label="Найти игрока" autocomplete="off"><select id="alLg" aria-label="Лига"></select><select id="alNa" aria-label="Страна"></select><select id="alSort" aria-label="Порядок"></select></div>
+<div class="posr" id="alPos"></div>
+<div class="cards" id="alList"></div><div id="alEnd"></div>
 </main>
 
 <main id="draft" hidden>
@@ -57,34 +65,35 @@
 <div id="deal" role="dialog" aria-label="Выбор карты" hidden></div>
 <div id="pen" hidden><div class="ph"><h2 id="ptitle"></h2><div id="ptime">7</div></div><div id="pcv"><canvas></canvas><button class="z" data-z="L">Лево</button><button class="z" data-z="C">Центр</button><button class="z" data-z="R">Право</button><div class="res big" hidden></div></div><div class="pf" id="pf"></div></div>
 
-<script src="room.js?v=7"></script>
-<script src="dm.js?v=7"></script>
-<script src="tactics.js?v=7"></script>
-<script src="deck.js?v=7"></script>
-<script src="engine.js?v=7"></script>
-<script src="golden.js?v=7"></script>
-<script src="squads.js?v=7"></script>
-<script src="eras.js?v=7"></script>
-<script src="draft.js?v=7"></script>
-<script src="world.js?v=7"></script>
-<script src="looks.js?v=7"></script>
-<script src="kits.js?v=7"></script>
-<script src="avatar.js?v=7"></script>
-<script src="fx.js?v=7"></script>
-<script src="stage.js?v=7"></script>
-<script src="replay.js?v=7"></script>
-<script src="settings.js?v=7"></script>
-<script src="music.js?v=7"></script>
-<script src="sound.js?v=7"></script>
-<script src="cards.js?v=7"></script>
-<script src="wheel.js?v=7"></script>
-<script src="net.js?v=7"></script>
-<script src="draftui.js?v=7"></script>
-<script src="tacui.js?v=7"></script>
-<script src="cardsui.js?v=7"></script>
-<script src="match.js?v=7"></script>
-<script src="market.js?v=7"></script>
-<script src="hub.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="room.js?v=8"></script>
+<script src="dm.js?v=8"></script>
+<script src="tactics.js?v=8"></script>
+<script src="deck.js?v=8"></script>
+<script src="engine.js?v=8"></script>
+<script src="golden.js?v=8"></script>
+<script src="squads.js?v=8"></script>
+<script src="eras.js?v=8"></script>
+<script src="draft.js?v=8"></script>
+<script src="world.js?v=8"></script>
+<script src="looks.js?v=8"></script>
+<script src="kits.js?v=8"></script>
+<script src="avatar.js?v=8"></script>
+<script src="fx.js?v=8"></script>
+<script src="stage.js?v=8"></script>
+<script src="replay.js?v=8"></script>
+<script src="settings.js?v=8"></script>
+<script src="music.js?v=8"></script>
+<script src="sound.js?v=8"></script>
+<script src="cards.js?v=8"></script>
+<script src="wheel.js?v=8"></script>
+<script src="net.js?v=8"></script>
+<script src="draftui.js?v=8"></script>
+<script src="tacui.js?v=8"></script>
+<script src="cardsui.js?v=8"></script>
+<script src="match.js?v=8"></script>
+<script src="market.js?v=8"></script>
+<script src="hub.js?v=8"></script>
+<script src="album.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
