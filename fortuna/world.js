@@ -106,7 +106,7 @@
     free(p) { return !this.used.has(p.id); }
     market() {
       const G = p => p.pos === 'GK' ? 0 : ['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(p.pos) ? 1 : ['ST', 'CF', 'LW', 'RW'].includes(p.pos) ? 3 : 2, n = [0, 0, 0, 0], cap = [1, 4, 4, 4], lots = [], plan = [0, 0, 0, 0, 0, 1, 1, 1, 2, this.r() < .45 ? 2 : 1], all = this.pool.filter(p => this.free(p) && p.ovr >= 77);
-      for (const v of plan) { const leg = v === 2 && this.r() < .12; let c = null; for (const f of [p => lvl(p) === v && !!p.legend === leg, p => lvl(p) === v, p => !p.legend]) { const q = all.filter(p => f(p) && !lots.includes(p) && n[G(p)] < cap[G(p)]); if (q.length) { c = this.one(q); break; } } if (c) { lots.push(c); n[G(c)]++; } }
+      for (const v of plan) { const leg = v === 2 && this.r() < .2; let c = null; for (const f of [p => lvl(p) === v && !!p.legend === leg, p => lvl(p) === v, p => !p.legend]) { const q = all.filter(p => f(p) && !lots.includes(p) && n[G(p)] < cap[G(p)]); if (q.length) { c = this.one(q); break; } } if (c) { lots.push(c); n[G(c)]++; } }
       const mix = lots.map(p => [this.r(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]); this.phase = 'market'; for (const s of this.seats) s.ready = false; this.mk = { k: -1, lots: mix, st: 'dark', price: 0, by: -1, out: [], lim: {}, act: {}, log: [] }; this.lot();
     }
     lot() { const q = this.mk; q.k++; q.price = 0; q.by = -1; q.out = []; q.lim = {}; q.act = {}; this.rev++; if (q.k >= q.lots.length || !this.alive().some(s => s.coins > 0)) { q.st = 'end'; this.left = TIME.end; return; } q.st = 'dark'; this.left = TIME.dark; }

@@ -3,7 +3,7 @@
   const node = typeof module !== 'undefined' && module.exports, E = node ? require('./engine.js') : root.Engine;
   // Сектора колеса: вес в процентах, порядок по кругу
   const SECTORS = [
-    { id: 'three', w: 20, n: '1 из 3', t: 'Каждому свои три игрока, берёшь одного' }, { id: 'legend', w: 3, n: 'Легенда', t: 'Редкая удача! Три случайные легенды, берёшь одну' },
+    { id: 'three', w: 17, n: '1 из 3', t: 'Каждому свои три игрока, берёшь одного' }, { id: 'legend', w: 6, n: 'Легенда', t: 'Редкая удача! Три случайные легенды, берёшь одну' },
     { id: 'league', w: 14, n: 'Лига', t: 'Пять случайных игроков этой лиги, берёшь одного' }, { id: 'bag', w: 4, n: 'Кот в мешке', t: 'Видно только рейтинг и позицию' },
     { id: 'u25', w: 11, n: 'До 25 лет', t: 'Пять случайных игроков младше 25, берёшь одного' }, { id: 'steal', w: 2, n: 'Кража', t: 'По очереди меняем своего на чужого, потом крутим ещё раз' },
     { id: 'club', w: 12, n: 'Клуб', t: 'Каждому свой клуб и пять случайных игроков из него' }, { id: 'any', w: 5, n: 'Любой', t: 'Любой игрок на твой вкус' },
@@ -44,7 +44,7 @@
     spin(i) {
       if (this.phase !== 'ready' || i !== this.spinner) return false; let sec, t, par = null, ok = false;
       for (let g = 0; g < 60 && !ok; g++) { t = this.r() * 100; let a = 0; sec = SECTORS.find(s => (a += s.w) > t); par = null; ok = this.prep(sec.id, q => par = q); }
-      if (!ok) { sec = SECTORS[0]; t = 2 + this.r() * 16; this.prep('three', () => { }); }
+      if (!ok) { sec = SECTORS[0]; t = 2 + this.r() * 13; this.prep('three', () => { }); }
       this.sec = sec; this.par = par; const A = Math.PI * 2, to = -t / 100 * A; let end = to; while (end < this.angle + A * 5) end += A; this.from = this.angle; this.to = end; this.phase = 'spin'; this.left = SPIN; this.rev++; return true;
     }
     // раздать каждому n разных карт; clubs — у каждого свой клуб

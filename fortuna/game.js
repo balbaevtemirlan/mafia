@@ -41,7 +41,7 @@
   }
   $('kits').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v, w = taken(Net.gid).get(id); if (w && id !== S.kit) { kitMsg = `Форма «${Kits.get(id).n}» занята: её взял игрок «${w}».`; Sound.start(); Sound.blip(200, .12, .06); return kits(); } S.kit = id; kit0 = null; kitMsg = ''; save(); setup(); };
   const online = () => Net.running().find(r => r.mine);
-  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 7 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
+  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 8 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
   // комната
   let roomH = null;
   function room() {
