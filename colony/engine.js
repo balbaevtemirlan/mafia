@@ -132,8 +132,9 @@ function trade(S, p, give, take) {
 }
 
 // С тракта и караванного пути войско достаёт на 2 клетки, иначе только до соседней.
-function targets(S, k) {
-  const h = S.map[k], range = h.road >= 2 ? 2 : 1;
+// Отряд из одной конницы идёт на 2 клетки; вместе с пешими движется с их скоростью.
+function targets(S, k, u) {
+  const h = S.map[k], riders = u && u.cav > 0 && !u.inf && !u.arc, range = riders || h.road >= 2 ? 2 : 1;
   return hexes(S).filter(x => x !== h && dist(h, x) <= range);
 }
 function queued(S, k) { // войска, уже получившие приказ с этой клетки
@@ -143,10 +144,10 @@ function queued(S, k) { // войска, уже получившие прика�
 }
 function order(S, p, from, to, u) {
   const h = S.map[from];
-  if (!h || h.o !== p || !targets(S, from).some(x => key(x.q, x.r) === to)) return false;
+  if (!h || h.o !== p) return false;
   const q = queued(S, from), send = {};
   for (const t in UNITS) send[t] = Math.max(0, Math.min(u[t] | 0, h.u[t] - q[t]));
-  if (!army({ u: send })) return false;
+  if (!army({ u: send }) || !targets(S, from, send).some(x => key(x.q, x.r) === to)) return false;
   S.orders.push({ p, from, to, u: send });
   return true;
 }
@@ -178,7 +179,13 @@ function loot(S, from, to, limit) {
 }
 const add = (a, b) => { for (const t in UNITS) a[t] += b[t]; };
 
+const mark = (S, h, by, res, o) => (S.marks = S.marks || []).push({ k: key(h.q, h.r), by, res, o });
 function fight(S, p, h, u) {
+  const o0 = h.o, r = battle(S, p, h, u);
+  mark(S, h, p, r.res, o0);
+  return r;
+}
+function battle(S, p, h, u) {
   const P = S.p[p], o = h.o, D = o >= 0 ? S.p[o] : null;
   const where = TERRAIN[h.t].n.toLowerCase();
   const def = defence(S, h) * (.85 + rnd(S) * .3);
@@ -260,6 +267,7 @@ function runRaid(S) {
       lose(S, h.u, .2);
       P.res.money += 3;
       log(S, `${P.n}: набег отбит (${where}), трофеи 3 тенге.`, [h.o]);
+      mark(S, h, 'khan', 'held', h.o);
       continue;
     }
     lose(S, h.u, .5);
@@ -267,6 +275,7 @@ function runRaid(S) {
     if (h.l > 0 && k !== P.cap) { h.l--; if (!h.l) h.b = null; } else if (h.road) h.road--;
     const empty = !army(h) && k !== P.cap;
     log(S, `${P.n}: клетка «${where}» разорена${empty ? ' и потеряна' : ''}.`, [h.o]);
+    mark(S, h, 'khan', empty ? 'take' : 'loot', h.o);
     if (empty) h.o = -1;
   }
   S.raid = null;
@@ -320,12 +329,12 @@ function botTurn(S, p) {
     const u = { ...h.u };
     if (isCap) lose(S, u, Math.min(1, 1 / Math.max(1, army(h)))); // одного оставляет дома (не теряя его: это копия)
     if (!army({ u })) continue;
-    const t = targets(S, k).filter(x => x.o !== p && !claimed.has(key(x.q, x.r)));
+    const t = targets(S, k, u).filter(x => x.o !== p && !claimed.has(key(x.q, x.r)));
     const empty = t.filter(x => x.o === -1);
     if (empty.length) {
       const x = pick(S, empty), one = { inf: 0, arc: 0, cav: 0 };
       one[u.inf ? 'inf' : u.arc ? 'arc' : 'cav'] = 1;
-      if (order(S, p, k, key(x.q, x.r), one)) claimed.add(key(x.q, x.r));
+      if (targets(S, k, one).includes(x) && order(S, p, k, key(x.q, x.r), one)) claimed.add(key(x.q, x.r));
       continue;
     }
     const weak = t.filter(x => power(u, 'atk') > defence(S, x) * 1.3 && S.turn > 5);
@@ -333,7 +342,7 @@ function botTurn(S, p) {
     // нет цели рядом: подтянуться ближе к границе
     const enemy = hexes(S).filter(x => x.o !== p);
     const near = x => Math.min(...enemy.map(e => dist(x, e)));
-    const step = targets(S, k).filter(x => x.o === p && near(x) < near(h));
+    const step = targets(S, k, u).filter(x => x.o === p && near(x) < near(h));
     if (step.length && !isCap) { const x = pick(S, step); order(S, p, k, key(x.q, x.r), u); }
   }
 }
@@ -353,6 +362,7 @@ function finish(S) { const w = standings(S)[0]; S.over = w.p; log(S, `Парти
 
 function endTurn(S, now) {
   if (S.over !== null) return;
+  S.marks = [];
   S.p.forEach((P, p) => { if (P.bot) botTurn(S, p); });
   resolveOrders(S);
   if (S.raid && --S.raid.in <= 0) runRaid(S);
@@ -362,7 +372,7 @@ function endTurn(S, now) {
   checkEnd(S, now || 0);
 }
 
-const api = { RES, TERRAIN, BUILDINGS, ROADS, UNITS, PLAYERS, SIDES, key, dist, army, armyOf, owned, hexes, targets, queued,
+const api = { DIRS, RES, TERRAIN, BUILDINGS, ROADS, UNITS, PLAYERS, SIDES, key, dist, army, armyOf, owned, hexes, targets, queued,
   newGame, income, buildCost, build, roadCost, road, recruit, trade, marketRate, order, defence, power, raidSight,
   standings, endTurn, finish, canPay };
 if (typeof module !== 'undefined') module.exports = api; else root.Colony = api;
