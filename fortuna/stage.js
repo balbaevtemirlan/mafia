@@ -7,7 +7,7 @@
   class Stage {
     constructor(cv, match, kits) { this.cv = cv; this.c = cv.getContext('2d'); this.m = match; this.kits = kits; this.spr = new Map(); this.conf = []; this.trail = []; this.jump = 0; this.shake = 0; this.time = 0; this.resize(); }
     resize() {
-      const box = this.cv.parentElement.getBoundingClientRect(), w = Math.max(280, box.width), h = Math.max(240, box.height), ver = Opt.vertical(w, h); this.ver = ver;
+      const box = this.cv.parentElement.getBoundingClientRect(), w = Math.max(280, box.width), h = Math.max(150, box.height), ver = Opt.vertical(w, h); this.ver = ver;
       const bw = ver ? W + 2 * M : L + 2 * M, bh = ver ? L + 2 * M : W + 2 * M, s = Math.min(w / bw, h / bh), d = Math.min(2, devicePixelRatio || 1);
       this.s = s; this.d = d; this.w = Math.round(bw * s); this.h = Math.round(bh * s); this.cv.width = this.w * d; this.cv.height = this.h * d; this.cv.style.width = this.w + 'px'; this.cv.style.height = this.h + 'px';
       this.fig = Math.max(ver ? 29 : 25, 4.7 * s); this.free = (w - this.w) / 2; this.spr.clear(); this.bg = [this.ground(0), this.ground(1)];

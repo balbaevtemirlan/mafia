@@ -30,7 +30,7 @@
       else { const lag = this.hor - w.n, v = lag > 26 ? 2.2 : lag > 12 ? 1.18 : lag < 4 ? .88 : 1; this.acc = Math.min(3 * (Session.speed || 1), this.acc + dt * HZ * v * (Session.speed || 1)); while (this.acc >= 1 && w.n < this.hor) { this.acc--; this.one(onStep); } if (this.acc >= 1) { this.acc = 1; this.stall += dt; } else this.stall = 0; this.goal = Math.max(this.goal, w.n); }
       this.saveT += dt; if (this.saveT > 3) { this.saveT = 0; this.save(); } return Math.min(1, this.acc);
     }
-    save() { if (this.w.phase === 'over') store('fortuna-game', null); else store('fortuna-game', { v: 8, cid, cfg: this.cfg, log: this.log, n: this.w.n, online: this.online, host: this.host, term: this.term, gid: this.gid, at: Date.now() }); }
+    save() { if (this.w.phase === 'over') store('fortuna-game', null); else store('fortuna-game', { v: 9, cid, cfg: this.cfg, log: this.log, n: this.w.n, online: this.online, host: this.host, term: this.term, gid: this.gid, at: Date.now() }); }
   }
 
   // ---------- Комната ----------

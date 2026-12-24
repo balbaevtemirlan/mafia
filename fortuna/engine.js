@@ -281,7 +281,7 @@
         for (const e of opp) { const a = (e.x - o.x) * ux + (e.y - o.y) * uy; if (a > 2 && a < ds - 2 && Math.abs((e.x - o.x) * uy - (e.y - o.y) * ux) < 1.6) lane++; }
         const isOff = mx > off + .4 && mx > L / 2, sk = clamp(((ds > 27 ? this.s(o, 'lpa') : this.s(o, 'pas')) - 45) / 50, 0, 1.1);
         let p = .865 + .15 * sk + tc.safe - Math.max(0, ds - 12) * (.0098 - .0045 * sk) - (nd < 2.5 ? .05 : 0) - Math.max(0, 4 - op) * .042 - lane * .085; if (T.brk > 0) p += .03; p = clamp(p, .12, .985);
-        const g = (th(mx, m.y) - cur) * 5.2 * tc.fwd * (T.brk > 0 ? 1.5 : 1) + (p - .8) * (tc.safe > .02 ? 7 : 5) + Math.min(op, 7) * .07 - (isOff ? .45 : 0) - (m.role === 'GK' ? 1.1 : 0) + m.R.at + (m.star > 0 ? .8 : 0) + (ds - 18) / 10 * (tc.dist + o.R.lp * .1) * 3 + (tc.side ? tc.side * (this.ly(t, m.y) - this.ly(t, o.y)) / 34 * .8 : 0) + (tc.mid ? (dy - Math.abs(m.y - W / 2)) / 34 * .7 : 0);
+        const g = (th(mx, m.y) - cur) * 5.2 * tc.fwd * (T.brk > 0 ? 1.5 : 1) + (p - .8) * (tc.safe > .02 ? 7 : 5) + Math.min(op, 7) * .07 - (isOff ? 1.3 : 0) - (m.role === 'GK' ? 1.1 : 0) + m.R.at + (m.star > 0 ? .8 : 0) + (ds - 18) / 10 * (tc.dist + o.R.lp * .1) * 3 + (tc.side ? tc.side * (this.ly(t, m.y) - this.ly(t, o.y)) / 34 * .8 : 0) + (tc.mid ? (dy - Math.abs(m.y - W / 2)) / 34 * .7 : 0);
         const w = DM.exp(g * 1.7); sum += w; opts.push([w, m, p, isOff, ds, mx]);
       }
       const keep = DM.exp(((nd > 4 ? .55 : -.2) + (this.s(o, 'dri') - 72) / 45 + (T.brk > 0 ? .5 : 0)) * 1.2) * (lx > 30 ? 1.3 : .5) * o.R.db; // повести мяч самому
