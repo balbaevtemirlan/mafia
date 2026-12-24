@@ -220,7 +220,7 @@ function viewGame() {
   ${S.over !== null ? `<div class="card"><h1>${S.over === 0 ? 'Победа!' : 'Победил ' + esc(S.p[S.over].n)}</h1>${table}</div>` : ''}
   <div class="grid"><div><div class="card" style="padding:4px">${mapSvg()}</div>
     <div class="card"><h2>Обмен на базаре (${rate} к 1)</h2><div class="row"><select data-s="give">${opt(give)}</select>→<select data-s="take">${opt(take)}</select>${btn('trade', 'Обменять', '', S.over !== null || give === take || P.res[give] < rate)}</div></div></div>
-    <div>${S.over === null ? panel() : ''}<div class="card"><h2>Роды</h2>${table}</div><div class="card log"><h2>Летопись</h2>${S.log.slice(0, 14).map(l => `<div><span class="muted">${l.t}.</span> ${esc(l.text)}</div>`).join('')}</div></div></div>
+    <div>${S.over === null ? panel() : ''}<div class="card"><h2>Роды</h2>${table}</div><div class="card log"><h2>Летопись</h2>${S.log.filter(l => !S.fog || S.over !== null || !Array.isArray(l.who) || l.who.includes(0)).slice(0, 14).map(l => `<div><span class="muted">${l.t}.</span> ${esc(l.text)}</div>`).join('')}</div></div></div>
   <div class="foot"><div class="row">${S.over === null ? btn('end', 'Конец хода', 'main') + btn('finish', 'Завершить') : ''}${btn('quit', 'Новая партия', 'danger')}</div></div>`;
 }
 
