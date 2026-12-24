@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#07080a;color:#e8e4dc;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 [hidden]{display:none!important}
-#view,#view canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#view,#view canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #menu{position:fixed;inset:0;overflow:auto;padding:18px 14px 40px;background:radial-gradient(circle at 50% -10%,#3a0d10,#07080a 60%);z-index:5}
 .wrap{max-width:460px;margin:0 auto}
 h1{font-size:30px;color:#ff3b3b;letter-spacing:1px}h2{font-size:15px;margin-bottom:8px}
@@ -59,8 +59,8 @@ a{color:#8f8a82}
 </div>
 <div id="end" hidden></div>
 <div id="menu"><div class="wrap" id="app"></div></div>
-<script src="sim.js?v=1"></script>
+<script src="sim.js?v=2"></script>
 <script src="room.js?v=1"></script>
-<script type="module" src="game.js?v=1"></script>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>

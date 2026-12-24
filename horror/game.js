@@ -222,7 +222,7 @@ function glow(c) { return glows[c] || (glows[c] = tex(64, 64, g => { const r = g
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const MODELS = ['Casual_Male', 'Casual_Female', 'Casual2_Male', 'Casual2_Female', 'Casual3_Male', 'Casual3_Female'];
-const gltf = {};
+const gltf = {}; let loaded = false;
 function initScene() {
   if (ready) return ready;
   renderer = new THREE.WebGLRenderer({ antialias: !mobile, powerPreference: 'high-performance' });
@@ -234,6 +234,7 @@ function initScene() {
   torch = new THREE.SpotLight('#fff0d0', 60, 22, .5, .5, 1.3); torch.position.set(.18, -.15, 0); torch.target.position.set(0, -.1, -4); cam.add(torch, torch.target);
   buildSchool(); resize(); addEventListener('resize', resize);
   ready = Promise.all(MODELS.map(n => new Promise((res, rej) => loader.load('../d3/m/' + n + '.glb', g => { gltf[n] = g; res(); }, undefined, rej))));
+  ready.then(() => { loaded = true; });
   ready.catch(() => { ready = null; say('Не загрузились модели. Обновите страницу.', 10); });
   return ready;
 }
@@ -292,23 +293,44 @@ addEventListener('keydown', e => {
   if (k === 'Space') e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; useBtn = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; useBtn = false; stick = null; look = null; $('stick').hidden = true; });
 const view = $('view');
 view.addEventListener('pointerdown', e => {
-  audio(); if (!playing()) return;
-  if (e.pointerType === 'mouse') { if (document.pointerLockElement !== view) { try { const r = view.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {} look = { id: e.pointerId, x: e.clientX, y: e.clientY }; } else if (my() && my().mon) input.atk++; return; }
-  if (e.clientX < innerWidth * .45 && !stick) { stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; const s = $('stick'); s.hidden = false; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.firstChild.style.transform = ''; }
-  else if (!look) look = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  try { view.setPointerCapture(e.pointerId); } catch (x) {}
+  audio(); if (!playing() || e.pointerType !== 'mouse') return;
+  if (document.pointerLockElement !== view) { try { const r = view.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (x) {} look = { id: 'mouse', x: e.clientX, y: e.clientY }; } else if (my() && my().mon) input.atk++;
 });
 const turn = (dx, dy, k) => { yaw -= dx * k; pitch = Math.max(-1.2, Math.min(1.2, pitch - dy * k)); };
 addEventListener('pointermove', e => {
   if (document.pointerLockElement === view) { turn(e.movementX, e.movementY, .0024); return; }
-  if (stick && e.pointerId === stick.id) { let dx = e.clientX - stick.x, dy = e.clientY - stick.y; const l = Math.hypot(dx, dy), k = l > 50 ? 50 / l : 1; stick.dx = dx * k / 50; stick.dy = dy * k / 50; $('stick').firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; }
-  if (look && e.pointerId === look.id) { turn(e.clientX - look.x, e.clientY - look.y, e.pointerType === 'mouse' ? .004 : .0065); look.x = e.clientX; look.y = e.clientY; }
+  if (e.pointerType === 'mouse' && look && look.id === 'mouse') { turn(e.clientX - look.x, e.clientY - look.y, .004); look.x = e.clientX; look.y = e.clientY; }
 });
-const lift = e => { if (stick && e.pointerId === stick.id) { stick = null; $('stick').hidden = true; } if (look && e.pointerId === look.id) look = null; };
-addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && look && look.id === 'mouse') look = null; });
+// Пальцы: при каждом касании сверяемся со списком тех, что реально на экране.
+// Телефон иногда не присылает «палец убран», и джойстик из-за этого залипал.
+function dropStick() { stick = null; $('stick').hidden = true; }
+function fingers(e) {
+  const down = [...e.touches].map(t => t.identifier);
+  if (stick && !down.includes(stick.id)) dropStick();
+  if (look && look.id !== 'mouse' && !down.includes(look.id)) look = null;
+}
+view.addEventListener('touchstart', e => {
+  e.preventDefault(); audio(); fingers(e); if (!playing()) return;
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth * .45) { // новый палец слева всегда берёт джойстик себе
+      stick = { id: t.identifier, x: t.clientX, y: t.clientY, dx: 0, dy: 0 }; const s = $('stick'); s.hidden = false; s.style.left = t.clientX + 'px'; s.style.top = t.clientY + 'px'; s.firstChild.style.transform = '';
+    } else look = { id: t.identifier, x: t.clientX, y: t.clientY };
+  }
+}, { passive: false });
+view.addEventListener('touchmove', e => {
+  e.preventDefault(); fingers(e);
+  for (const t of e.changedTouches) {
+    if (stick && t.identifier === stick.id) { const dx = t.clientX - stick.x, dy = t.clientY - stick.y, l = Math.hypot(dx, dy), k = l > 50 ? 50 / l : 1; stick.dx = dx * k / 50; stick.dy = dy * k / 50; $('stick').firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; }
+    if (look && t.identifier === look.id) { turn(t.clientX - look.x, t.clientY - look.y, .0065); look.x = t.clientX; look.y = t.clientY; }
+  }
+}, { passive: false });
+for (const ev of ['touchend', 'touchcancel']) addEventListener(ev, fingers);
+document.addEventListener('visibilitychange', () => { dropStick(); look = null; useBtn = false; for (const k in keys) keys[k] = false; });
+view.addEventListener('contextmenu', e => e.preventDefault());
 function buildPad(mon) {
   const pad = $('pad'); pad.hidden = !mobile; $('keys').hidden = mobile;
   $('keys').textContent = mon ? 'WASD — идти · мышь — смотреть · клик — схватить · Q — чутьё · Пробел — рывок · E — обыскать' : 'WASD — идти · мышь — смотреть · Shift — бежать · E — действие (можно держать) · F — фонарик';
@@ -327,6 +349,7 @@ $('quit').onclick = () => leaveGame();
 let seenEv = 0, msgT = 0, last = { use: 0, atk: 0, sns: 0, dsh: 0 }, seenIn = {}, lastSim = 0, pubT = 0;
 function say(t, sec) { $('msg').textContent = t; $('msg').style.opacity = 1; msgT = sec || 2.6; }
 function startGame() {
+  dropStick(); look = null;
   screen = 'game'; shown = ''; $('menu').hidden = true; $('end').hidden = true; $('view').hidden = false; $('hud').hidden = false;
   if (document.activeElement) document.activeElement.blur();
   for (const id in actors) scene.remove(actors[id].root); actors = {};
@@ -354,8 +377,8 @@ function move(dt) {
   const run = wantRun && !tired;
   stamina = Math.max(0, Math.min(1, stamina + dt * (run ? -.2 : .12))); if (!stamina) tired = true;
   input.mv = 0;
-  if (can && free && len > .12 && !(m.mon && S.t < 6)) {
-    const v = (m.mon ? (m.dash > 0 ? Sim.SPEED.dash : Sim.SPEED.monster) : m.st === 'down' ? Sim.SPEED.crawl : run ? Sim.SPEED.run : Sim.SPEED.walk) * dt / Math.max(1, len);
+  if (can && free && len > .12 && !(m.mon && (S.t < S.head / 2 || m.stun > 0))) {
+    const v = (m.mon ? (m.dash > 0 ? Sim.SPEED.dash : Sim.SPEED.monster) * S.slow : m.st === 'down' ? Sim.SPEED.crawl : run ? Sim.SPEED.run : Sim.SPEED.walk) * dt / Math.max(1, len);
     const sn = Math.sin(yaw), cs = Math.cos(yaw);
     const p = { x: input.x, y: input.y }; Sim.slide(p, (-sn * f + cs * r) * v, (-cs * f - sn * r) * v); input.x = p.x; input.y = p.y; input.mv = run || (m.mon && m.dash > 0) ? 2 : 1;
   }
@@ -431,8 +454,9 @@ function hud(m, subj, dt) {
   $('team').textContent = live.map(p => ({ ok: '🙂', down: '🆘', dead: '💀', out: '🏃' }[p.st]) + ' ' + p.name.replace(' (бот)', '')).join('  ');
   let pr = '';
   const a = m.st === 'ok' ? Sim.prompt(S, m) : null;
-  if (m.mon) pr = [a ? (mobile ? '' : '[E] ') + a.t : '', m.scd > 0 ? '' : mobile ? '' : '[Q] чутьё', m.dcd > 0 ? '' : mobile ? '' : '[Пробел] рывок'].filter(Boolean).join(' · ');
-  else if (a) pr = (mobile ? '' : '[E] ') + a.t; else if (m.st === 'down') pr = `Вы ранены: ${Math.ceil(m.bleed)} с. Ползите к своим`; else if (m.st !== 'ok' && subj) pr = 'Вы смотрите за: ' + subj.name; else if (m.carry >= 0) pr = 'Несите предохранитель в щитовую';
+  if (m.mon && (m.stun > 0 || S.t < S.head / 2)) pr = `Подождите ${Math.ceil(m.stun > 0 ? m.stun : S.head / 2 - S.t)} с`;
+  else if (m.mon) pr = [a ? (mobile ? '' : '[E] ') + a.t : '', m.scd > 0 ? '' : mobile ? '' : '[Q] чутьё', m.dcd > 0 ? '' : mobile ? '' : '[Пробел] рывок'].filter(Boolean).join(' · ');
+  else if (a) pr = (mobile ? '' : '[E] ') + a.t; else if (m.st === 'down') pr = `Вы ранены: ${Math.ceil(m.bleed)} с. Ползите к своим`; else if (m.st !== 'ok' && subj) pr = 'Вы смотрите за: ' + subj.name; else if (m.safe > 0) pr = 'Вы вырвались! Бегите'; else if (m.carry >= 0) pr = 'Несите предохранитель в щитовую';
   $('prompt').firstChild.textContent = pr;
   $('bar').hidden = !(m.prog > 0); $('bar').firstChild.style.width = Math.min(100, (m.prog || 0) * 100) + '%';
   $('stam').hidden = m.mon || m.st !== 'ok'; $('stam').firstChild.style.width = stamina * 100 + '%';
@@ -455,7 +479,7 @@ let prev = performance.now(), clockT = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, (now - prev) / 1000); prev = now; clockT += dt;
-  if (screen !== 'game' || !S || !renderer || !gltf.Casual3_Female) return;
+  if (screen !== 'game' || !S || !renderer || !loaded) return;
   const m = my(); if (!m) return;
   if (!S.over) move(dt);
   events();

@@ -56,15 +56,16 @@
   const rnd = a => a[Math.floor(Math.random() * a.length)];
   function create(list) { // list: [{id, name, bot, monster}]
     const spots = SPOTS.slice().sort(() => Math.random() - .5);
-    const surv = list.filter(p => !p.monster).length, need = surv >= 4 ? 4 : 3;
+    const surv = list.filter(p => !p.monster).length, need = surv >= 4 ? 4 : surv === 3 ? 3 : 2;
+    const small = surv <= 2; // мало учеников: Завуч медленнее, учеников схватить труднее
     let k = 0;
     return {
-      t: 0, need, done: 0, open: false, over: '', ev: [], en: 0,
+      t: 0, need, small, head: small ? 30 : 15, slow: small ? .88 : 1, done: 0, open: false, over: '', ev: [], en: 0,
       fuses: spots.slice(0, need + 2).map(([x, y]) => ({ x: x + .5, y: y + .5, st: 0 })), // 0 лежит, 1 несут, 2 вставлен
       p: list.map(q => {
         const s = q.monster ? LAIR : [SPAWN[0] + (k % 3) * .7, SPAWN[1] + (k++ > 2 ? -.8 : 0)];
         return { id: q.id, name: q.name, bot: !!q.bot, mon: !!q.monster, x: s[0], y: s[1], yaw: Math.PI / 2, mv: 0, light: true,
-          st: 'ok', hp: 2, bleed: 0, rev: 0, carry: -1, hide: -1, tp: 0, acd: q.monster ? 8 : 0, scd: 10, dcd: 5, dash: 0, sense: 0, prog: 0, seen: {} };
+          st: 'ok', hp: small ? 3 : 2, safe: 0, stun: 0, bleed: 0, rev: 0, carry: -1, hide: -1, tp: 0, acd: q.monster ? 8 : 0, scd: 10, dcd: 5, dash: 0, sense: 0, prog: 0, seen: {} };
       })
     };
   }
@@ -73,7 +74,7 @@
   function unhide(p) { if (p.hide < 0) return; const [x, y] = LOCKERS[p.hide]; p.x = x + .5; p.y = y + .5; p.hide = -1; p.tp++; }
   function down(S, v) {
     dropFuse(S, v); unhide(v); v.hp--; v.rev = 0;
-    if (v.hp < 0) { v.st = 'dead'; event(S, 'dead', v.id); } else { v.st = 'down'; v.bleed = 60; v.self = S.p.filter(q => !q.mon).length <= 2; event(S, 'down', v.id); }
+    if (v.hp < 0) { v.st = 'dead'; event(S, 'dead', v.id); } else { v.st = 'down'; v.bleed = 60; v.self = S.small; event(S, 'down', v.id); }
   }
   const lockerAt = p => LOCKERS.findIndex(([x, y, dx, dy]) => Math.hypot(x + .5 + dx * .4 - p.x, y + .5 + dy * .4 - p.y) < .8);
 
@@ -93,23 +94,25 @@
   function act(S, p, press, hold, dt) {
     const a = prompt(S, p);
     if (!a || !(press || hold)) { p.prog = 0; return; }
-    if (a.k === 'rev') { if (hold) { a.m.rev += dt / 4; p.prog = a.m.rev; if (a.m.rev >= 1) { a.m.st = 'ok'; a.m.rev = 0; p.prog = 0; event(S, 'up', a.m.id); } } return; }
+    if (a.k === 'rev') { if (hold) { a.m.rev += dt / 4; p.prog = a.m.rev; if (a.m.rev >= 1) { a.m.st = 'ok'; a.m.rev = 0; a.m.safe = 5; p.prog = 0; event(S, 'up', a.m.id); } } return; }
     if (a.k === 'put') { if (!hold) { p.prog = 0; return; } p.prog += dt / 3; if (p.prog >= 1) { p.prog = 0; S.fuses[p.carry].st = 2; p.carry = -1; S.done++; event(S, 'fuse', p.id); if (S.done >= S.need) { S.open = true; event(S, 'open'); } } return; }
     if (!press) return;
     if (a.k === 'take') { p.carry = a.i; S.fuses[a.i].st = 1; event(S, 'take', p.id); }
     else if (a.k === 'hide') { p.hide = a.i; const [x, y, dx, dy] = LOCKERS[a.i]; p.x = x + .5 + dx * .3; p.y = y + .5 + dy * .3; p.yaw = Math.atan2(-dx, -dy); p.tp++; event(S, 'locker', p.id); }
     else if (a.k === 'out') { unhide(p); event(S, 'locker', p.id); }
-    else if (a.k === 'search' && p.acd <= 0) { p.acd = 2; event(S, 'locker', p.id); const v = S.p.find(q => q.hide === a.i); if (v) down(S, v); }
+    else if (a.k === 'search' && p.acd <= 0) { p.acd = 2; event(S, 'locker', p.id); const v = S.p.find(q => q.hide === a.i); if (v) caught(S, p, v); }
   }
   function attack(S, m) {
-    if (!m.mon || m.acd > 0) return;
+    if (!m.mon || m.acd > 0 || m.stun > 0) return;
     m.acd = 2.6; event(S, 'swing', m.id);
-    const v = S.p.filter(q => !q.mon && q.st === 'ok' && q.hide < 0 && dist(m, q) < 1.15 && los(m, q))
+    const v = S.p.filter(q => !q.mon && q.st === 'ok' && q.safe <= 0 && q.hide < 0 && dist(m, q) < 1.15 && los(m, q))
       .find(q => { const a = Math.atan2(q.x - m.x, q.y - m.y) - m.yaw; return Math.cos(a) > .35 || dist(m, q) < .6; });
-    if (v) down(S, v);
+    if (v) caught(S, m, v);
   }
+  // после захвата Завуч замирает: у своих есть время убежать или помочь
+  function caught(S, m, v) { m.stun = S.small ? 7 : 4; m.acd = m.stun + .5; m.dash = 0; down(S, v); }
   function sense(S, m) { if (!m.mon || m.scd > 0) return; m.scd = 20; m.sense = 3; event(S, 'sense', m.id); }
-  function dash(S, m) { if (!m.mon || m.dcd > 0) return; m.dcd = 10; m.dash = 1.3; event(S, 'dash', m.id); }
+  function dash(S, m) { if (!m.mon || m.dcd > 0 || m.stun > 0) return; m.dcd = 10; m.dash = 1.3; event(S, 'dash', m.id); }
 
   function botSurvivor(S, p, m, dt, B) {
     p.mv = 0;
@@ -142,6 +145,7 @@
   }
   function botMonster(S, m, dt, B) {
     m.mv = 0;
+    if (m.stun > 0) return;
     const live = S.p.filter(q => !q.mon && q.st === 'ok');
     let prey = null;
     for (const q of live) { if (q.hide >= 0) continue; const range = q.mv === 2 ? 8 : q.light ? 6 : 3; if (dist(m, q) < range && los(m, q) && (!prey || dist(m, q) < dist(m, prey))) prey = q; }
@@ -151,14 +155,14 @@
       if (dist(m, prey) < 1) { m.yaw = Math.atan2(prey.x - m.x, prey.y - m.y); attack(S, m); }
       if (dist(m, prey) > 3 && m.dcd <= 0 && Math.random() < dt / 3) dash(S, m);
       if (m.acd > 1.4) return;
-      if (m.acd < 1.4) step(m, prey.x, prey.y, m.dash > 0 ? SPEED.dash * .85 : SPEED.botMon, dt);
+      if (m.acd < 1.4) step(m, prey.x, prey.y, (m.dash > 0 ? SPEED.dash * .85 : SPEED.botMon) * S.slow, dt);
       return;
     }
     if (B.last) {
       if (Math.hypot(B.last[0] - m.x, B.last[1] - m.y) < .7) {
         const i = lockerAt(m); if (i >= 0 && Math.random() < .35) act(S, m, true, false, dt);
         B.last = null;
-      } else if (!step(m, B.last[0], B.last[1], SPEED.botMon, dt)) B.last = null;
+      } else if (!step(m, B.last[0], B.last[1], SPEED.botMon * S.slow, dt)) B.last = null;
       return;
     }
     const pts = S.fuses.filter(f => !f.st).map(f => [f.x, f.y]).concat([PANEL, [rnd(SPOTS)[0] + .5, rnd(SPOTS)[1] + .5], [16, 10.5]]);
@@ -171,10 +175,11 @@
     S.t += dt;
     const m = S.p.find(q => q.mon);
     for (const p of S.p) {
-      if (p.mon) { p.acd = Math.max(0, p.acd - dt); p.scd = Math.max(0, p.scd - dt); p.dcd = Math.max(0, p.dcd - dt); p.dash = Math.max(0, p.dash - dt); p.sense = Math.max(0, p.sense - dt); }
-      if (p.bot && p.st !== 'out') { const B = bots[p.id] || (bots[p.id] = {}); if (p.mon) { if (S.t > 15) botMonster(S, p, dt, B); } else botSurvivor(S, p, m, dt, B); }
+      if (p.mon) { p.acd = Math.max(0, p.acd - dt); p.scd = Math.max(0, p.scd - dt); p.dcd = Math.max(0, p.dcd - dt); p.dash = Math.max(0, p.dash - dt); p.sense = Math.max(0, p.sense - dt); p.stun = Math.max(0, p.stun - dt); }
+      else p.safe = Math.max(0, p.safe - dt);
+      if (p.bot && p.st !== 'out') { const B = bots[p.id] || (bots[p.id] = {}); if (p.mon) { if (S.t > S.head) botMonster(S, p, dt, B); } else botSurvivor(S, p, m, dt, B); }
       if (p.mon) continue;
-      if (p.st === 'down') { if (!S.p.some(q => !q.mon && q.st === 'ok' && q.prog > 0 && dist(p, q) < 1)) { p.bleed -= dt; p.rev = Math.max(0, p.rev - dt / 4); } if (p.self) { p.rev += dt / 14; if (p.rev >= 1) { p.st = 'ok'; p.rev = 0; event(S, 'up', p.id); } }
+      if (p.st === 'down') { if (!S.p.some(q => !q.mon && q.st === 'ok' && q.prog > 0 && dist(p, q) < 1)) { p.bleed -= dt; p.rev = Math.max(0, p.rev - dt / 4); } if (p.self) { p.rev += dt / 8; if (p.rev >= 1) { p.st = 'ok'; p.rev = 0; p.safe = 6; event(S, 'up', p.id); } }
         if (p.st === 'down' && p.bleed <= 0) { p.st = 'dead'; event(S, 'dead', p.id); } }
       if (p.st === 'ok' && S.open && p.x < 1.9 && p.y > 9.8 && p.y < 12.2) { p.st = 'out'; dropFuse(S, p); event(S, 'escape', p.id); }
     }
