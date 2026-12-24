@@ -201,6 +201,7 @@ body.pk2on .wrap{max-width:none!important;padding:0!important}body.pk2on .credit
 .pks.pk-turn .pkg{background:#ffd166;color:#1a1400}
 .pkwon{color:#7fe0a8;font-weight:800;font-size:13px;text-shadow:0 1px 3px #000}
 .pkd{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#f6f2e8;color:#111;font-weight:800;font-size:11px;display:grid;place-items:center;box-shadow:0 2px 4px #000;z-index:4}
+.pkd.pk-med{margin-left:-86px;margin-top:30px}
 .pkbet{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;background:rgba(0,0,0,.55);border-radius:12px;padding:2px 8px 2px 3px;font-size:12px;font-weight:800;z-index:4;white-space:nowrap}
 .pkbet u{width:15px;height:15px;border-radius:50%;background:#c8262c;border:3px dashed #fff;box-shadow:0 2px 0 #7d1519}
 .pkctl{padding:6px 8px max(8px,env(safe-area-inset-bottom));background:#0b0f14;border-top:1px solid #1e2732;min-height:166px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
@@ -217,7 +218,7 @@ body.pk2on .wrap{max-width:none!important;padding:0!important}body.pk2on .credit
 .pklog{position:static;display:flex;grid-column:2;grid-row:1/4;height:auto;min-height:0;border-radius:0;border:0;border-left:1px solid #2a3442;box-shadow:none}
 .pkctl{min-height:0;align-items:center}.pkctl>*{width:min(560px,100%)}
 .pkoval{left:10%;right:10%;top:12%;bottom:13%}
-.pks{width:118px}.pk2 .pks .pc{width:36px;height:50px;font-size:17px}.pk2 .pks .pc i{font-size:17px}.pk2 .pks.pk-me{width:170px}.pk2 .pks.pk-me .pc{width:60px;height:84px;font-size:25px}.pk2 .pks.pk-me .pc i{font-size:28px}
+.pkd.pk-med{margin-left:-102px;margin-top:36px}.pks{width:118px}.pk2 .pks .pc{width:36px;height:50px;font-size:17px}.pk2 .pks .pc i{font-size:17px}.pk2 .pks.pk-me{width:170px}.pk2 .pks.pk-me .pc{width:60px;height:84px;font-size:25px}.pk2 .pks.pk-me .pc i{font-size:28px}
 .pk2 .pkbd .pc{width:62px;height:88px;font-size:26px}.pk2 .pkbd .pc i{font-size:28px}}
 @media(max-height:500px){.pkctl{min-height:0}.pkpre{display:none}.pk2 .pkbd .pc{width:38px;height:52px;font-size:16px}.pk2 .pkbd .pc i{font-size:17px}.pk2 .pks.pk-me .pc{width:34px;height:46px;font-size:15px}.pk2 .pks.pk-me .pc i{font-size:15px}.pk2 .pkb .btn{height:42px}}
 @media(max-width:899px){.pk2.pk-many .pks.pk-me .pc{width:36px;height:50px;font-size:16px}.pk2.pk-many .pks.pk-me .pc i{font-size:17px}.pk2.pk-many .pks.pk-me{width:112px}}
@@ -3633,8 +3634,8 @@ function pRing(vp){const o=S.po;let ids=o.seats.filter(p=>P(p));const i=ids.inde
     const cardsEl=cards?(hero?`<button class="pkc" data-act="pkPeek" ${show?'disabled':''} aria-label="Ваши карты">${cards}</button>`:`<span class="pkc">${cards}</span>`):'';
     return `<div class="pks ${hero?'pk-me':''} ${turn?'pk-turn':''} ${inH&&!fold?'':'pk-out'} ${win?'pk-win':''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%">${cardsEl}
       <div class="pkp"><i style="background:${pAva(p)}">${esc(p.name.slice(0,1).toUpperCase())}</i><span><em>${esc(p.name)}</em><b>${pF(o.ch[pid]||0)}</b></span></div>${tag?`<div class="pkg">${tag}</div>`:''}${win?`<div class="pkwon">+${pF(o.won[pid])}</div>`:''}</div>`
-      +(pid===o.btnP&&inH?`<div class="pkd" style="${at(.2)};margin-left:${c<0.3?30:-30}px">D</div>`:'')
-      +(S.phase==='hand'&&o.bet[pid]?`<div class="pkbet" style="${at(hero?.3:.34)}"><u></u>${pF(o.bet[pid])}</div>`:'')}).join('')}
+      +(pid===o.btnP&&inH?`<div class="pkd ${hero?'pk-med':''}" style="${hero?`left:${x}%;top:${y}%`:`${at(.2)};margin-left:${c<0.3?30:-30}px`}">D</div>`:'')
+      +(S.phase==='hand'&&o.bet[pid]?`<div class="pkbet" style="${at(hero?.42:.34)}"><u></u>${pF(o.bet[pid])}</div>`:'')}).join('')}
 function pCtl(vp){const o=S.po;
   if(S.phase==='show'){const req=S.players.filter(p=>o.ch[p.pid]>0||pCanRb(p.pid)),g=req.filter(p=>S.inp[p.pid]?.go).length,my=S.inp[me.pid]?.go||mine('go',me.pid);
     const w=o.res.pots.map(x=>`<b>${x.win.map(p=>esc(nm(p))).join(' и ')}</b> ${x.win.length>1?'делят':'забирает'} ${pF(x.amt)}${x.name?' · '+esc(x.name):''}`).join('<br>');
@@ -3642,6 +3643,8 @@ function pCtl(vp){const o=S.po;
   if(!P(vp))return '<p class="pki">Вы наблюдаете за игрой.</p>';
   if(!o.inh.includes(vp)||o.fold[vp]){const op=S.popts||PDEF;return `<p class="pki">${o.fold[vp]?'Вы сбросили карты.':o.ch[vp]?'Ждите следующей раздачи.':'Фишки закончились.'} ${o.cur?'Ходит '+esc(nm(o.cur)):''}</p>${pCanRb(vp)?`<div class="pkb"><button class="btn pri" data-act="pkRb">Докупиться на ${pF(op.stack)}</button></div>`:''}`}
   const turn=o.cur===vp,mb=o.bet[vp]||0,owe=o.max-mb,ch=o.ch[vp],maxTo=mb+ch,can=turn&&o.can.includes(vp)&&maxTo>o.max,minTo=Math.min(maxTo,o.max+o.minR);
+  // каждый новый ход начинаем с минимального рейза, а не с прошлой суммы
+  const rk=S.gid+':'+o.hand+':'+o.seq;if(turn&&ui.pkRk!==rk){ui.pkRk=rk;ui.pkR=minTo}
   let r=+ui.pkR;if(can&&!(r>=minTo&&r<=maxTo))r=ui.pkR=minTo;
   const pot=pPot(),cl=v=>Math.max(minTo,Math.min(maxTo,Math.round(v)));
   const callTxt=!turn||owe<=0?(turn?'Чек':'Чек / колл'):owe>=ch?`Олл-ин ${pF(ch)}`:`Колл ${pF(owe)}`;
@@ -5911,7 +5914,6 @@ window.addEventListener('hashchange',()=>{if(S)return;const h=(location.hash||''
   start();
 })();
 }
-
 
 </script>
 </body>
