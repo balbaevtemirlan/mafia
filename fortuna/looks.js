@@ -60,9 +60,32 @@ short 0 helmet:Petr Čech
 short 0 cap:Lev Yashin
 blond 1:Victor Osimhen
 buzz 1:Franck Ribéry`;
+  // обладатели «Золотого мяча»: кого не было в базе и кто в лучшем сезоне выглядел иначе (звёздочка — только для золотой карточки)
+  const GOLD = `
+2 k side 0:Stanley Matthews,Raymond Kopa,Luis Suárez Miramontes,Josef Masopust,Gianni Rivera
+2 l bald 0:Alfredo Di Stéfano
+2 k wavy 0:Omar Sívori,Michel Platini
+1 l quiff 0:Denis Law
+6 k buzz 0:Eusébio
+1 l bald 0:Bobby Charlton
+2 d side 0:Flórián Albert,Jean-Pierre Papin,Paolo Rossi
+2 b wavy 0:Oleg Blokhin
+1 l curtain 0:Allan Simonsen
+1 k bigcurls 0:Kevin Keegan
+1 l side 0:Karl-Heinz Rummenigge
+1 d curtain 0:Igor Belanov
+4 k dreads 4:Ruud Gullit
+3 k curly 1:Hristo Stoichkov
+6 k fade 0:George Weah
+1 r bald 0:Matthias Sammer
+1 b spiky 0:Michael Owen
+2 b curtain 0:*Lionel Messi
+2 k quiff 0:*Cristiano Ronaldo
+4 k buzz 0:*Ronaldo Nazário`;
   const L = {}, put = (n, o) => { L[n] = Object.assign(L[n] || {}, o); };
   for (const k in SKIN) for (const n of SKIN[k].split(',')) put(n, { s: +k }); for (const k in HAIR) for (const n of HAIR[k].split(',')) put(n, { c: k });
   for (const l of STYLE.trim().split('\n')) { const i = l.indexOf(':'), [h, b, x] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { h, b: +b, x: x || '' }); }
+  for (const l of GOLD.trim().split('\n')) { const i = l.indexOf(':'), [s, c, h, b] = l.slice(0, i).split(' '); for (const n of l.slice(i + 1).split(',')) put(n, { s: +s, c, h, b: +b, x: '' }); }
   // причёски, которые подходят типу волос
   const BY = { a: ['side', 'crop', 'quiff', 'short', 'curtain', 'side', 'crop', 'wavy', 'quiff', 'short'], b: ['crop', 'fade', 'curly', 'quiff', 'short', 'side', 'fade'], c: ['fade', 'buzz', 'twists', 'fade', 'buzz', 'highcurl', 'braids', 'fade', 'dreads'] };
   let own = {}, dist = null; try { own = JSON.parse(localStorage.getItem('fortuna-looks')) || {}; } catch (e) { }
@@ -70,7 +93,7 @@ buzz 1:Franck Ribéry`;
   function learn(pool) { dist = {}; for (const p of pool) if (L[p.name] && L[p.name].s || p.ovr >= 79) (dist[p.nation] = dist[p.nation] || []).push((L[p.name] || {}).s || 2); }
   const cache = new Map();
   function look(p) {
-    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
+    if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
     const o = { s, h: k.h || t[at(t.length, 5)], b: k.b != null ? k.b : [0, 1, 0, 1, 2, 0, 1, 3][at(8, 9)], x: k.x || '', c: k.c || (s >= 4 ? 'k' : s === 3 ? ['k', 'd'][at(2, 12)] : s === 1 ? ['b', 'l', 'd', 'b'][at(4, 12)] : ['d', 'd', 'b', 'k'][at(4, 12)]), f: at(3, 15), e: s <= 2 && at(3, 18) === 0 ? 1 : 0 };
     Object.assign(o, own[p.id] || {}); cache.set(p.id, o); return o;
   }

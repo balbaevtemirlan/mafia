@@ -3,14 +3,15 @@
   const node = typeof module !== 'undefined' && module.exports, E = node ? require('./engine.js') : root.Engine;
   // Сектора колеса: вес в процентах, порядок по кругу
   const SECTORS = [
-    { id: 'three', w: 17, n: '1 из 3', t: 'Каждому свои три игрока, берёшь одного' }, { id: 'legend', w: 6, n: 'Легенда', t: 'Редкая удача! Три случайные легенды, берёшь одну' },
+    { id: 'three', w: 15.5, n: '1 из 3', t: 'Каждому свои три игрока, берёшь одного' }, { id: 'legend', w: 6, n: 'Легенда', t: 'Редкая удача! Три случайные легенды, берёшь одну' },
+    { id: 'gold', w: 1.5, n: 'Золотой мяч', t: 'Космос! Два обладателя «Золотого мяча», берёшь одного' },
     { id: 'league', w: 14, n: 'Лига', t: 'Пять случайных игроков этой лиги, берёшь одного' }, { id: 'bag', w: 4, n: 'Кот в мешке', t: 'Видно только рейтинг и позицию' },
     { id: 'u25', w: 11, n: 'До 25 лет', t: 'Пять случайных игроков младше 25, берёшь одного' }, { id: 'steal', w: 2, n: 'Кража', t: 'По очереди меняем своего на чужого, потом крутим ещё раз' },
     { id: 'club', w: 12, n: 'Клуб', t: 'Каждому свой клуб и пять случайных игроков из него' }, { id: 'any', w: 5, n: 'Любой', t: 'Любой игрок на твой вкус' },
     { id: 'o30', w: 11, n: 'Старше 30', t: 'Пять случайных игроков старше 30, берёшь одного' }, { id: 'foe', w: 2, n: 'Выбор врага', t: 'Ты выбираешь соседу, а сосед выбирает другому' },
     { id: 'turn', w: 11, n: 'По очереди', t: 'Игроков столько же, сколько вас. Очередь случайная' }, { id: 'nation', w: 5, n: 'Сборная', t: 'Пять случайных игроков этой страны, берёшь одного' }];
   // HAND — каждому свои случайные карты: [сколько, нижний рейтинг]; «Любой» — общий список, кто первый взял
-  const HAND = { three: [3, 78], bag: [3, 76], foe: [3, 78], league: [5, 76], u25: [5, 75], nation: [5, 74], club: [5, 70], o30: [5, 76], legend: [3, 0] };
+  const HAND = { three: [3, 78], bag: [3, 76], foe: [3, 78], league: [5, 76], u25: [5, 75], nation: [5, 74], club: [5, 70], o30: [5, 76], legend: [3, 0], gold: [2, 0] };
   const NATION = { Spain: 'Испания', France: 'Франция', England: 'Англия', Germany: 'Германия', Italy: 'Италия', Brazil: 'Бразилия', Holland: 'Нидерланды', Portugal: 'Португалия', Argentina: 'Аргентина', Belgium: 'Бельгия', Morocco: 'Марокко', Denmark: 'Дания', Senegal: 'Сенегал', Switzerland: 'Швейцария', Croatia: 'Хорватия', Austria: 'Австрия', "Côte d'Ivoire": "Кот-д'Ивуар", Nigeria: 'Нигерия', Sweden: 'Швеция', Uruguay: 'Уругвай', Japan: 'Япония', Norway: 'Норвегия', Turkey: 'Турция', Serbia: 'Сербия', Colombia: 'Колумбия', Poland: 'Польша' };
   const LEAGUES = ['АПЛ', 'Ла Лига', 'Серия A', 'Бундеслига', 'Лига 1'], NATURAL = .94, PICK = 60, SPIN = 5;
 
@@ -33,10 +34,12 @@
     // лучшая свободная позиция для игрока; min — порог совместимости
     place(s, p, min) { let b = null; for (const k of this.open(s)) { const ro = this.role(s, k); if ((ro === 'GK') !== (p.pos === 'GK')) continue; const f = E.fit(p, ro); if (f >= (min == null ? NATURAL : min) && (!b || f > b.f)) b = { slot: k, f, role: ro }; } return b; }
     match(p, sec, par) {
-      if (this.used.has(p.id)) return false; if (sec === 'legend') return p.legend; if (p.legend) return false;
+      if (this.used.has(p.id)) return false; if (sec === 'gold' || p.gold) return sec === 'gold' && !!p.gold; if (sec === 'legend') return p.legend; if (p.legend) return false;
       return sec === 'league' ? p.league === par : sec === 'club' ? p.club === par : sec === 'nation' ? p.nation === par : sec === 'u25' ? p.born > this.c25 : sec === 'o30' ? p.born <= this.c31 : true;
     }
     list(s, sec, par) { return this.pool.filter(p => this.match(p, sec || this.sec.id, sec ? par : this.par) && this.place(s, p)); }
+    // золотая и обычная версии игрока в одной партии вместе не бывают
+    mark(p) { this.used.add(p.id); if (p.twin) this.used.add(p.twin); }
     one(a) { return a[Math.floor(this.r() * a.length)]; }
 
     ready() { this.phase = 'ready'; this.left = this.seats[this.spinner].bot ? 1.6 : 12; this.sec = null; this.par = null; this.turnOf = -1; for (const s of this.seats) { s.opts = null; s.got = null; s.forSeat = s.i; } this.rev++; }
@@ -44,7 +47,7 @@
     spin(i) {
       if (this.phase !== 'ready' || i !== this.spinner) return false; let sec, t, par = null, ok = false;
       for (let g = 0; g < 60 && !ok; g++) { t = this.r() * 100; let a = 0; sec = SECTORS.find(s => (a += s.w) > t); par = null; ok = this.prep(sec.id, q => par = q); }
-      if (!ok) { sec = SECTORS[0]; t = 2 + this.r() * 13; this.prep('three', () => { }); }
+      if (!ok) { sec = SECTORS[0]; t = 1 + this.r() * 13; this.prep('three', () => { }); }
       this.sec = sec; this.par = par; const A = Math.PI * 2, to = -t / 100 * A; let end = to; while (end < this.angle + A * 5) end += A; this.from = this.angle; this.to = end; this.phase = 'spin'; this.left = SPIN; this.rev++; return true;
     }
     // раздать каждому n разных карт; clubs — у каждого свой клуб
@@ -63,10 +66,11 @@
     prep(id, set) {
       const S = this.seats, n = S.length;
       if (id === 'steal') return this.round >= 4 && !this.stole && n > 1;
+      if (id === 'gold' && S.some(s => s.slots.some(p => p && p.gold))) return false;
       if (id === 'any') return S.every(s => this.list(s, id, null).length >= n);
       if (id === 'league' || id === 'nation') { const src = id === 'league' ? LEAGUES : Object.keys(NATION); for (let g = 0; g < 12; g++) { const par = this.one(src); if (this.deal(id, par)) { set(par); return true; } } return false; }
       if (id === 'turn') {
-        if (!S.every(s => this.open(s).some(k => this.role(s, k) !== 'GK'))) return false; const c = []; for (let g = 0; g < 90; g++) { const p = this.one(this.pool); if (!p.legend && p.pos !== 'GK' && p.ovr >= 79 && !this.used.has(p.id) && !c.includes(p)) c.push(p); } if (c.length < n) return false;
+        if (!S.every(s => this.open(s).some(k => this.role(s, k) !== 'GK'))) return false; const c = []; for (let g = 0; g < 90; g++) { const p = this.one(this.pool); if (!p.legend && !p.gold && p.pos !== 'GK' && p.ovr >= 79 && !this.used.has(p.id) && !c.includes(p)) c.push(p); } if (c.length < n) return false;
         this.cards = c.map(p => [S.filter(s => this.place(s, p)).length + this.r() * .8, p]).sort((a, b) => b[0] - a[0]).slice(0, n).map(q => q[1]); return true;
       }
       return this.deal(id, null);
@@ -82,14 +86,14 @@
     pick(i, id, slot) {
       const s = this.seats[i], p = this.by.get(id); if (!this.canPick(i) || this.sec.id === 'steal' || !p || this.used.has(id)) return false;
       if (s.opts ? !s.opts.includes(p) : !this.match(p, this.sec.id, this.par)) return false; const to = this.seats[s.forSeat], pl = this.place(to, p) || this.place(to, p, 0); if (!pl) return false;
-      if (slot != null && s.forSeat === i && this.can(to, p, slot) && !to.slots[slot]) pl.slot = slot; to.slots[pl.slot] = p; to.got = { p, slot: pl.slot, by: i }; this.used.add(id); s.done = true; this.rev++; if (this.turnOf >= 0) this.next(); else if (this.seats.every(q => q.done)) this.close(); return true;
+      if (slot != null && s.forSeat === i && this.can(to, p, slot) && !to.slots[slot]) pl.slot = slot; to.slots[pl.slot] = p; to.got = { p, slot: pl.slot, by: i }; this.mark(p); s.done = true; this.rev++; if (this.turnOf >= 0) this.next(); else if (this.seats.every(q => q.done)) this.close(); return true;
     }
     // можно ли поставить: в ворота только вратаря, вратаря только в ворота
     can(s, p, slot) { return slot >= 0 && slot < 11 && (slot === 0) === (p.pos === 'GK'); }
     move(i, a, b) { const s = this.seats[i], x = s.slots[a], y = s.slots[b]; if (a === b || !x || !this.can(s, x, b) || y && !this.can(s, y, a)) return false; s.slots[b] = x; s.slots[a] = y || null; if (s.got && s.got.slot === a) s.got.slot = b; else if (s.got && s.got.slot === b) s.got.slot = a; this.rev++; return true; }
     form(i, f) { const s = this.seats[i]; if (!E.FORMATIONS[f] || s.formation === f) return false; s.formation = f; s.slots = arrange(f, s.slots); if (s.got) s.got.slot = s.slots.indexOf(s.got.p); this.rev++; return true; }
     // обмены, доступные игроку i: чужой против самого слабого подходящего своего
-    swaps(i) { const me = this.seats[i], o = []; for (const s of this.seats) if (s !== me) s.slots.forEach((q, k) => { if (!q) return; let b = null; me.slots.forEach((p, j) => { if (p && E.fit(q, this.role(me, j)) >= NATURAL && E.fit(p, this.role(s, k)) >= NATURAL && (!b || p.ovr < me.slots[b.j].ovr)) b = { j }; }); if (b && me.slots[b.j].ovr < q.ovr) o.push({ seat: s.i, k, j: b.j, take: q, give: me.slots[b.j] }); }); return o.sort((a, b) => b.take.ovr - b.give.ovr - a.take.ovr + a.give.ovr); }
+    swaps(i) { const me = this.seats[i], o = []; for (const s of this.seats) if (s !== me) s.slots.forEach((q, k) => { if (!q || q.gold) return; let b = null; me.slots.forEach((p, j) => { if (p && !p.gold && E.fit(q, this.role(me, j)) >= NATURAL && E.fit(p, this.role(s, k)) >= NATURAL && (!b || p.ovr < me.slots[b.j].ovr)) b = { j }; }); if (b && me.slots[b.j].ovr < q.ovr) o.push({ seat: s.i, k, j: b.j, take: q, give: me.slots[b.j] }); }); return o.sort((a, b) => b.take.ovr - b.give.ovr - a.take.ovr + a.give.ovr); }
     swap(i, w) { const s = this.seats[i]; if (!this.canPick(i) || this.sec.id !== 'steal') return false; if (w) { const v = this.swaps(i).find(q => q.take.id === w.take.id && q.give.id === w.give.id); if (!v) return false; this.seats[v.seat].slots[v.k] = v.give; s.slots[v.j] = v.take; s.got = { p: v.take, slot: v.j, from: v.seat, give: v.give }; } s.done = true; this.rev++; this.next(); return true; }
     botMove(s) {
       if (this.sec.id === 'steal') { const w = this.swaps(s.i); return this.swap(s.i, this.r() < .6 ? w[0] : null); }
@@ -101,7 +105,7 @@
       for (const s of this.seats) { s.done = false; s.opts = null; } this.angle = this.to; this.spinner = (this.spinner + 1) % this.seats.length; if (this.sec.id === 'steal') this.stole = true; else { this.round++; this.stole = false; }
       if (this.round > 11) { this.packs(); this.phase = 'pack'; this.left = 0; this.rev++; } else this.ready();
     }
-    packs() { for (const s of this.seats) s.bench = [['GK'], ['CB'], ['CB'], ['LB'], ['RB'], ['CDM'], ['CM', 'CAM'], ['CM', 'CAM'], ['LM', 'LW'], ['RM', 'RW'], ['ST'], ['ST']].map(rs => { const p = this.one(this.pool.filter(q => !q.legend && !this.used.has(q.id) && q.ovr >= 65 && q.ovr <= 75 && rs.includes(q.pos))); this.used.add(p.id); return p; }); }
+    packs() { for (const s of this.seats) s.bench = [['GK'], ['CB'], ['CB'], ['LB'], ['RB'], ['CDM'], ['CM', 'CAM'], ['CM', 'CAM'], ['LM', 'LW'], ['RM', 'RW'], ['ST'], ['ST']].map(rs => { const p = this.one(this.pool.filter(q => !q.legend && !this.used.has(q.id) && q.ovr >= 65 && q.ovr <= 75 && rs.includes(q.pos))); this.mark(p); return p; }); }
     tick(dt) {
       if (this.phase === 'pack') return; this.left -= dt;
       if (this.phase === 'ready') { if (this.left <= 0) this.spin(this.spinner); }

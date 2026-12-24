@@ -3,7 +3,7 @@
 // поэтому главного телефона нет: кто бы ни вышел, у остальных связь остаётся.
 (function (root) {
   let URL_ = 'wss://139-185-40-26.sslip.io/relay'; try { URL_ = localStorage.getItem('maf.relay') || URL_; } catch (e) { }
-  const N = 16, PFX = 'fortuna-v3-', rnd = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const N = 16, PFX = 'fortuna-v4-', rnd = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   // чужие данные: без разметки и без огромных чисел
   const clean = (v, d) => typeof v === 'string' ? v.slice(0, 4000).replace(/[<>]/g, '').replace(/"/g, '”') : typeof v === 'number' ? (isFinite(v) ? v : 0) : Array.isArray(v) ? (d > 8 ? [] : v.slice(0, 5000).map(x => clean(x, d + 1))) : v && typeof v === 'object' ? (d > 8 ? null : Object.fromEntries(Object.entries(v).filter(([k]) => /^\w{1,24}$/.test(k) && k !== '__proto__').map(([k, x]) => [k, clean(x, d + 1)]))) : v === true || v === null ? v : false;
   const good = p => { if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !/^\w{4,20}$/.test(p.id)) return null; p = clean(p, 0); if (p.lob) { if (typeof p.lob !== 'object') p.lob = null; else p.lob.bots = Math.max(0, Math.min(5, p.lob.bots | 0)); } if (p.h && !(p.h.cfg && Array.isArray(p.h.cfg.seats) && p.h.cfg.seats.length <= 6)) p.h = null; return p; };

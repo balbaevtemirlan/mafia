@@ -1,15 +1,15 @@
 // Светящееся колесо: металл, лампы, размытие, искры, приближение к развязке
 (function (root) {
   const A = Math.PI * 2, BASE = DraftCore.SECTORS, SPIN = DraftCore.SPIN;
-  const COL = { three: '#ff2e5f', legend: '#fff0fb', league: '#2f6bff', bag: '#5b4a8a', u25: '#13c8a8', steal: '#ff4fd0', club: '#ff7a2f', any: '#9a45ff', o30: '#ffcf3f', foe: '#7a1230', turn: '#1fb6ff', nation: '#2de08a', life: '#ff2e5f', boost: '#ffe11f' };
-  const text = id => ['legend', 'o30', 'u25', 'nation', 'boost'].includes(id) ? '#0b0918' : '#fff', mix = Avatar.mix;
+  const COL = { three: '#ff2e5f', legend: '#fff0fb', gold: '#ffd75e', league: '#2f6bff', bag: '#5b4a8a', u25: '#13c8a8', steal: '#ff4fd0', club: '#ff7a2f', any: '#9a45ff', o30: '#ffcf3f', foe: '#7a1230', turn: '#1fb6ff', nation: '#2de08a', life: '#ff2e5f', boost: '#ffe11f' };
+  const text = id => ['legend', 'gold', 'o30', 'u25', 'nation', 'boost'].includes(id) ? '#0b0918' : '#fff', mix = Avatar.mix;
   let face = null, size = 0, list = null, tick = 0, flap = 0, done = null, va = 0, prev = 0, hb = 0;
   function build(px, S) {
     const c = document.createElement('canvas'); c.width = c.height = px; const x = c.getContext('2d'), R = px / 2 * .86; x.translate(px / 2, px / 2); let a = -A / 4;
     for (const s of S) {
       const b = a + s.w / 100 * A, m = (a + b) / 2, big = s.w > 8, col = COL[s.id]; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R * .9, a, b); x.closePath(); const g = x.createRadialGradient(0, 0, R * .12, 0, 0, R * .9);
-      if (s.id === 'legend') { g.addColorStop(0, '#7a2d9a'); g.addColorStop(.45, '#ff9fe0'); g.addColorStop(.8, '#ffffff'); g.addColorStop(1, '#ffe9a0'); } else { g.addColorStop(0, mix(col, '#0b0918', .82)); g.addColorStop(.62, mix(col, '#0b0918', .28)); g.addColorStop(.93, col); g.addColorStop(1, mix(col, '#ffffff', .35)); } x.fillStyle = g; x.fill();
-      x.save(); x.rotate(m); x.textBaseline = 'middle'; x.fillStyle = text(s.id); x.shadowColor = text(s.id) === '#fff' ? '#000' : 'transparent'; x.shadowBlur = R * .02; x.font = big ? `700 ${R * .088}px Tektur,"Exo 2",sans-serif` : `700 ${R * (s.w < 3 ? .058 : .066)}px "Exo 2",sans-serif`; if (Math.cos(m) < 0) { x.rotate(Math.PI); x.textAlign = 'left'; x.fillText(s.n, -R * .86, 0); } else { x.textAlign = 'right'; x.fillText(s.n, R * .86, 0); } x.restore(); a = b;
+      if (s.id === 'legend') { g.addColorStop(0, '#7a2d9a'); g.addColorStop(.45, '#ff9fe0'); g.addColorStop(.8, '#ffffff'); g.addColorStop(1, '#ffe9a0'); } else if (s.id === 'gold') { g.addColorStop(0, '#1b0f4a'); g.addColorStop(.35, '#c98a12'); g.addColorStop(.7, '#ffe27a'); g.addColorStop(1, '#fffbe0'); } else { g.addColorStop(0, mix(col, '#0b0918', .82)); g.addColorStop(.62, mix(col, '#0b0918', .28)); g.addColorStop(.93, col); g.addColorStop(1, mix(col, '#ffffff', .35)); } x.fillStyle = g; x.fill();
+      x.save(); x.rotate(m); x.textBaseline = 'middle'; x.fillStyle = text(s.id); x.shadowColor = text(s.id) === '#fff' ? '#000' : 'transparent'; x.shadowBlur = R * .02; x.font = big ? `700 ${R * .088}px Tektur,"Exo 2",sans-serif` : `700 ${R * (s.w < 2 ? .048 : s.w < 3 ? .058 : .066)}px "Exo 2",sans-serif`; if (Math.cos(m) < 0) { x.rotate(Math.PI); x.textAlign = 'left'; x.fillText(s.n, -R * .86, 0); } else { x.textAlign = 'right'; x.fillText(s.n, R * .86, 0); } x.restore(); a = b;
     }
     a = -A / 4; for (const s of S) { x.strokeStyle = '#ffe9a0'; x.lineWidth = R * .013; x.beginPath(); x.moveTo(Math.cos(a) * R * .16, Math.sin(a) * R * .16); x.lineTo(Math.cos(a) * R * .9, Math.sin(a) * R * .9); x.stroke(); a += s.w / 100 * A; } return c;
   }
@@ -42,7 +42,7 @@
     // приближение камеры и сердцебиение перед остановкой
     const w = cv.parentElement; w.classList.toggle('zoom', spin && d.left < 1.9); w.classList.toggle('back', !spin); if (spin && d.left < 2) { hb -= dt; if (hb <= 0) { hb = .62; Sound.heart(); } } else hb = 0;
   }
-  function land(cv, d) { const q = center(cv), c = COL[d.sec.id], big = d.sec.id === 'legend'; FX.tint(c === '#fff0fb' ? '#ff9fe0' : c); FX.flash(c, big ? .85 : .4, big ? .7 : .35); FX.ring(q.x, q.y, c, q.r * 2.2); FX.ring(q.x, q.y, '#ffffff', q.r * 1.5, .55); FX.burst(q.px, q.py, c, big ? 200 : 90, 760); FX.rays(q.x, q.y, c, big ? 5 : 1.9); Tune.drop(big); if (big) FX.rain(['#ffcf3f', '#ff9fe0', '#ffffff'], 260); }
+  function land(cv, d) { const q = center(cv), c = COL[d.sec.id], top = d.sec.id === 'gold', big = top || d.sec.id === 'legend'; FX.tint(c === '#fff0fb' ? '#ff9fe0' : c); FX.flash(c, big ? .85 : .4, big ? .7 : .35); FX.ring(q.x, q.y, c, q.r * 2.2); FX.ring(q.x, q.y, '#ffffff', q.r * 1.5, .55); FX.burst(q.px, q.py, c, big ? 200 : 90, 760); FX.rays(q.x, q.y, c, big ? 5 : 1.9); Tune.drop(big); if (big) FX.rain(top ? ['#ffd75e', '#fffbe0', '#7b5cff'] : ['#ffcf3f', '#ff9fe0', '#ffffff'], top ? 420 : 260); if (top) for (let i = 1; i < 5; i++) setTimeout(() => { FX.ring(q.x, q.y, i % 2 ? '#7b5cff' : '#ffd75e', q.r * (1.6 + i * .4), .9); FX.burst(q.x + (i % 2 ? 1 : -1) * q.r * .7, q.y - q.r * .4, '#ffd75e', 90, 620); }, i * 320); }
   document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { face = null; });
   root.Wheel = { draw, land, COL, text, center };
 })(window);

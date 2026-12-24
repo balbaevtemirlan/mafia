@@ -68,6 +68,7 @@
       if (b.fly && b.fly.kind === 'shot') this.trail.push([BX, BY - bz * s, 1]); for (const q of this.trail) q[2] -= dt * 3; this.trail = this.trail.filter(q => q[2] > 0); for (const [x, y, a] of this.trail) { c.globalAlpha = a * .7; c.fillStyle = a > .6 ? '#fff' : '#ff7a2f'; c.beginPath(); c.arc(x, y, s * .8 * a + 1, 0, 7); c.fill(); } c.globalAlpha = 1;
       // тени и кольца
       c.fillStyle = 'rgba(16,30,60,.32)'; for (const { X, Y } of all) { c.beginPath(); c.ellipse(X + H * .09, Y + H * .03, H * .31, H * .12, 0, 0, 7); c.fill(); }
+      for (const { o, X, Y } of all) if (o.p.gold) { const u = .5 + .5 * Math.sin(this.time * 4), g = c.createRadialGradient(X, Y - H * .3, 1, X, Y - H * .3, H * .75); g.addColorStop(0, `rgba(255,215,94,${.42 + u * .2})`); g.addColorStop(1, 'rgba(255,190,40,0)'); c.fillStyle = g; c.fillRect(X - H, Y - H * 1.2, H * 2, H * 1.8); c.lineWidth = 2; c.strokeStyle = '#ffd75e'; c.beginPath(); c.ellipse(X, Y, H * (.34 + u * .05), H * (.16 + u * .02), 0, 0, 7); c.stroke(); }
       const hot = holder || (b.fly && b.fly.to); const hp = all.find(q => q.o === hot); if (hp) { c.lineWidth = 2.4; c.strokeStyle = holder ? '#23e5d0' : 'rgba(35,229,208,.5)'; c.beginPath(); c.ellipse(hp.X, hp.Y, H * .4, H * .19, 0, 0, 7); c.stroke(); }
       all.push({ ball: 1, X: BX, Y: BY + 1 }); all.sort((p, q) => p.Y - q.Y);
       for (const q of all) {

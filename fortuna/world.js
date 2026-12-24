@@ -3,7 +3,7 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, E = node ? require('./engine.js') : root.Engine, X = node ? require('./tactics.js') : root.Tactics, D = node ? require('./draft.js') : root.DraftCore, DT = 1 / 20;
   // трансферный рынок: 10 футболистов по очереди, шаг цены 1 монета
-  const COINS = { start: 10, win: 5, lose: 2 }, LOTS = 10, LIGHT = [1.7, 2.6, 4.6], lvl = p => p.legend || p.ovr >= 86 ? 2 : p.ovr >= 82 ? 1 : 0;
+  const COINS = { start: 10, win: 5, lose: 2 }, LOTS = 10, LIGHT = [1.7, 2.6, 4.6, 7], GOLD = .03, lvl = p => p.gold ? 3 : p.legend || p.ovr >= 86 ? 2 : p.ovr >= 82 ? 1 : 0;
   const TIME = { first: 80, prep: 55, half: 45, extra: 20, table: 14, pack: 40, dark: 3.4, bid: 30, more: 10, sold: 3, end: 7 }, BENCH = 15;
   const SK = ['pac', 'pas', 'dri', 'def', 'phy', 'lpa', 'fin', 'lng', 'cro', 'hea', 'sta', 'agg', 'com', 'pen', 'fka', 'gk'];
 
@@ -105,19 +105,24 @@
     // ---------- Рынок: силуэт выходит на сцену, включается свет, начинаются торги ----------
     free(p) { return !this.used.has(p.id); }
     market() {
-      const G = p => p.pos === 'GK' ? 0 : ['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(p.pos) ? 1 : ['ST', 'CF', 'LW', 'RW'].includes(p.pos) ? 3 : 2, n = [0, 0, 0, 0], cap = [1, 4, 4, 4], lots = [], plan = [0, 0, 0, 0, 0, 1, 1, 1, 2, this.r() < .45 ? 2 : 1], all = this.pool.filter(p => this.free(p) && p.ovr >= 77);
+      const G = p => p.pos === 'GK' ? 0 : ['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(p.pos) ? 1 : ['ST', 'CF', 'LW', 'RW'].includes(p.pos) ? 3 : 2, n = [0, 0, 0, 0], cap = [1, 4, 4, 4], lots = [], plan = [0, 0, 0, 0, 0, 1, 1, 1, 2, this.r() < .45 ? 2 : 1], all = this.pool.filter(p => !p.gold && this.free(p) && p.ovr >= 77);
       for (const v of plan) { const leg = v === 2 && this.r() < .2; let c = null; for (const f of [p => lvl(p) === v && !!p.legend === leg, p => lvl(p) === v, p => !p.legend]) { const q = all.filter(p => f(p) && !lots.includes(p) && n[G(p)] < cap[G(p)]); if (q.length) { c = this.one(q); break; } } if (c) { lots.push(c); n[G(c)]++; } }
-      const mix = lots.map(p => [this.r(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]); this.phase = 'market'; for (const s of this.seats) s.ready = false; this.mk = { k: -1, lots: mix, st: 'dark', price: 0, by: -1, out: [], lim: {}, act: {}, log: [] }; this.lot();
+      const mix = lots.map(p => [this.r(), p]).sort((a, b) => a[0] - b[0]).map(x => x[1]); 
+      // обладатель «Золотого мяча» выходит последним: видно с начала рынка, можно копить монеты
+      const gl = this.pool.filter(p => p.gold && this.free(p)), g = this.r() < GOLD && gl.length && this.alive().some(s => !this.golden(s)) ? this.one(gl) : null; if (g) mix[mix.length - 1] = g;
+      this.phase = 'market'; for (const s of this.seats) s.ready = false; this.mk = { k: -1, lots: mix, st: 'dark', price: 0, by: -1, out: [], lim: {}, act: {}, log: [] }; this.lot();
     }
+    golden(s) { return s.xi.some(p => p && p.gold) || s.bench.some(p => p.gold); }
     lot() { const q = this.mk; q.k++; q.price = 0; q.by = -1; q.out = []; q.lim = {}; q.act = {}; this.rev++; if (q.k >= q.lots.length || !this.alive().some(s => s.coins > 0)) { q.st = 'end'; this.left = TIME.end; return; } q.st = 'dark'; this.left = TIME.dark; }
     // кто ещё может перебить цену
     rivals() { const q = this.mk; return this.alive().filter(s => s.i !== q.by && !q.out.includes(s.i)); }
-    broke() { const q = this.mk; for (const s of this.alive()) if (s.i !== q.by && s.coins <= q.price && !q.out.includes(s.i)) q.out.push(s.i); }
+    broke() { const q = this.mk, p = q.lots[q.k]; for (const s of this.alive()) if (s.i !== q.by && (s.coins <= q.price || p.gold && this.golden(s)) && !q.out.includes(s.i)) q.out.push(s.i); }
     bid(s, price, k) { const q = this.mk; if (q.st !== 'bid' || k !== q.k || price !== q.price + 1 || s.coins < price || q.by === s.i || q.out.includes(s.i)) return; q.price = price; q.by = s.i; this.left = Math.max(this.left, TIME.more); this.broke(); for (const i in q.act) q.act[i] = .9 + this.r() * 1.9; this.rev++; }
     pass(s, k) { const q = this.mk; if (q.st !== 'bid' || k !== q.k || q.by === s.i || q.out.includes(s.i)) return; q.out.push(s.i); this.rev++; }
     // насколько футболист усилит основу: [прибавка, слот]
     gain(s, p) { const F = E.FORMATIONS[s.formation]; let b = [-99, -1]; s.xi.forEach((x, k) => { if (!x || (k === 0) !== (p.pos === 'GK')) return; const g = p.ovr * E.fit(p, F[k][0]) - x.ovr * E.fit(x, F[k][0]); if (g > b[0]) b = [g, k]; }); return b; }
-    limit(s, p) { const g = this.gain(s, p)[0], v = lvl(p), z = s.level === 'easy' ? .7 : s.level === 'hard' ? 1.12 : 1; if (g < .5) return this.r() < .3 && s.bench.some(b => b.ovr < p.ovr - 3) ? 1 + (this.r() < .4 ? 1 : 0) : 0; return Math.min(Math.round((1 + g * 1.05 + v * 2) * z * (.7 + this.r() * .6)), v === 2 ? s.coins : Math.ceil(s.coins * .7)); }
+    // если впереди обладатель «Золотого мяча», боты придерживают монеты
+    limit(s, p) { const l = this.mk.lots, save = !p.gold && l[l.length - 1].gold && !this.golden(s) ? .4 : 1, g = this.gain(s, p)[0], v = lvl(p), z = save * (s.level === 'easy' ? .7 : s.level === 'hard' ? 1.12 : 1); if (g < .5) return this.r() < .3 && s.bench.some(b => b.ovr < p.ovr - 3) ? 1 + (this.r() < .4 ? 1 : 0) : 0; return Math.min(Math.round((1 + g * 1.05 + v * 2) * z * (.7 + this.r() * .6)), v >= 2 && save === 1 ? s.coins : Math.ceil(s.coins * .7 * save)); }
     trade() {
       const q = this.mk; this.left -= DT; const p = q.lots[q.k];
       if (q.st === 'end') { if (this.left <= 0) this.prep(); return; }
@@ -129,7 +134,7 @@
       if (q.by >= 0) { const s = this.seats[q.by]; s.coins -= q.price; q.gone = this.join(s, p); } else q.gone = null; q.log.push({ id: p.id, i: q.by, price: q.price }); q.st = 'sold'; this.left = TIME.sold; this.rev++;
     }
     // новичок садится на скамейку; если мест нет, уходит самый слабый
-    join(s, p) { this.used.add(p.id); s.bench.push(p); if (s.bench.length <= BENCH) return null; const gk = s.bench.filter(b => b.pos === 'GK').length, w = s.bench.filter(b => b !== p && (b.pos !== 'GK' || gk > 1)).sort((a, b) => a.ovr - b.ovr)[0]; s.bench.splice(s.bench.indexOf(w), 1); this.used.delete(w.id); return w.id; }
+    join(s, p) { this.draft.mark(p); s.bench.push(p); if (s.bench.length <= BENCH) return null; const gk = s.bench.filter(b => b.pos === 'GK').length, w = s.bench.filter(b => b !== p && (b.pos !== 'GK' || gk > 1)).sort((a, b) => a.ovr - b.ovr)[0]; s.bench.splice(s.bench.indexOf(w), 1); this.used.delete(w.id); if (w.twin) this.used.delete(w.twin); return w.id; }
   }
   const api = { World, COINS, LOTS, LIGHT, TIME, BENCH, lvl }; if (node) module.exports = api; else root.WorldCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

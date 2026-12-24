@@ -196,3 +196,17 @@ button.fc:hover{background:linear-gradient(165deg,var(--a),var(--b) 70%,#1c1433)
 .kit{position:relative}.kit.busy{background:#0b0918;opacity:1;cursor:not-allowed}.kit.busy .kt{opacity:.22;filter:grayscale(1)}.kit.busy small{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%) rotate(-12deg);font-size:10px;font-weight:700;line-height:1.1;background:var(--hot);color:#fff;border-radius:4px;padding:2px 1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#kitMsg{margin:8px 0 0;color:var(--gold);font-size:15px}
 
 #kits h4{flex:0 0 100%;margin:4px 0 -2px;font-size:14px;font-weight:600;color:var(--mut)}
+
+/* «Золотой мяч»: ночное небо, живое золото, мяч с годом */
+.fc.ballon{--a:#ffe27a;--b:#1a0f4d;--t:#fff6d0;--g:#ffd75e;background:radial-gradient(1.5px 1.5px at 18% 62%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 70%,#fff,transparent),radial-gradient(1px 1px at 42% 78%,#ffe9a8,transparent),radial-gradient(1.5px 1.5px at 62% 88%,#fff,transparent),radial-gradient(1px 1px at 30% 90%,#cfc4ff,transparent),radial-gradient(1px 1px at 88% 56%,#fff,transparent),radial-gradient(circle at 20% 100%,#6a35d6b0,transparent 55%),radial-gradient(circle at 90% 75%,#c98a1290,transparent 50%),linear-gradient(165deg,#3a2390,#120a38 60%,#060414)}
+.fc.ballon .ph{background:conic-gradient(from var(--an) at 56% 60%,#ffd75e66,transparent 12%,#ffd75e55 24%,transparent 38%,#ffe89a66 52%,transparent 64%,#ffd75e55 78%,transparent 90%,#ffd75e66),radial-gradient(circle at 56% 55%,#ffeeb0,#d99a1c 42%,#2a1670 82%);animation:spn 9s linear infinite}
+.fc.ballon::before{background:linear-gradient(#ffd75e,#fff3b8,#c98a12,#ffe27a) left/3px 100% no-repeat,linear-gradient(#ffe27a,#c98a12,#fff3b8,#ffd75e) right/3px 100% no-repeat;z-index:2}
+.fc.ballon::after{animation-duration:2.2s}.fc.ballon>b{color:#ffe89a;text-shadow:0 0 12px #ffb300}.fc.ballon .cl{color:#ffd75e}.fc.ballon .rt em{color:#fff6cf;text-shadow:0 0 14px #ff9d00,0 2px 3px #3a1d00}
+button.fc.ballon:hover,.fc.ballon[aria-pressed=true]{background:radial-gradient(circle at 20% 100%,#8a50ff,transparent 60%),linear-gradient(165deg,#5a3bd0,#1a0f4d 60%,#0a0620)}
+.bdo{position:absolute;right:4%;top:12%;z-index:3;display:grid;justify-items:center;width:24%;line-height:1}.bdo svg{width:100%;max-width:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd75e 42%,#a86a08);display:block;filter:drop-shadow(0 0 7px #ffb300);animation:bdf 2.4s ease-in-out infinite alternate}@keyframes bdf{0%{transform:translateY(2px) rotate(-8deg)}to{transform:translateY(-2px) rotate(8deg)}}
+.bdo u,.bdo s{text-decoration:none;font:700 15px/1 var(--num);color:#2a1500;background:#ffe27a;border-radius:5px;padding:1px 5px;margin-top:2px}.bdo s{background:#1a0f4d;color:#ffe27a;font-size:13px}.sm .bdo u{font-size:12px}
+.pl.ballon i{background:linear-gradient(#fff3b8,#ffc21f);box-shadow:0 0 10px #ffb300}.pl.ballon img{border-color:#ffe27a;box-shadow:0 0 0 2px #7a4a04,0 0 22px #ffc21f;background:radial-gradient(#4a2fb0,#140b3a)}.pl.ballon b{color:#ffe27a}
+.rw.ballon{background:linear-gradient(100deg,#2a1670,#5a3a08);box-shadow:inset 0 0 0 1px #ffd75e}
+#mkpips i.bd{background:#ffd75e;border-color:#fff3b8;box-shadow:0 0 10px #ffb300;animation:hurt3 .9s infinite alternate}@keyframes hurt3{to{box-shadow:0 0 18px 3px #ffb300}}
+@media(max-width:560px){.bdo u{font-size:12px;padding:1px 4px}.bdo s{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.fc.ballon .ph,.bdo svg,#mkpips i.bd{animation:none!important}}
