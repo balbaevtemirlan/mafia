@@ -61,7 +61,8 @@
   const ADJ = /*ADJ*/{"mood":[[0.33,0.154,-0.021,-0.163,-0.299],[-0.77,-0.358,0.051,0.381,0.697]],"tempo":[[-0.033,-0.035,-0.005,0.022,0.05],[0.077,0.081,0.01,-0.051,-0.117]],"pass":[[-0.055,0.0,0.054],[0.127,-0.001,-0.126]],"width":[[-0.044,0.009,0.035],[0.103,-0.021,-0.082]],"side":[[0.012,-0.007,-0.023,0.019],[-0.028,0.018,0.055,-0.044]],"cross":[[0.003,-0.009,0.007],[-0.007,0.022,-0.015]],"shots":[[0.005,0.005,-0.009],[-0.01,-0.012,0.022]],"line":[[0.248,0.135,0.025,-0.134,-0.275],[-0.579,-0.316,-0.057,0.312,0.64]],"press":[[-0.027,-0.019,0.007,-0.012,0.05],[0.062,0.043,-0.016,0.027,-0.115]],"dwidth":[[-0.083,0.004,0.079],[0.194,-0.009,-0.184]],"tackle":[[0.047,-0.006,-0.041],[-0.109,0.015,0.095]],"win":[[0.02,0.024,-0.044],[-0.048,-0.056,0.104]],"lose":[[-0.025,0.017,0.008],[0.058,-0.039,-0.018]]}/*END*/;
   const adj = (k, i, s) => (ADJ[k] && ADJ[k][s][i]) || 0;
 
-  function make(style, over, roles) { return { style, o: { ...BASE, ...STYLES[style].o, ...(over || {}) }, roles: roles || {} }; }
+  // sp — назначенные бьющие по id игрока: pen пенальти, fk штрафные, cor угловые. Пусто — решает помощник
+  function make(style, over, roles, sp) { return { style, o: { ...BASE, ...STYLES[style].o, ...(over || {}) }, roles: roles || {}, sp: sp || {} }; }
   function compile(plan, order) {
     const o = order ? { ...plan.o, ...ORDERS[order].o } : plan.o, m = o.mood - 2, t = o.tempo - 2, l = o.line - 2, p = o.press - 2; let a = 0, b = 0; for (const k in OPTS) { a += adj(k, o[k], 0); b += adj(k, o[k], 1); }
     // смелость сразу и в настрое, и в линии стоит дороже, терпеливый короткий пас награждается
@@ -75,12 +76,12 @@
   // подходит ли стиль составу: 0..100. xi — [{p, role}]
   const PARTS = { all: () => true, gk: r => r === 'GK', def: r => ['CB', 'LB', 'RB'].includes(r), mid: r => ['CDM', 'CM', 'CAM'].includes(r), wide: r => ['LB', 'RB', 'LM', 'RM', 'LW', 'RW'].includes(r), att: r => ['ST', 'LW', 'RW', 'CAM', 'LM', 'RM'].includes(r), st: r => r === 'ST' };
   const NORM = { pas: 76, dri: 76, sta: 77, pac: 78, phy: 74, fin: 75, cro: 74, hea: 74, lpa: 72, def: 79, gk: 82, lng: 72 };
-  function suit(xi, style) { const n = STYLES[style].need; if (!n.length) return 70; let s = 0; for (const [g, k] of n) { const a = xi.filter(q => q.p && PARTS[g](q.role)); s += a.length ? a.reduce((v, q) => v + q.p[k], 0) / a.length - NORM[k] : -8; } return Math.max(20, Math.min(99, Math.round(66 + s / n.length * 4))); }
+  function suit(xi, style) { const n = STYLES[style].need; if (!n.length) return 70; let s = 0; for (const [g, k] of n) { let a = xi.filter(q => q.p && PARTS[g](q.role)); if (g === 'st' && !a.length) a = xi.filter(q => q.p && q.role === 'CAM'); s += a.length ? a.reduce((v, q) => v + q.p[k], 0) / a.length - NORM[k] : -8; } return Math.max(20, Math.min(99, Math.round(66 + s / n.length * 4))); }
   function bestStyle(xi, r) { const a = Object.keys(STYLES).filter(k => !['bus', 'allin'].includes(k)).map(k => [suit(xi, k) + r() * 14, k]).sort((x, y) => y[0] - x[0]); return a[0][1]; }
 
   // короткая запись плана для пересылки по сети
-  const KEYS = Object.keys(OPTS), enc = p => `${p.style}|${KEYS.map(k => p.o[k]).join('')}|${Object.entries(p.roles).map(q => q.join(':')).join(',')}`;
-  function dec(s) { const [st, o, ro] = String(s).split('|'); if (!STYLES[st]) return make('balance'); const p = make(st); KEYS.forEach((k, i) => { const v = +(o || '')[i]; if (OPTS[k].v[v]) p.o[k] = v; }); for (const q of (ro || '').split(',')) { const [k, v] = q.split(':'); if (v) p.roles[k] = v; } return p; }
+  const SPK = ['pen', 'fk', 'cor'], KEYS = Object.keys(OPTS), enc = p => `${p.style}|${KEYS.map(k => p.o[k]).join('')}|${Object.entries(p.roles).map(q => q.join(':')).join(',')}${p.sp && SPK.some(k => p.sp[k]) ? '|' + SPK.map(k => p.sp[k] || '').join('.') : ''}`;
+  function dec(s) { const [st, o, ro, sp] = String(s).split('|'); if (!STYLES[st]) return make('balance'); const p = make(st); KEYS.forEach((k, i) => { const v = +(o || '')[i]; if (OPTS[k].v[v]) p.o[k] = v; }); for (const q of (ro || '').split(',')) { const [k, v] = q.split(':'); if (v) p.roles[k] = v; } (sp || '').split('.').forEach((v, i) => { if (SPK[i] && +v) p.sp[SPK[i]] = +v; }); return p; }
 
   const api = { enc, dec, OPTS, BASE, STYLES, ORDERS, ROLES, GROUP, rolesFor, roleFit, bestRole, make, compile, suit, bestStyle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Tactics = api;

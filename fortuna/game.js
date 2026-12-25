@@ -18,8 +18,8 @@
       for (const c of document.querySelectorAll('[data-hs]')) { const x = c.getContext('2d'); x.translate(44, 52); x.scale(23, 23); Avatar.head(x, { ...L, h: c.dataset.hs }, Avatar.tones(L), false); }
     },
     know(l) { byId = {}; for (const p of l) byId[p.id] = p; },
-    tactics() { const w = this.w, s = w.seats[this.me], f = w.foe(this.me), o = f && w.seats[f.i], vw = () => ({ xi: s.xi, formation: s.formation, plan: s.plan }); TacUI.open({ ...vw(), kit: this.kit(this.me), foe: o && { name: o.name, plan: o.plan }, show: this.wide, change: p => App.send('plan', X.enc(p)), formations: f => { App.send('form', f); setTimeout(() => { if (TacUI.on && App.S) { const z = App.w.seats[App.me]; TacUI.sync({ xi: z.xi, formation: z.formation, plan: z.plan }); TacUI.redraw(); } }, App.S.host ? 90 : 500); }, close: () => veil('') }); },
-    forms() { const s = this.w.seats[this.me]; veil(`<div class="top"><h2>Схема</h2><button class="x" data-x aria-label="Закрыть">×</button></div><div class="fgrid">${ALLK.map(f => { const a = f === s.formation ? s.xi : DraftCore.arrange(f, s.xi), n = a.filter((p, i) => p && E.fit(p, E.FORMATIONS[f][i][0]) >= .94).length; return `<button data-pform="${f}" aria-pressed="${f === s.formation}">${UI.mini(f)}<b>${f}</b><small>на месте ${n} из 11</small></button>`; }).join('')}</div>`); },
+    tactics() { const upd = () => { const f = () => { if (TacUI.on && App.S) { const z = App.w.seats[App.me]; TacUI.sync({ xi: z.xi, formation: z.formation, plan: z.plan }); TacUI.redraw(); } }; for (const t of App.S.host ? [90, 850] : [500, 1300]) setTimeout(f, t); }, w = this.w, s = w.seats[this.me], f = w.foe(this.me), o = f && w.seats[f.i], vw = () => ({ xi: s.xi, formation: s.formation, plan: s.plan }); TacUI.open({ ...vw(), kit: this.kit(this.me), foe: o && { name: o.name, plan: o.plan }, show: this.wide, change: p => App.send('plan', X.enc(p)), formations: f => { App.send('form', f); upd(); }, swap: (a, b) => { App.send('move', a, b); upd(); }, close: () => veil('') }); },
+    forms() { const s = this.w.seats[this.me]; veil(`<div class="top"><h2>Схема</h2><button class="x" data-x aria-label="Закрыть">×</button></div>${UI.forms(s.formation, 'pform', { big: 1, sub: f => { const a = f === s.formation ? s.xi : DraftCore.arrange(f, s.xi); return `на месте ${a.filter((p, i) => p && E.fit(p, E.FORMATIONS[f][i][0]) >= .94).length} из 11`; } })}`); },
     bubble(i, t) { const p = document.createElement('p'); p.innerHTML = `<b>${esc(this.nm(i))}</b> ${esc(t)}`; p.style.setProperty('--c', this.kit(i).a); $('emos').append(p); Sound.blip(740, .09, .05); setTimeout(() => p.remove(), 3600); },
     exit(over) { const o = this.S && this.S.online; if (this.S && !over && this.w.phase !== 'over') this.S.save(); if (o) Net.leave(); this.S = null; Play.reset(); Hub.reset(); DraftUI.reset(); TacUI.drop(); veil(''); shown = ''; for (const k of ['draft', 'hub', 'game', 'pen']) $(k).hidden = true; $('home').hidden = false; FX.back = true; FX.tint('#ff2e5f'); Tune.mode('menu'); Sound.mood(0); setup(); },
   };
@@ -35,7 +35,7 @@
   }
   $('eras').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; S.era = b.dataset.era; if (Net.lob) { Net.lob.era = S.era; Net.dirty = true; } save(); setup(); };
   function setup() {
-    kits(); opts('forms', ALLK.map(f => [f, f]), S.form, v => S.form = v); $('tacs').innerHTML = TacUI.styleTiles(null, S.style); $('tacs').onclick = e => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.style; save(); setup(); } }; opts('lvls', Object.entries(LV), S.lvl, v => S.lvl = v); opts('nb', [1, 2, 3, 4, 5].map(i => [i, i]), S.bots, v => S.bots = +v);
+    kits(); $('forms').innerHTML = UI.forms(S.form, 'v'); $('forms').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { S.form = b.dataset.v; save(); setup(); } }; $('tacs').innerHTML = TacUI.styleTiles(null, S.style); $('tacs').onclick = e => { const b = e.target.closest('button'); if (b) { S.style = b.dataset.style; save(); setup(); } }; opts('lvls', Object.entries(LV), S.lvl, v => S.lvl = v); opts('nb', [1, 2, 3, 4, 5].map(i => [i, i]), S.bots, v => S.bots = +v);
     $('tacNote').textContent = X.STYLES[S.style].d; if (document.activeElement !== $('team')) $('team').value = S.team; $('xi').innerHTML = UI.pitch(S.form, null, Kits.get(S.kit)); room(); resumeBtn();
   }
   // форма: в комнате занятую взять нельзя
@@ -51,7 +51,7 @@
   }
   $('kits').onclick = e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.v, w = taken(Net.gid).get(id); if (w && id !== S.kit) { kitMsg = `Форма «${Kits.get(id).n}» занята: её взял игрок «${w}».`; Sound.start(); Sound.blip(200, .12, .06); return kits(); } S.kit = id; kit0 = null; kitMsg = ''; save(); setup(); };
   const online = () => Net.running().find(r => r.mine);
-  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 12 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
+  function resumeBtn() { const j = Store('fortuna-game'), on = online(), ok = pool.length && !Net.gid && (on || j && j.v === 13 && j.cid === Net.cid && (!j.online || Net.state === 'on')); $('old').hidden = !ok; const ot = on ? 'Вернуться в партию с друзьями' : j && j.online ? 'Продолжить партию с друзьями' : 'Продолжить партию'; if ($('old').textContent !== ot) $('old').textContent = ot; }
   // комната
   let roomH = null;
   function room() {
@@ -109,7 +109,7 @@
     if ('exit' in d) veil(`<h2>Выйти из партии?</h2><p>${App.S.online ? 'За тебя поиграет бот. Вернуться можно с главного экрана, пока партия идёт.' : 'Партия сохранится, продолжишь с главного экрана.'}</p><div class="start in"><button data-x>Остаться</button><button class="go" data-leave>Выйти</button></div>`);
     else if ('emo' in d) { const el = $('emo'); el.innerHTML = Play.TALK.map((t, i) => `<button data-em="${i}">${t}</button>`).join(''); el.hidden = !el.hidden; } else { App.send('emo', +d.em); $('emo').hidden = true; }
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('veil').hidden && $('veil').querySelector('[data-x],[data-tclose]')) $('veil').querySelector('[data-x],[data-tclose]').click(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('veil').hidden && !$('tacp').hidden) { const x = $('tacp').querySelector('[data-x],[data-tclose]'); if (x) x.click(); return; } if (e.key === 'Escape' && !$('veil').hidden && $('veil').querySelector('[data-x],[data-tclose]')) $('veil').querySelector('[data-x],[data-tclose]').click(); });
   if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => Play.resize())).observe($('pitch')); // кнопки появились или исчезли: поле подстраивается
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => Play.resize(), 80); });
   addEventListener('pagehide', () => { if (App.S) App.S.save(); });

@@ -31,7 +31,7 @@
       if (this.phase === 'draft') {
         const d = this.draft; if (op === 'spin') d.spin(i); else if (op === 'pick') d.pick(i, c[1], c[2] == null ? null : c[2]); else if (op === 'swap') d.swap(i, c[1] ? { take: { id: c[1] }, give: { id: c[2] } } : null); else if (op === 'move') d.move(i, c[1], c[2]); else if (op === 'form') { if (d.form(i, c[1])) s.formation = c[1]; } else if (op === 'ready' && d.phase === 'pack') s.ready = true; return;
       }
-      if (op === 'ready') { if (this.phase === 'prep' || this.phase === 'table') s.ready = true; else if (this.phase === 'play') { const g = this.game(i); if (g && g.m.waitHalf) g.ready[this.side(g, i)] = true; } return; }
+      if (op === 'ready') { if (this.phase === 'prep' || this.phase === 'table') s.ready = true; else if (this.phase === 'play') { const g = this.game(i); if (g && g.m.waitHalf) g.ready[this.side(g, i)] = true; else if (g && g.m.inj) g.m.injGo(this.side(g, i)); else if (g && g.m.soPick) g.m.soGo(this.side(g, i)); } return; }
       if (this.phase === 'play') return this.live(i, s, op, c);
       if (!s.alive) return;
       if (op === 'plan') s.plan = X.dec(c[1]);
@@ -44,8 +44,8 @@
     live(i, s, op, c) {
       const g = this.game(i); if (!g || g.m.over) return; const t = this.side(g, i), m = g.m, T = m.teams[t], pl = k => T.pl.find(o => o.p.id === k), bn = k => T.bench.find(o => o.p.id === k);
       if (op === 'order') m.setOrder(t, X.ORDERS[c[1]] ? c[1] : null); else if (op === 'plan') { s.plan = X.dec(c[1]); m.setPlan(t, s.plan); } else if (op === 'form') { if (E.FORMATIONS[c[1]]) m.setFormation(t, c[1]); }
-      else if (op === 'sub') { const a = pl(c[1]), b = bn(c[2]); if (a && b) m.sub(t, a, b); } else if (op === 'card') c[1] ? m.card(t, c[1], c[2]) : m.skipCard(t, c[2]); else if (op === 'var') m.askVar(t);
-      else if (op === 'zone') { if (m.pen && 'LCR'.includes(c[1]) && c[2] === m.pen.left0) m.pen.t === t ? m.penShoot(c[1]) : m.penDive(c[1]); } else if (op === 'taker') { const o = pl(c[1]); if (o && m.pen) m.penTaker(o); }
+      else if (op === 'move') m.swapPos(t, c[1], c[2]); else if (op === 'sub') { const a = pl(c[1]), b = bn(c[2]); if (a && b) m.sub(t, a, b); } else if (op === 'card') c[1] ? m.card(t, c[1], c[2]) : m.skipCard(t, c[2]); else if (op === 'var') m.askVar(t);
+      else if (op === 'zone') { if (m.pen && 'LCR'.includes(c[1]) && c[2] === m.pen.left0) m.pen.t === t ? m.penShoot(c[1]) : m.penDive(c[1]); } else if (op === 'so') m.soOrder(t, c[1]); else if (op === 'taker') { const o = pl(c[1]); if (o && m.pen) m.penTaker(o); }
       else if (op === 'talk' && m.waitHalf === 'half' && !g.talk[t]) { g.talk[t] = 1; const v = +c[1]; m.motivate(t, v === 99 ? (m.r() < .58 ? .05 : -.035) : Math.max(-4, Math.min(7, v || 0)) / 100); } else if (op === 'scold' && m.waitHalf === 'half' && !g.talk[t]) { const o = pl(c[1]); if (o) { g.talk[t] = 1; m.scold(o, m.r()); } }
     }
 

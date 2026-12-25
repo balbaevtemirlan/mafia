@@ -6,7 +6,7 @@
   let cur = null, st = '', chips = '', mine = null, sent = 0, left = [], timers = [];
   const el = () => $('deal'), later = (f, t) => timers.push(setTimeout(f, t));
   function reset() { cur = null; st = ''; chips = ''; mine = null; sent = 0; for (const t of timers) clearTimeout(t); timers = []; el().hidden = true; el().innerHTML = ''; $('chips').innerHTML = ''; }
-  const inner = c => `<em>${RAR[c.r].n}</em><span class="ic0">${icon(c.i)}</span><b>${c.n}</b><p>${c.t}</p><small class="${c.bad ? 'bad' : ''}">${c.bad ? 'Подлянка' : 'Буст'}${c.d ? `, ${c.d} с` : ', сразу'}</small>`;
+  const inner = c => `<em>${RAR[c.r].n}</em><span class="ic0">${icon(c.i)}</span><b>${c.n}</b><p>${c.t}</p><small class="${c.bad ? 'bad' : c.risk ? 'rk' : c.mo ? 'mo' : ''}">${Deck.kind(c)}: ${Deck.long(c)}</small>`;
   const BACK = '<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.200" aria-hidden="true"><circle cx="30" cy="30" r="21"/><path d="M30 19.500l10 7.300-3.800 11.700H23.800L20 26.800zM30 9v10.500M40 26.800l10.300-3.300M36.200 38.500l6.200 8.600M23.800 38.500l-6.200 8.600M20 26.800 9.700 23.500"/></svg>';
   const one = (id, i) => { const c = C[id]; return `<button class="cw" data-card="${id}" style="--c:${RAR[c.r].c};--i:${i}" aria-label="${RAR[c.r].n} карта ${c.n}. ${c.t}"><span class="cin"><span class="bk">${BACK}</span><span class="ck r${c.r}">${inner(c)}</span></span></button>`; };
   const show = (id, who) => { const c = id && C[id]; return `<div class="sh ${c && c.r === 3 ? 'lg' : ''}"><strong>${UI.esc(who)}</strong>${c ? `<div class="ck r${c.r}" style="--c:${RAR[c.r].c}">${inner(c)}</div>` : '<div class="ck none"><b>Пропустил</b></div>'}</div>`; };
@@ -25,8 +25,8 @@
     } else if (!box.hidden) { box.hidden = true; box.innerHTML = ''; cur = null; st = ''; for (const t of timers) clearTimeout(t); timers = []; }
     const cb = $('cdt'); if (cb) { const s = `Карты: ${Math.max(0, Math.ceil(m.nextDeal - m.play))} с`; if (cb.textContent !== s) cb.textContent = s; }
     // действующие карты: мои слева, соперника справа
-    const all = m.teams.flatMap(z => z.fx), ck = all.map(x => x.by + x.id).join(); if (ck !== chips) { chips = ck; $('chips').innerHTML = [mt, 1 - mt].map(t => `<div>${all.filter(x => x.by === t).map(x => { const c = C[x.id]; return `<span class="ch r${c.r}" style="--c:${RAR[c.r].c}" title="${c.t}">${icon(c.i)}<b>${c.n}</b><u></u></span>`; }).join('')}</div>`).join(''); left = [mt, 1 - mt].flatMap(t => all.filter(x => x.by === t)); }
-    const us = $('chips').querySelectorAll('u'); left.forEach((x, i) => { if (us[i]) us[i].style.width = Math.max(0, x.left / x.d * 100) + '%'; });
+    const all = m.teams.flatMap(z => [...z.fx, ...z.mo]), ck = all.map(x => x.by + x.id + (x.bk || '') + (x.n || '')).join(); if (ck !== chips) { chips = ck; $('chips').innerHTML = [mt, 1 - mt].map(t => `<div>${all.filter(x => x.by === t).map(x => { const c = C[x.id]; return `<span class="ch r${c.r} ${x.bk ? 'bk' : ''} ${c.mo ? 'wt' : ''}" style="--c:${x.bk ? '#8d8a99' : RAR[c.r].c}" title="${c.t}">${icon(c.i)}<b>${x.bk ? 'Расплата: ' : ''}${c.n}${x.n > 1 ? `, ещё ${x.n}` : ''}</b><u></u></span>`; }).join('')}</div>`).join(''); left = [mt, 1 - mt].flatMap(t => all.filter(x => x.by === t)); }
+    const us = $('chips').querySelectorAll('u'); left.forEach((x, i) => { if (us[i]) us[i].style.width = x.d ? Math.max(0, x.left / x.d * 100) + '%' : '100%'; });
   }
   // три карты рубашкой вверх, переворачиваются по очереди
   function hand(T, foe) {
@@ -42,5 +42,5 @@
     const T = m.teams[mt]; if (!m.pick || !T.hand || mine != null) return; if (!d.card && !('skip' in d)) return; mine = d.card || ''; sent = performance.now(); App.send('card', d.card || 0, T.hn); for (const x of el().querySelectorAll('.cw')) x.classList.add(x === b ? 'on' : 'off');
     if (d.card) { const r = C[d.card].r; glow(b, RAR[r].c, Math.min(2, r)); Sound.kick(.4 + r * .12); Sound.blip(330 + r * 90, .35, .08, 'sawtooth'); } else Sound.blip(240, .14, .06);
   }
-  root.CardsUI = { reset, draw, click, icon };
+  root.CardsUI = { reset, draw, click, icon, inner };
 })(window);

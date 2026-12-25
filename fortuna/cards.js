@@ -1,7 +1,7 @@
 // Общие кусочки интерфейса: карточка игрока, поле со схемой, подписи
 (function (root) {
   const E = Engine, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const POS = { GK: 'ВР', CB: 'ЦЗ', LB: 'ЛЗ', RB: 'ПЗ', CDM: 'ОП', CM: 'ЦП', CAM: 'АП', LM: 'ЛП', RM: 'ПП', LW: 'ЛН', RW: 'ПН', ST: 'НАП' };
+  const POS = { GK: 'ВР', CB: 'ЦЗ', LB: 'ЛЗ', RB: 'ПЗ', CDM: 'ЦОП', CM: 'ЦП', CAM: 'ЦАП', LM: 'ЛП', RM: 'ПП', LW: 'ЛВ', RW: 'ПВ', ST: 'НАП' };
   const face = (p, k, s) => `<img src="${Avatar.url(p, k, s || 120)}" alt="">`;
   const age = p => { if (p.yo != null) return p.yo; if (!p.born) return ''; const b = p.born.split('-').map(Number), d = UI.day ? new Date(UI.day + 'T12:00') : new Date(); return d.getFullYear() - b[0] - (d.getMonth() + 1 < b[1] || d.getMonth() + 1 === b[1] && d.getDate() < b[2] ? 1 : 0); };
   const NAT = Object.fromEntries('USSR:СССР|Russia:Россия|Northern Ireland:Северная Ирландия|Cameroon:Камерун|Czechia:Чехия|Ukraine:Украина|Georgia:Грузия|Ecuador:Эквадор|Wales:Уэльс|Slovenia:Словения|Egypt:Египет|Hungary:Венгрия|Scotland:Шотландия|Guinea:Гвинея|Ghana:Гана|Mexico:Мексика|Greece:Греция|Slovakia:Словакия|United States:США|Czech Republic:Чехия|Korea Republic:Южная Корея|Kosovo:Косово|Canada:Канада|Burkina Faso:Буркина-Фасо|Uzbekistan:Узбекистан|New Zealand:Новая Зеландия|Armenia:Армения|Paraguay:Парагвай|Algeria:Алжир|Mali:Мали|Costa Rica:Коста-Рика|Saudi Arabia:Саудовская Аравия|Congo DR:ДР Конго|Mozambique:Мозамбик|Bosnia and Herzegovina:Босния и Герцеговина|Republic of Ireland:Ирландия|Romania:Румыния|Gambia:Гамбия|Gabon:Габон|Finland:Финляндия|Australia:Австралия|Indonesia:Индонезия|Israel:Израиль|Montenegro:Черногория|Venezuela:Венесуэла|Iceland:Исландия|Angola:Ангола|North Macedonia:Северная Македония|Togo:Того|Liberia:Либерия|Zimbabwe:Зимбабве|Peru:Перу|Zambia:Замбия|Congo:Конго|Belarus:Беларусь|New Caledonia:Новая Каледония|South Africa:ЮАР|Latvia:Латвия|Honduras:Гондурас|Kenya:Кения|Cuba:Куба|Chad:Чад|Iran:Иран|Curacao:Кюрасао|Iraq:Ирак|Bermuda:Бермуды|Moldova:Молдова|Liechtenstein:Лихтенштейн|Syria:Сирия|Luxembourg:Люксембург|Saint Kitts and Nevis:Сент-Китс и Невис|Madagascar:Мадагаскар|China PR:Китай|Malta:Мальта|Grenada:Гренада|Panama:Панама|Jamaica:Ямайка|Guinea-Bissau:Гвинея-Бисау|Jordan:Иордания|Central African Republic:ЦАР|Tunisia:Тунис|Mauritania:Мавритания|Cape Verde Islands:Кабо-Верде|Equatorial Guinea:Экваториальная Гвинея|Albania:Албания|Haiti:Гаити|Bulgaria:Болгария|Burundi:Бурунди|Suriname:Суринам|Chile:Чили|Dominican Republic:Доминикана|Sierra Leone:Сьерра-Леоне|Estonia:Эстония|Philippines:Филиппины|Benin:Бенин|Comoros:Коморы|Libya:Ливия|Lithuania:Литва|Niger:Нигер|Tanzania:Танзания'.split('|').map(q => q.split(':')));
@@ -25,6 +25,16 @@
   }
   const ecol = e => e > 66 ? '#2de08a' : e > 42 ? '#ffb02e' : '#ff2e5f';
   const mini = f => `<svg viewBox="0 0 40 46" aria-hidden="true"><rect x=".5" y=".5" width="39" height="45" rx="4" fill="#0d5c39" stroke="#ffffff55"/>${E.FORMATIONS[f].map(([, dp, wd], i) => `<circle cx="${5 + wd * 30}" cy="${i ? 34 - dp * 28 : 41}" r="2.5" fill="${i ? '#fff' : '#ffcf3f'}"/>`).join('')}</svg>`;
+  // ---------- Выбор схемы: вкладки по числу защитников, у каждой схемы подпись, чем она отличается ----------
+  const VAR = { '4-3-3': 'с ЦОП', '4-4-2': 'в линию', '4-2-3-1': 'широкая', '4-1-2-1-2': 'узкая', '4-3-2-1': 'с ЦОП', '4-5-1': 'с ЦОП', '3-5-2': 'с ЦОП', '3-4-3': 'в линию', '5-3-2': 'с ЦОП' }, DEFS = [['4', '4 защитника'], ['3', '3 защитника'], ['5', '5 защитников']];
+  const fsplit = f => { const i = f.indexOf(' '); return i < 0 ? [f, VAR[f] || ''] : [f.slice(0, i), f.slice(i + 1)]; }, fname = f => fsplit(f).join(' ').trim();
+  let fd = '', fcur = '';
+  // attr — какой data-атрибут у кнопки; o.big — с картинкой, o.sub(f) — строка под схемой
+  function forms(cur, attr, o) {
+    o = o || {}; if (fcur !== cur) { fcur = cur; fd = ''; } const on = fd || cur[0];
+    return `<div class="fbox"><div class="ftabs">${DEFS.map(([k, n]) => `<button type="button" data-fd="${k}" aria-pressed="${k === on}">${n}</button>`).join('')}</div>${DEFS.map(([k]) => `<div class="${o.big ? 'fgrid' : 'fms'}" data-fg="${k}" ${k === on ? '' : 'hidden'}>${Object.keys(E.FORMATIONS).filter(f => f[0] === k).map(f => { const [a, b] = fsplit(f); return `<button data-${attr}="${f}" aria-pressed="${f === cur}">${o.big ? mini(f) : ''}<b>${a}</b>${b || o.big ? `<i>${b || '&nbsp;'}</i>` : ''}${o.sub ? `<small>${o.sub(f)}</small>` : ''}</button>`; }).join('')}</div>`).join('')}</div>`;
+  }
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fd]'); if (!b) return; e.stopPropagation(); fd = b.dataset.fd; const x = b.closest('.fbox'); for (const q of x.querySelectorAll('[data-fd]')) q.setAttribute('aria-pressed', q === b); for (const q of x.querySelectorAll('[data-fg]')) q.hidden = q.dataset.fg !== fd; if (root.Sound) Sound.blip(500, .06, .05); }, true);
   const hearts = (n, max) => `<span class="hp" aria-label="Жизни: ${n}">${Array.from({ length: Math.max(max || 3, n) }, (_, i) => `<svg viewBox="0 0 24 22" class="${i < n ? '' : 'no'}"><path d="M12 21C5 15.5 1 11.6 1 7a5.6 5.6 0 0 1 11-1.8A5.6 5.6 0 0 1 23 7c0 4.6-4 8.500-11 14z"/></svg>`).join('')}</span>`;
   // поиск: «холанд» находит Haaland
   const Lc = { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ё': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'i', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'c', 'ч': 'ch', 'ш': 'sh', 'щ': 'sh', 'ы': 'i', 'э': 'e', 'ю': 'u', 'я': 'a', 'ь': '', 'ъ': '' };
@@ -37,5 +47,5 @@
   addEventListener('pointerdown', () => Sound.start(), { once: true });
   // пока палец или кнопка мыши нажаты, списки не перерисовываем, иначе нажатие теряется
   let down = 0; addEventListener('pointerdown', () => down = performance.now(), true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => down = 0, 0), true);
-  root.UI = { get down() { return down && performance.now() - down < 1500; }, ecol, mini, hearts, find, row, rows, esc, POS, face, age, natn, tier, GLOW, nums, card, pitch, LINES, FULL };
+  root.UI = { forms, fname, get down() { return down && performance.now() - down < 1500; }, ecol, mini, hearts, find, row, rows, esc, POS, face, age, natn, tier, GLOW, nums, card, pitch, LINES, FULL };
 })(window);

@@ -6,28 +6,51 @@
   const DM = typeof module !== 'undefined' && module.exports ? require('./dm.js') : root.DM;
   const DK = typeof module !== 'undefined' && module.exports ? require('./deck.js') : root.Deck;
   const L = 105, W = 68, DT = 1 / 20;
+  const SOT = 40, INJ = 60, HURT = 2.4; // минута на замену травмированного, до неё — сама травма
   const HALF = 120, EXTRA = 60;
 
   // ---------- Схемы: [роль, глубина 0..1, ширина 0..1] ----------
   const FORMATIONS = {
     '4-3-3': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .45, .26], ['CDM', .3, .5], ['CM', .45, .74], ['LW', .9, .12], ['ST', 1, .5], ['RW', .9, .88]],
+    '4-3-3 с ЦАП': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .4, .3], ['CM', .4, .7], ['CAM', .66, .5], ['LW', .9, .12], ['ST', 1, .5], ['RW', .9, .88]],
+    '4-3-3 в линию': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .42, .26], ['CM', .4, .5], ['CM', .42, .74], ['LW', .9, .12], ['ST', 1, .5], ['RW', .9, .88]],
+    '4-3-3 два ЦОП': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .29, .34], ['CM', .48, .5], ['CDM', .29, .66], ['LW', .9, .12], ['ST', 1, .5], ['RW', .9, .88]],
+    '4-3-3 ложная 9': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .45, .26], ['CDM', .3, .5], ['CM', .45, .74], ['LW', .92, .14], ['CAM', .8, .5], ['RW', .92, .86]],
     '4-4-2': [['GK', 0, .5], ['LB', .08, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .08, .9], ['LM', .55, .1], ['CM', .4, .37], ['CM', .4, .63], ['RM', .55, .9], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-4-2 два ЦОП': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['LM', .55, .1], ['CDM', .31, .37], ['CDM', .31, .63], ['RM', .55, .9], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-4-1-1': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['LM', .55, .1], ['CM', .4, .37], ['CM', .4, .63], ['RM', .55, .9], ['CAM', .78, .5], ['ST', 1, .5]],
     '4-2-3-1': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .3, .36], ['CDM', .3, .64], ['LM', .72, .12], ['CAM', .68, .5], ['RM', .72, .88], ['ST', 1, .5]],
-    '3-5-2': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .5, .07], ['CM', .42, .32], ['CDM', .28, .5], ['CM', .42, .68], ['RM', .5, .93], ['ST', 1, .38], ['ST', 1, .62]],
-    '3-4-3': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .45, .08], ['CM', .38, .38], ['CM', .38, .62], ['RM', .45, .92], ['LW', .92, .16], ['ST', 1, .5], ['RW', .92, .84]],
-    '5-3-2': [['GK', 0, .5], ['LB', .14, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .14, .94], ['CM', .45, .26], ['CDM', .32, .5], ['CM', .45, .74], ['ST', 1, .38], ['ST', 1, .62]],
-    '4-1-4-1': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .26, .5], ['LM', .62, .1], ['CM', .5, .37], ['CM', .5, .63], ['RM', .62, .9], ['ST', 1, .5]],
-    '4-1-2-1-2': [['GK', 0, .5], ['LB', .14, .09], ['CB', 0, .36], ['CB', 0, .64], ['RB', .14, .91], ['CDM', .26, .5], ['CM', .46, .27], ['CM', .46, .73], ['CAM', .7, .5], ['ST', 1, .37], ['ST', 1, .63]],
-    '4-3-2-1': [['GK', 0, .5], ['LB', .14, .09], ['CB', 0, .36], ['CB', 0, .64], ['RB', .14, .91], ['CM', .4, .26], ['CDM', .28, .5], ['CM', .4, .74], ['CAM', .74, .34], ['CAM', .74, .66], ['ST', 1, .5]],
+    '4-2-3-1 узкая': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .3, .36], ['CDM', .3, .64], ['CAM', .7, .26], ['CAM', .68, .5], ['CAM', .7, .74], ['ST', 1, .5]],
+    '4-2-2-2': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .3, .36], ['CDM', .3, .64], ['CAM', .68, .22], ['CAM', .68, .78], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-2-1-3': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .31, .35], ['CDM', .31, .65], ['CAM', .64, .5], ['LW', .9, .12], ['ST', 1, .5], ['RW', .9, .88]],
     '4-2-4': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .36, .37], ['CM', .36, .63], ['LW', .88, .1], ['ST', 1, .38], ['ST', 1, .62], ['RW', .88, .9]],
+    '4-1-4-1': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .26, .5], ['LM', .62, .1], ['CM', .5, .37], ['CM', .5, .63], ['RM', .62, .9], ['ST', 1, .5]],
+    '4-1-3-2': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .27, .5], ['LM', .58, .1], ['CM', .54, .5], ['RM', .58, .9], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-1-2-1-2': [['GK', 0, .5], ['LB', .14, .09], ['CB', 0, .36], ['CB', 0, .64], ['RB', .14, .91], ['CDM', .26, .5], ['CM', .46, .27], ['CM', .46, .73], ['CAM', .7, .5], ['ST', 1, .37], ['ST', 1, .63]],
+    '4-1-2-1-2 широкая': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CDM', .27, .5], ['LM', .52, .11], ['RM', .52, .89], ['CAM', .7, .5], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-3-1-2': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .4, .24], ['CM', .36, .5], ['CM', .4, .76], ['CAM', .7, .5], ['ST', 1, .38], ['ST', 1, .62]],
+    '4-3-2-1': [['GK', 0, .5], ['LB', .14, .09], ['CB', 0, .36], ['CB', 0, .64], ['RB', .14, .91], ['CM', .4, .26], ['CDM', .28, .5], ['CM', .4, .74], ['CAM', .74, .34], ['CAM', .74, .66], ['ST', 1, .5]],
+    '4-3-2-1 в линию': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['CM', .4, .24], ['CM', .37, .5], ['CM', .4, .76], ['CAM', .76, .32], ['CAM', .76, .68], ['ST', 1, .5]],
     '4-5-1': [['GK', 0, .5], ['LB', .08, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .08, .9], ['LM', .56, .08], ['CM', .42, .3], ['CDM', .28, .5], ['CM', .42, .7], ['RM', .56, .92], ['ST', 1, .5]],
+    '4-5-1 в линию': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['LM', .56, .08], ['CM', .42, .3], ['CM', .4, .5], ['CM', .42, .7], ['RM', .56, .92], ['ST', 1, .5]],
+    '4-5-1 два ЦАП': [['GK', 0, .5], ['LB', .1, .1], ['CB', 0, .36], ['CB', 0, .64], ['RB', .1, .9], ['LM', .58, .08], ['CAM', .66, .33], ['CM', .36, .5], ['CAM', .66, .67], ['RM', .58, .92], ['ST', 1, .5]],
+    '3-5-2': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .5, .07], ['CM', .42, .32], ['CDM', .28, .5], ['CM', .42, .68], ['RM', .5, .93], ['ST', 1, .38], ['ST', 1, .62]],
+    '3-5-2 с ЦАП': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .5, .07], ['CDM', .3, .36], ['CDM', .3, .64], ['RM', .5, .93], ['CAM', .68, .5], ['ST', 1, .38], ['ST', 1, .62]],
+    '3-5-1-1': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .5, .07], ['CM', .42, .32], ['CDM', .28, .5], ['CM', .42, .68], ['RM', .5, .93], ['CAM', .8, .5], ['ST', 1, .5]],
+    '3-4-3': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .45, .08], ['CM', .38, .38], ['CM', .38, .62], ['RM', .45, .92], ['LW', .92, .16], ['ST', 1, .5], ['RW', .92, .84]],
+    '3-4-3 ромб': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['CDM', .28, .5], ['LM', .46, .1], ['RM', .46, .9], ['CAM', .66, .5], ['LW', .92, .16], ['ST', 1, .5], ['RW', .92, .84]],
     '3-4-2-1': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .42, .07], ['CM', .36, .38], ['CM', .36, .62], ['RM', .42, .93], ['CAM', .76, .33], ['CAM', .76, .67], ['ST', 1, .5]],
+    '3-4-1-2': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['LM', .48, .07], ['CM', .38, .37], ['CM', .38, .63], ['RM', .48, .93], ['CAM', .7, .5], ['ST', 1, .38], ['ST', 1, .62]],
     '3-1-4-2': [['GK', 0, .5], ['CB', 0, .24], ['CB', 0, .5], ['CB', 0, .76], ['CDM', .24, .5], ['LM', .54, .07], ['CM', .48, .35], ['CM', .48, .65], ['RM', .54, .93], ['ST', 1, .38], ['ST', 1, .62]],
+    '5-3-2': [['GK', 0, .5], ['LB', .14, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .14, .94], ['CM', .45, .26], ['CDM', .32, .5], ['CM', .45, .74], ['ST', 1, .38], ['ST', 1, .62]],
+    '5-3-2 в линию': [['GK', 0, .5], ['LB', .14, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .14, .94], ['CM', .44, .26], ['CM', .4, .5], ['CM', .44, .74], ['ST', 1, .38], ['ST', 1, .62]],
     '5-4-1': [['GK', 0, .5], ['LB', .12, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .12, .94], ['LM', .58, .14], ['CM', .42, .38], ['CM', .42, .62], ['RM', .58, .86], ['ST', 1, .5]],
+    '5-2-1-2': [['GK', 0, .5], ['LB', .14, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .14, .94], ['CM', .38, .36], ['CM', .38, .64], ['CAM', .68, .5], ['ST', 1, .38], ['ST', 1, .62]],
+    '5-2-3': [['GK', 0, .5], ['LB', .14, .06], ['CB', 0, .28], ['CB', 0, .5], ['CB', 0, .72], ['RB', .14, .94], ['CM', .4, .36], ['CM', .4, .64], ['LW', .9, .14], ['ST', 1, .5], ['RW', .9, .86]],
   };
 
   // поправка на схему: [свои моменты, чужие моменты]
-  const FADJ = {"3-1-4-2":[-0.071,0.071],"3-4-2-1":[-0.08,0.08],"3-4-3":[-0.086,0.086],"3-5-2":[0.054,-0.054],"4-1-2-1-2":[-0.178,0.178],"4-1-4-1":[0.065,-0.065],"4-2-3-1":[-0.019,0.019],"4-2-4":[-0.026,0.026],"4-3-2-1":[-0.141,0.141],"4-3-3":[-0.034,0.034],"4-4-2":[0.147,-0.147],"4-5-1":[0.203,-0.203],"5-3-2":[-0.006,0.006],"5-4-1":[0.173,-0.173]};
+  const FADJ = {"3-1-4-2":[-0.071,0.071],"3-4-2-1":[-0.08,0.08],"3-4-3":[-0.086,0.086],"3-5-2":[0.054,-0.054],"4-1-2-1-2":[-0.178,0.178],"4-1-4-1":[0.065,-0.065],"4-2-3-1":[-0.019,0.019],"4-2-4":[-0.026,0.026],"4-3-2-1":[-0.141,0.141],"4-3-3":[-0.034,0.034],"4-4-2":[0.147,-0.147],"4-5-1":[0.203,-0.203],"5-3-2":[-0.006,0.006],"5-4-1":[0.173,-0.173],"4-3-3 с ЦАП":[-0.031,0.031],"4-3-3 в линию":[0.03,-0.03],"4-3-3 два ЦОП":[-0.046,0.046],"4-3-3 ложная 9":[-0.009,0.009],"4-4-2 два ЦОП":[0.179,-0.179],"4-4-1-1":[0.11,-0.11],"4-2-3-1 узкая":[-0.11,0.11],"4-2-2-2":[-0.013,0.013],"4-2-1-3":[-0.048,0.048],"4-1-3-2":[0.055,-0.055],"4-1-2-1-2 широкая":[-0.044,0.044],"4-3-1-2":[-0.14,0.14],"4-3-2-1 в линию":[-0.152,0.152],"4-5-1 в линию":[0.171,-0.171],"4-5-1 два ЦАП":[0.059,-0.059],"3-5-2 с ЦАП":[-0.102,0.102],"3-5-1-1":[-0.065,0.065],"3-4-1-2":[-0.152,0.152],"3-4-3 ромб":[-0.077,0.077],"5-3-2 в линию":[-0.019,0.019],"5-2-1-2":[-0.16,0.16],"5-2-3":[-0.041,0.041]};
   // ---------- Совместимость позиций ----------
   const NEAR = {
     GK: {}, CB: { CDM: .9, LB: .86, RB: .86 }, LB: { LM: .9, RB: .88, CB: .86, LW: .82 }, RB: { RM: .9, LB: .88, CB: .86, RW: .82 },
@@ -52,17 +75,18 @@
   const hyp = DM.hypot;
 
   const FM = { own: 1, leak: 1, foul: 1, yel: 1, burn: 1, brk: 1, tk: 0 };
+  const ADD = ['line', 'len', 'n', 'press', 'safe'];
   const T2 = (m, t) => m.teams[t].duels < 3 && !m.auto && m.human(t);
 
   class Match {
     // teams: [{name, xi:[11 игроков по порядку слотов], bench:[...], formation, tactic, bot}]
     constructor(teams, seed) {
       this.r = rng(seed || 1);
-      this.t = 0; this.real = 0; this.phase = 'first'; this.period = 0; this.stop = 0; this.events = []; this.score = [0, 0]; this.pens = null; this.pen = null;
+      this.t = 0; this.real = 0; this.phase = 'first'; this.period = 0; this.stop = 0; this.events = []; this.score = [0, 0]; this.pens = null; this.pen = null; this.inj = null; this.soPick = null;
       this.L = L; this.W = W; this.added = 0; this.waitHalf = false; this.over = false; this.clockHold = 0; this.play = 0; this.nextDeal = DK.EACH; this.pick = null;
       this.teams = teams.map((d, i) => {
         const f = FORMATIONS[d.formation];
-        const T = { i, name: d.name, bot: !!d.bot, formation: d.formation, plan: d.plan || TX.make('balance'), order: null, tacticCd: 0, lost: 0, subs: 0, used: [], st: { eg: 0, shots: 0, on: 0, xg: 0, pass: 0, passOk: 0, fouls: 0, off: 0, corners: 0, yel: 0, red: 0, poss: 0, inj: 0 }, brk: 0, mor: 1, cards: [], fx: [], fm: { ...FM }, hand: null, hn: 0, pickIn: 0, xs: 0, lock: 0, varUsed: false, duels: 0 };
+        const T = { i, name: d.name, bot: !!d.bot, formation: d.formation, plan: d.plan || TX.make('balance'), order: null, tacticCd: 0, lost: 0, subs: 0, used: [], st: { eg: 0, shots: 0, on: 0, xg: 0, pass: 0, passOk: 0, fouls: 0, off: 0, corners: 0, yel: 0, red: 0, poss: 0, inj: 0 }, brk: 0, mor: 1, cards: [], fx: [], mo: [], bh: {}, fm: { ...FM }, hand: null, hn: 0, pickIn: 0, xs: 0, lock: 0, varUsed: false, duels: 0 };
         T.P = TX.compile(T.plan); T.pl = d.xi.map((p, k) => this.mk(p, i, k, f[k][0]));
         T.bench = d.bench.map(p => this.mk(p, i, -1, p.pos));
         return T;
@@ -72,7 +96,7 @@
       this.kickoff(this.r() < .5 ? 0 : 1, true);
     }
     mk(p, team, slot, role) {
-      return { p, team, slot, role, R: TX.rolesFor(role)[TX.bestRole(p, role)], rid: '', rf: 1, f: slot < 0 ? 1 : fit(p, role), x: 0, y: 0, vx: 0, vy: 0, e: p.energy == null ? 100 : p.energy, yel: 0, off: false, why: '', mor: 1, stun: 0, cd: 0, ph: this.r() * 6.28, g: 0, a: 0, sh: 0, sv: 0, tk: 0, ps: 0, pk: 0, mins: 0 };
+      return { p, team, slot, role, R: TX.rolesFor(role)[TX.bestRole(p, role)], rid: '', rf: 1, f: slot < 0 ? 1 : fit(p, role), x: 0, y: 0, vx: 0, vy: 0, e: p.energy == null ? 100 : p.energy, yel: 0, off: false, why: '', mor: 1, stun: 0, cd: 0, ph: this.r() * 6.28, bs: 1, solo: 0, g: 0, a: 0, sh: 0, sv: 0, tk: 0, ps: 0, pk: 0, mins: 0 };
     }
     // эффективный навык с учётом позиции, усталости и настроя
     s(o, k) { return o.p[k] * o.f * o.rf * (.8 + .2 * Math.min(1, o.e / 85)) * o.mor * this.teams[o.team].mor * (o.bm ? (o.bm.all || 1) * (o.bm[k] || 1) : 1); }
@@ -89,20 +113,29 @@
 
     // ---------- Команды тренера ----------
     // план целиком: стиль, настройки, роли; указание действует поверх плана, пока его не снимут
-    setPlan(t, plan) { const T = this.teams[t]; T.plan = plan; T.P = TX.compile(plan, T.order); this.roles(T); this.ev('plan', t, null, { k: plan.style }); }
-    setOrder(t, k) { const T = this.teams[t]; if (T.order === k || T.lock > 0) return false; T.order = k; T.P = TX.compile(T.plan, k); this.ev('order', t, null, { k }); return true; }
+    // карты меняют не только навыки, но и поведение: линию, прессинг, ширину, навесы
+    comp(T) { const P = TX.compile(T.plan, T.order), b = T.bh; for (const k in b) { if (ADD.includes(k)) P[k] += b[k]; else P[k] *= b[k]; } if (b.n) P.n2 = 1; T.P = P; }
+    setPlan(t, plan) { const T = this.teams[t]; const z = p => p.style + JSON.stringify(p.o) + JSON.stringify(p.roles), same = z(T.plan) === z(plan); T.plan = plan; this.comp(T); this.roles(T); if (!same) this.ev('plan', t, null, { k: plan.style }); }
+    // кого тренер назначил на стандарт; ушёл с поля — решает помощник
+    spOf(t, k) { const T = this.teams[t], id = T.plan.sp && T.plan.sp[k]; return id && T.pl.find(o => o.p.id === id && !o.off && o.role !== 'GK') || null; }
+    setOrder(t, k) { const T = this.teams[t]; if (T.order === k || T.lock > 0) return false; T.order = k; this.comp(T); this.ev('order', t, null, { k }); return true; }
     roles(T) { for (const o of T.pl) { if (o.slot < 0) continue; const set = TX.rolesFor(o.role), id = set[T.plan.roles[o.slot]] ? T.plan.roles[o.slot] : TX.bestRole(o.p, o.role); o.rid = id; o.R = set[id]; o.rf = TX.roleFit(o.p, o.role, id); } }
     maxSubs(t) { return (this.phase === 'extra' || this.waitHalf === 'extra' ? 6 : 5) + (t == null ? 0 : this.teams[t].xs); }
     setFormation(t, name) {
       const f = FORMATIONS[name], T = this.teams[t]; if (!f || T.formation === name) return false;
       T.formation = name; T.plan = { ...T.plan, roles: {} };
       // раздаём слоты так, чтобы потери по позициям были наименьшими
-      const pl = T.pl.filter(o => !o.off), slots = f.map((s, i) => i);
+      const pl = T.pl.filter(o => !o.off || this.inj && this.inj.o === o), slots = f.map((s, i) => i);
       const pairs = []; for (const o of pl) for (const i of slots) pairs.push([fit(o.p, f[i][0]) + o.p.ovr / 2000 - (i === 0 ? 0 : i / 1e5), o, i]);
       pairs.sort((a, b) => b[0] - a[0]); const uo = new Set(), us = new Set();
       const gk = pl.find(o => o.p.pos === 'GK') || pl.find(o => o.role === 'GK'); if (gk) { uo.add(gk); us.add(0); this.put(gk, 0, f); }
       for (const [, o, i] of pairs) { if (uo.has(o) || us.has(i)) continue; uo.add(o); us.add(i); this.put(o, i, f); }
       this.roles(T); this.refx(T); this.ev('formation', t, null, { k: name }); return true;
+    }
+    // двое на поле меняются местами, замена не тратится
+    swapPos(t, a, b) {
+      const T = this.teams[t], x = T.pl.find(o => o.slot === a && !o.off), y = T.pl.find(o => o.slot === b && !o.off); if (this.over || !x || !y || x === y || x.role === 'GK' || y.role === 'GK') return false;
+      const f = FORMATIONS[T.formation]; this.put(x, b, f); this.put(y, a, f); this.roles(T); this.refx(T); this.ev('swap', t, x, { on: y }); return true;
     }
     put(o, i, f) { o.slot = i; o.role = f[i][0]; o.f = fit(o.p, o.role); }
     sub(t, outO, inO) {
@@ -127,7 +160,10 @@
       this.var = { t: g.t, o: g.o, assist: g.assist, kind: ['off', 'hand', 'foul'][Math.floor(this.r() * 3)], left: 5.5, ok: this.r() >= .3, back: true, by: t, m: this.r() }; this.ev('var', g.t, g.o, { kind: this.var.kind, ask: t }); return true;
     }
     // ---------- Колода: каждые 30 секунд пауза, у каждого тренера 15 секунд на одну карту из трёх ----------
-    deal() { for (const T of this.teams) { T.hand = DK.deal(this.r, T.cards); T.hn++; T.pickIn = 1.8 + this.r() * 4; } this.nextDeal = this.play + DK.EACH; this.pick = { left: DK.CHOOSE, got: [null, null], show: 0 }; this.ev('deal', -1); }
+    deal() {
+      for (const T of this.teams) { const l = this.act(T.i).filter(o => o.role !== 'GK'), q = { en: l.reduce((z, o) => z + o.e, 0) / Math.max(1, l.length), diff: this.score[T.i] - this.score[1 - T.i], subs: this.maxSubs(T.i) - T.subs, bench: T.bench.length, foeOrder: !!this.teams[1 - T.i].order }; T.hand = DK.deal(this.r, T.cards, q); T.hn++; T.pickIn = 1.8 + this.r() * 4; }
+      this.nextDeal = this.play + DK.EACH; this.pick = { left: DK.CHOOSE, got: [null, null], show: 0 }; this.ev('deal', -1);
+    }
     // игра стоит, пока оба не выбрали или не вышло время; потом коротко показываем обе карты
     pickStep(dt) {
       const p = this.pick; if (p.show > 0) { if ((p.show -= dt) <= 0) this.pick = null; return; } p.left -= dt; for (const T of this.teams) if (T.hand && (this.auto || T.bot && (T.pickIn -= dt) <= 0)) this.botCard(T);
@@ -138,16 +174,34 @@
       const T = this.teams[t], c = DK.C[id]; if (this.over || this.waitHalf || !c || !T.hand || !T.hand.includes(id) || n !== T.hn) return false; T.hand = null; T.cards.push(id); if (this.pick) this.pick.got[t] = id;
       const R = c.on === 'foe' ? this.teams[1 - t] : T, live = this.act(R.i), star = c.who === 'best' ? live.filter(q => q.role !== 'GK').sort((a, b) => b.p.ovr * b.f - a.p.ovr * a.f)[0] : null, w = c.now || {};
       if (w.en) { let l = live; if (w.tired) l = l.filter(o => o.role !== 'GK').sort((a, b) => a.e - b.e).slice(0, w.tired); for (const o of l) o.e = clamp(o.e + w.en, 5, 100); } if (w.sub) T.xs++; if (w.lock) { this.setOrder(R.i, null); R.lock = w.lock; }
-      if (c.d) { const m = c.lose && this.score[t] < this.score[1 - t] ? c.lose : c.m; R.fx.push({ id, by: t, left: c.d, d: c.d, m, star }); if (c.star && star) star.star = c.d; this.refx(R); }
+      if (c.mo) T.mo.push({ id, by: t, n: c.cnt, left: c.w || 1e6, d: c.w || 0 }); else if (c.d) { const d = this.old && id === 'ballon' ? 38 : c.d; R.fx.push({ id, by: t, left: d, d, m: c.m, star }); if (c.star && star) star.star = d; this.refx(R); }
       this.ev('card', t, star, { k: id, foe: c.on === 'foe' }); return true;
     }
-    // пересчёт действующих карт в множители игроков и команды
+    // карта-момент: ждёт своего случая и срабатывает один раз (или n раз)
+    mom(t, k) { return this.teams[t].mo.find(x => DK.C[x.id].mo === k); }
+    fire(t, x, o) { const T = this.teams[t]; x.n--; this.hit = { t, id: x.id, at: this.real }; if (x.n <= 0) T.mo = T.mo.filter(z => z !== x); this.ev('mom', t, o, { k: x.id, n: x.n }); }
+    // какая карта помогла забить: сработавший момент или самая редкая из атакующих
+    helped(t) {
+      const h = this.hit; if (h && h.t === t && this.real - h.at < 9 && !['save', 'line'].includes(DK.C[h.id].mo)) return h.id;
+      const l = [...this.teams[t].fx, ...this.teams[1 - t].fx].filter(x => x.by === t && !x.bk && !['wall', 'gk', 'energy', 'ref', 'book'].includes(DK.C[x.id].v) && !(DK.C[x.id].v === 'shield')).sort((a, b) => DK.C[b.id].r - DK.C[a.id].r); return l.length ? l[0].id : null;
+    }
+    // пересчёт действующих карт в множители игроков, команды и поведение
     refx(T) {
-      T.fm = { ...FM }; for (const o of T.pl) o.bm = null; for (const x of T.fx) { const c = DK.C[x.id], f = c.f || {}; for (const k in f) T.fm[k] = k === 'tk' ? T.fm.tk + f.tk : T.fm[k] * f[k]; for (const [w, m] of [[c.who, x.m], c.also || []]) if (m) for (const o of T.pl) if (DK.hits(w, o, x.star)) { const b = o.bm = o.bm || {}; for (const k in m) b[k] = (b[k] || 1) * m[k]; } }
-      for (const o of T.pl) if (o.bm) for (const k in o.bm) o.bm[k] = clamp(o.bm[k], .6, 1.4);
+      T.fm = { ...FM }; T.bh = {}; for (const o of T.pl) { o.bm = null; o.bs = 1; }
+      for (const x of T.fx) {
+        const c = DK.C[x.id], q = x.bk ? c.back : c, f = q.f || {}, b = q.b || {}, who = x.bk ? 'all' : c.who; for (const k in f) T.fm[k] = k === 'tk' ? T.fm.tk + f.tk : T.fm[k] * f[k]; for (const k in b) T.bh[k] = ADD.includes(k) ? (T.bh[k] || 0) + b[k] : (T.bh[k] || 1) * b[k];
+        for (const [w, m] of [[who, q.m], x.bk ? [] : c.also || []]) if (m) for (const o of T.pl) if (DK.hits(w, o, x.star)) { const z = o.bm = o.bm || {}; for (const k in m) z[k] = (z[k] || 1) * m[k]; }
+        if (q.sp) for (const o of T.pl) if (DK.hits(who, o, x.star)) o.bs *= q.sp;
+      }
+      for (const o of T.pl) { o.bs = clamp(o.bs, .7, 1.45); if (o.bm) for (const k in o.bm) o.bm[k] = clamp(o.bm[k], .6, 1.45); } this.comp(T);
+    }
+    // время карт: риск после пользы оборачивается расплатой, несыгравший момент сгорает
+    fxTick(T, dt) {
+      if (T.fx.length) { let z = 0; for (const x of T.fx.slice()) if ((x.left -= dt) <= 0) { z = 1; const b = !x.bk && DK.C[x.id].back; if (b) { T.fx.push({ id: x.id, by: x.by, left: b.d, d: b.d, bk: true }); if (b.en) for (const o of this.act(T.i)) o.e = clamp(o.e + b.en, 5, 100); this.ev('back', T.i, null, { k: x.id }); } } if (z) { T.fx = T.fx.filter(x => x.left > 0); this.refx(T); } }
+      if (T.mo.length && T.mo.some(x => (x.left -= dt) <= 0)) T.mo = T.mo.filter(x => x.left > 0);
     }
     // бот выбирает по редкости и по счёту
-    botCard(T) { const d = this.score[T.i] - this.score[1 - T.i]; let b = null, bv = -1; for (const id of T.hand) { const c = DK.C[id], df = c.f && c.f.leak < 1 || c.who === 'gk' && !c.on || c.who === 'def'; const v = [1, 1.7, 2.6, 4][c.r] * (.6 + this.r() * .8) * (df ? (d > 0 ? 1.4 : d < 0 ? .7 : 1) : (d < 0 ? 1.25 : 1)); if (v > bv) { bv = v; b = id; } } if (b) this.card(T.i, b, T.hn); }
+    botCard(T) { const d = this.score[T.i] - this.score[1 - T.i]; let b = null, bv = -1; for (const id of T.hand) { const c = DK.C[id], df = c.f && c.f.leak < 1 || c.who === 'gk' && !c.on || c.who === 'def' && !c.on || c.mo === 'save' || c.mo === 'line'; const v = [1, 1.7, 2.6, 4][c.r] * (.6 + this.r() * .8) * (df ? (d > 0 ? 1.4 : d < 0 ? .7 : 1) : (d < 0 ? 1.25 : 1)); if (v > bv) { bv = v; b = id; } } if (b) this.card(T.i, b, T.hn); }
 
     // ---------- Стандарты ----------
     kickoff(t, first) {
@@ -186,8 +240,8 @@
           let tx, ty, sp = .62;
           if (this.dead && this.dead.o === o) { tx = this.dead.x; ty = this.dead.y; sp = 1.5; }
           else if (this.dead && this.dead.spots && this.dead.spots.has(o)) { [tx, ty] = this.dead.spots.get(o); sp = 1.25; }
-          else if (o === holder) { [tx, ty] = this.drib(o); sp = .78; }
-          else if (fl && fl.to === o) { tx = fl.x1; ty = fl.y1; sp = 1.1; }
+          else if (o === holder) { [tx, ty] = this.drib(o); sp = o.solo > 0 ? 1.12 : .78; }
+          else if (fl && fl.to === o) { tx = fl.x1; ty = fl.y1; sp = fl.end === 'thru' ? 1.9 : 1.1; }
           else if (fl && fl.by === o) { tx = fl.x1; ty = fl.y1; sp = 1.1; }
           else if (o === close) { tx = b.x; ty = b.y; sp = 1; }
           else if (chase.includes(o)) { const gx = t ? L : 0; const d = hyp(o.x - b.x, o.y - b.y); tx = b.x + (gx - b.x) * .02; ty = b.y; sp = d < tc.press ? 1 : .8; }
@@ -203,8 +257,8 @@
             const dd = hyp(tx - o.x, ty - o.y); if (dd > 12) sp = Math.max(sp, .92);
           }
           if (o.stun > 0) { o.stun = Math.max(0, o.stun - dt); sp *= .25; }
-          if (o.cd > 0) o.cd -= dt;
-          const mx = (5.6 + 4.6 * clamp((this.s(o, 'pac') - 45) / 50, 0, 1.1)) * 1.3 * sp;
+          if (o.cd > 0) o.cd -= dt; if (o.solo > 0) o.solo -= dt;
+          const mx = (5.6 + 4.6 * clamp((this.s(o, 'pac') - 45) / 50, 0, 1.1)) * 1.3 * sp * o.bs;
           const dx = tx - o.x, dy = ty - o.y, d = hyp(dx, dy) || 1, want = Math.min(mx, d * 3.2);
           const k = Math.min(1, dt * 6); o.vx += (dx / d * want - o.vx) * k; o.vy += (dy / d * want - o.vy) * k;
           o.x = clamp(o.x + o.vx * dt, .3, L - .3); o.y = clamp(o.y + o.vy * dt, .3, W - .3);
@@ -230,35 +284,38 @@
       const d = hyp((t ? 0 : L) - o.x, W / 2 - o.y); let q = this.xg(t, this.ball.x, this.ball.y) * (mul || 1);
       const [, nd] = this.near(1 - t, o.x, o.y, true); if (!fk && !head) q *= .6 + .4 * Math.min(1, nd / 3.2);
       q *= (T.brk > 0 ? 2.4 : 2.15) * this.T(t).own * this.T(1 - t).open * DM.exp(FADJ[T.formation][0] + FADJ[this.teams[1 - t].formation][1]) * (Math.abs(this.ball.y - W / 2) < 11 ? this.T(1 - t).qdef : 1) * T.fm.own * this.teams[1 - t].fm.leak;
-      if (fk) q = .075;
+      if (fk) q = .075 * (mul || 1);
       const sk = head ? this.s(o, 'hea') : fk ? this.s(o, 'fka') : d > 19 ? this.s(o, 'lng') : this.s(o, 'fin');
       const pg = clamp(q * DM.exp((sk - 76) / 30) * DM.exp(-(this.s(gk, 'gk') - 79) / 26), .004, .85);
       T.st.shots++; T.st.xg += q; T.st.eg += pg; o.sh++;
       const r = this.r(); let res; const blk = fk ? .22 : head ? .06 : clamp(.3 - nd * .035, .04, .26);
       const on = clamp(.26 + (sk - 70) / 260, .12, .42);
       if (r < pg) res = 'goal'; else { const u = (r - pg) / (1 - pg); res = u < blk ? 'block' : u < blk + on ? 'save' : u < blk + on + .035 ? 'post' : 'wide'; }
+      // карты соперника: вратарь тащит или защитник выбивает с линии
+      const sv = this.mom(1 - t, 'save'); let clr = null; if (sv && (res === 'goal' || res === 'save')) { if (res === 'goal') T.st.eg -= pg; res = 'save'; this.fire(1 - t, sv, gk); } else if (res === 'goal' && this.mom(1 - t, 'line')) { clr = this.act(1 - t).filter(z => z.role !== 'GK').sort((a, b) => hyp(a.x - (t ? 0 : L), a.y - W / 2) - hyp(b.x - (t ? 0 : L), b.y - W / 2))[0]; if (clr) { res = 'block'; T.st.eg -= pg; this.fire(1 - t, this.mom(1 - t, 'line'), clr); } else res = 'goal'; }
       if (res === 'goal' || res === 'save') T.st.on++;
       const gx = t ? 0 : L, side = this.r() < .5 ? -1 : 1; let x1 = gx, y1, z1;
       if (res === 'goal') { y1 = W / 2 + side * (1 + this.r() * 2.3); x1 = gx + (t ? -1.4 : 1.4); z1 = this.r() * 2.05; }
       else if (res === 'save') { y1 = W / 2 + side * this.r() * 3; x1 = gx + (t ? 1.2 : -1.2); z1 = this.r() * 1.9; }
       else if (res === 'post') { if (this.r() < .38) { y1 = W / 2 + side * this.r() * 2.8; z1 = 2.44; } else { y1 = W / 2 + side * 3.66; z1 = .3 + this.r() * 1.7; } }
       else if (res === 'wide') { const over = this.r() < .36; y1 = W / 2 + side * (over ? this.r() * 3.4 : 4.4 + this.r() * 5); x1 = gx + (t ? -2.5 : 2.5); z1 = over ? 3.1 + this.r() * 2.6 : this.r() * 2.6; }
+      else if (clr) { y1 = W / 2 + side * (1 + this.r() * 2); x1 = gx + (t ? .9 : -.9); z1 = .6; }
       else { x1 = o.x + (gx - o.x) * .22; y1 = o.y + (W / 2 - o.y) * .22; z1 = .3; }
-      this.ev('shot', t, o, { res, q, kind: kind || 'shot', gk, d });
-      const sp = head ? 24 : 36; this.fly({ kind: 'shot', team: t, from: o, x1, y1, z1, dur: Math.max(.16, hyp(x1 - this.ball.x, y1 - this.ball.y) / sp), res, gk, side, arc: head ? .5 : .3, assist: this.assist && this.assist.team === t && this.assist !== o ? this.assist : null });
+      this.ev('shot', t, o, { res, q, kind: kind || 'shot', gk, d, clr });
+      const sp = head ? 24 : 36; this.fly({ kind: 'shot', team: t, from: o, x1, y1, z1, dur: Math.max(.16, hyp(x1 - this.ball.x, y1 - this.ball.y) / sp), res, gk, side, clr, arc: head ? .5 : .3, assist: this.assist && this.assist.team === t && this.assist !== o ? this.assist : null });
     }
     fly(f) { f.x0 = this.ball.x; f.y0 = this.ball.y; f.z0 = this.ball.z || 0; f.z1 = f.z1 || 0; f.t = 0; f.arc = f.arc || 0; this.ball.c = null; this.ball.fly = f; }
     goal(t, o, assist, pen) {
-      if (!pen && this.r() < .14) { const u = this.r(); this.ball.fly = null; this.dead = null; this.var = { t, o, assist, kind: u < .55 ? 'off' : u < .8 ? 'hand' : 'foul', left: 5.5, ok: this.r() < .5, m: this.r() }; this.ev('var', t, o, { kind: this.var.kind }); return; }
+      if (!pen && this.r() < .14) { const u = this.r(); this.ball.fly = null; this.dead = null; this.var = { t, o, assist, kind: u < .55 ? 'off' : u < .8 ? 'hand' : 'foul', left: 5.5, ok: this.r() < .5, m: this.r(), k: this.helped(t) }; this.ev('var', t, o, { kind: this.var.kind }); return; }
       this.score[t]++; if (o) { o.g++; } if (assist) assist.a++;
-      this.ev('goal', t, o, { assist, score: [...this.score] }); this.clockHold = 5; this.cele = { t, o, assist, left: 5, can: !pen }; this.nextKick = 1 - t; this.ball.fly = null; this.dead = null;
+      this.ev('goal', t, o, { assist, score: [...this.score], k: this.helped(t) }); this.clockHold = 5; this.cele = { t, o, assist, left: 5, can: !pen }; this.nextKick = 1 - t; this.ball.fly = null; this.dead = null;
     }
 
     varStep(dt) {
       const v = this.var; v.left -= dt; for (const T of this.teams) for (const o of T.pl) { o.vx *= .9; o.vy *= .9; } if (v.left > 0) return; this.var = null; this.ev('varend', v.t, v.o, { ok: v.ok, kind: v.kind });
       if (v.kind === 'pen') { if (v.ok) return this.startPen(v.t); return this.setDead('goalkick', 1 - v.t, this.keeper(1 - v.t), this.lx(v.t, 100), W / 2, 1.2); }
       if (v.back) { if (v.ok) return; this.score[v.t]--; if (v.o) v.o.g--; if (v.assist) v.assist.a--; for (let i = this.events.length - 1; i >= 0; i--) if (this.events[i].type === 'goal') { this.events[i].no = true; break; } this.clockHold = 0; this.cele = null; }
-      else if (v.ok) { this.score[v.t]++; v.o.g++; if (v.assist) v.assist.a++; this.ev('goal', v.t, v.o, { assist: v.assist, score: [...this.score] }); this.clockHold = 5; this.cele = { t: v.t, o: v.o, left: 5 }; this.nextKick = 1 - v.t; return; }
+      else if (v.ok) { this.score[v.t]++; v.o.g++; if (v.assist) v.assist.a++; this.ev('goal', v.t, v.o, { assist: v.assist, score: [...this.score], k: v.k }); this.clockHold = 5; this.cele = { t: v.t, o: v.o, left: 5 }; this.nextKick = 1 - v.t; return; }
       this.setDead('free', 1 - v.t, this.keeper(1 - v.t), this.lx(v.t, 98), W / 2 + (v.m - .5) * 12, 1.4);
     }
     // момент, где решают люди: зона удара против зоны прыжка
@@ -266,12 +323,22 @@
     duel(o, kind) { const t = o.team; this.teams[t].duels++; this.ball.fly = null; this.dead = null; this.ball.c = null; this.pen = { t, taker: o, list: [o], gk: this.keeper(1 - t), dir: null, dive: null, left: 5, kind, so: false, done: 0, x: this.ball.x, y: this.ball.y, assist: this.assist && this.assist.team === t && this.assist !== o ? this.assist : null }; this.ev('duel', t, o, { kind }); }
 
     // ---------- Решение игрока с мячом ----------
-    give(o) { if (this.ball.c && this.ball.c.team !== o.team || this.last && this.last.team !== o.team) { this.teams[1 - o.team].brk = 0; const lx = this.lx(o.team, o.x), tc = this.T(o.team), opp = this.T(1 - o.team); this.assist = null; const p = tc.bp * clamp(1 + opp.line / 11, .4, 2) * opp.drop * this.teams[o.team].fm.brk; this.teams[1 - o.team].lost = 4; if (lx < 66 && this.r() < p) this.teams[o.team].brk = 4.2; } this.ball.c = o; this.ball.fly = null; this.ball.z = 0; this.last = o; const tc = this.T(o.team); o.think = (.26 + this.r() * .55) / tc.tempo * (this.teams[o.team].brk > 0 ? .7 : 1); }
+    give(o) { if (this.ball.c && this.ball.c.team !== o.team || this.last && this.last.team !== o.team) { this.teams[1 - o.team].brk = 0; const lx = this.lx(o.team, o.x), tc = this.T(o.team), opp = this.T(1 - o.team); this.assist = null; const p = tc.bp * clamp(1 + opp.line / 11, .4, 2) * opp.drop * this.teams[o.team].fm.brk; this.teams[1 - o.team].lost = 4; if (lx < 66 && this.r() < p) this.teams[o.team].brk = 4.2; else if (this.fb === o) this.teams[o.team].brk = 2.4; this.fb = null; } this.ball.c = o; this.ball.fly = null; this.ball.z = 0; this.last = o; const tc = this.T(o.team); o.think = (.26 + this.r() * .55) / tc.tempo * (this.teams[o.team].brk > 0 ? .7 : 1); this.onBall(o); }
+    // карты-моменты, которые ждут, когда мяч получит свой игрок
+    onBall(o) {
+      const t = o.team, lx = this.lx(t, o.x); if (o.role === 'GK' || !this.teams[t].mo.length) return;
+      const one = lx > 24 && this.mom(t, 'one'); if (one) { const m = this.act(t).filter(z => z !== o && z.role !== 'GK').sort((a, b) => this.fwd(b) - this.fwd(a))[0]; if (m) { this.fire(t, one, m); this.assistNext = o; const x1 = this.lx(t, 87), y1 = W / 2 + clamp((m.y - W / 2) * .35, -7, 7); return this.fly({ kind: 'pass', team: t, from: o, to: m, x1, y1, dur: 1.25, arc: 3, end: 'thru' }); } }
+      const so = lx > 47 && lx < 86 && o.role !== 'CB' && this.mom(t, 'solo'); if (so) { this.fire(t, so, o); o.solo = 5; o.safe = 0; }
+    }
+    fwd(o) { return FORMATIONS[this.teams[o.team].formation][o.slot][1] * 40 + this.s(o, 'pac') * .5 + this.s(o, 'fin') * .5; }
     decide(o) {
       const t = o.team, T = this.teams[t], tc = this.T(t), lx = this.lx(t, o.x), dy = Math.abs(o.y - W / 2), q = this.xg(t, o.x, o.y), d = hyp(L - lx, dy);
       const [, nd] = this.near(1 - t, o.x, o.y);
+      if (o.solo > 0) { if (d > 18) { o.think = .2; return; } o.solo = 0; return this.shoot(o, null, .75); }
+      const bl = o.role !== 'GK' && d > 17 && d < 31 && this.mom(t, 'blast'); if (bl) { this.fire(t, bl, o); return this.shoot(o, null, 2.6); }
+      const fk = o.role !== 'GK' && lx > 68 && lx < 90 && dy < 21 && this.mom(t, 'fk'); if (fk) { const [e] = this.near(1 - t, o.x, o.y, true); this.fire(t, fk, o); if (e) { this.teams[1 - t].st.fouls++; this.ev('foul', e.team, e, { on: o, box: false, card: null }); } return this.freeKick(t, o, true); }
       if (o.role !== 'GK' && d < 31) { const late = this.t > HALF * .8 && this.phase !== 'first' && this.score[t] < this.score[1 - t] ? 1.25 : 1; const p = clamp(DM.pow(q * 5.2, 1.1) * tc.shoot * o.R.sh * late * (.75 + (this.s(o, d > 19 ? 'lng' : 'fin') - 60) / 90), 0, .93); if (this.r() < p) { if (q > .2 && dy < 13 && T.duels < 2 && !this.auto && this.human(t) && this.r() < .6) return this.duel(o, 'one'); return this.shoot(o); } }
-      if (lx > 80 && dy > 15 && this.r() < tc.cross * o.R.cr) return this.cross(o);
+      if (lx > 78 && dy > 14 && (this.mom(t, 'head') || lx > 80 && dy > 15 && this.r() < tc.cross * o.R.cr)) return this.cross(o);
       // варианты паса
       const off = this.offLine(t), opp = this.act(1 - t), th = (x, y) => DM.pow(x / L, 1.9) * (1 - .4 * Math.abs(y - W / 2) / 34); const cur = th(lx, o.y);
       let sum = 0; const opts = [];
@@ -293,9 +360,10 @@
       const t = o.team, T = this.teams[t]; T.st.pass++; o.ps++; const lead = isOff || mx > 60 ? 3.5 : 1.5, x1 = clamp(m.x + (t ? -lead : lead), 1, L - 1), y1 = clamp(m.y + m.vy * .3, 1, W - 1), long = ds > 27;
       const dur = Math.max(.2, hyp(x1 - o.x, y1 - o.y) / (long ? 30 : 27)), base = { kind: 'pass', team: t, from: o, dur, arc: long ? 3.2 : 0 };
       if (isOff) { this.fly({ ...base, to: m, x1, y1, end: 'off' }); return; }
-      if (this.r() < p) { T.st.passOk++; o.pk++; this.assistNext = o; this.fly({ ...base, to: m, x1, y1, end: 'ok' }); return; }
-      const u = this.r();
-      if (u < .7) { let b = null, bd = 1e9; for (const e of this.act(1 - t)) { const k = clamp(((e.x - o.x) * (x1 - o.x) + (e.y - o.y) * (y1 - o.y)) / (ds * ds + .1), .25, 1); const d = hyp(e.x - (o.x + (x1 - o.x) * k), e.y - (o.y + (y1 - o.y) * k)); if (d < bd) { bd = d; b = [e, k]; } } const [e, k] = b; const ix = (e.x + o.x + (x1 - o.x) * k) / 2, iy = (e.y + o.y + (y1 - o.y) * k) / 2; this.fly({ ...base, by: e, x1: ix, y1: iy, dur: Math.max(.2, dur * k), end: 'int' }); }
+      const st = this.lx(1 - t, x1) < 62 && this.mom(1 - t, 'steal'), sure = !st && this.mom(t, 'passes'); if (sure) { sure.n--; if (sure.n <= 0) T.mo = T.mo.filter(z => z !== sure); }
+      if (!st && (sure || this.r() < p)) { T.st.passOk++; o.pk++; this.assistNext = o; this.fly({ ...base, to: m, x1, y1, end: 'ok' }); return; }
+      const u = st ? 0 : this.r();
+      if (u < .7) { let b = null, bd = 1e9; for (const e of this.act(1 - t)) { const k = clamp(((e.x - o.x) * (x1 - o.x) + (e.y - o.y) * (y1 - o.y)) / (ds * ds + .1), .25, 1); const d = hyp(e.x - (o.x + (x1 - o.x) * k), e.y - (o.y + (y1 - o.y) * k)); if (d < bd) { bd = d; b = [e, k]; } } const [e, k] = b; if (st) { this.fire(1 - t, st, e); this.fb = e; } const ix = (e.x + o.x + (x1 - o.x) * k) / 2, iy = (e.y + o.y + (y1 - o.y) * k) / 2; this.fly({ ...base, by: e, x1: ix, y1: iy, dur: Math.max(.2, dur * k), end: 'int' }); }
       else if (u < .88 && Math.min(y1, W - y1) < 22) { const s = y1 < W / 2 ? 0 : W; this.fly({ ...base, x1, y1: s, end: 'out' }); }
       else this.fly({ ...base, x1: x1 + (this.r() - .5) * 8, y1: clamp(y1 + (this.r() - .5) * 8, 1, W - 1), end: 'loose' });
     }
@@ -303,9 +371,9 @@
     cross(o, corner) {
       const t = o.team, men = (corner ? this.act(t).filter(m => m.role !== 'GK' && m !== o).sort((a, b) => this.s(b, 'hea') - this.s(a, 'hea')).slice(0, 5) : this.boxMen(t).filter(m => m !== o));
       if (!men.length) { o.think = .5; if (this.r() < .5) return; const [b] = this.near(1 - t, o.x, W / 2); return this.fly({ kind: 'pass', team: t, from: o, by: b, x1: b.x, y1: b.y, dur: .7, arc: 4, end: 'int' }); }
-      const m = men[Math.floor(this.r() * men.length)], lx = 95 + this.r() * 5, x1 = this.lx(t, lx), y1 = W / 2 + (this.r() - .5) * 11; this.teams[t].st.pass++;
-      const [e] = this.near(1 - t, x1, y1, true), gk = this.keeper(1 - t), p = clamp((corner ? .27 : .30) + (this.s(o, 'cro') - 72) / 170 + (this.s(m, 'hea') - this.s(e, 'def')) / 190 + (corner ? 0 : this.T(1 - t).cdef), .1, .58), r = this.r();
-      if (r < p) { this.teams[t].st.passOk++; this.assistNext = o; this.fly({ kind: 'pass', team: t, from: o, to: m, x1, y1, dur: .75, arc: 4.5, z1: 1.6, end: 'head' }); }
+      const hd = this.mom(t, 'head'), m = hd ? men.slice().sort((a, b) => this.s(b, 'hea') - this.s(a, 'hea'))[0] : men[Math.floor(this.r() * men.length)], lx = 95 + this.r() * 5, x1 = this.lx(t, lx), y1 = W / 2 + (this.r() - .5) * 11; this.teams[t].st.pass++;
+      const [e] = this.near(1 - t, x1, y1, true), gk = this.keeper(1 - t), p = clamp((corner ? .27 : .30) + (this.s(o, 'cro') - 72) / 170 + (this.s(m, 'hea') - this.s(e, 'def')) / 190 + (corner ? 0 : this.T(1 - t).cdef), .1, .58), r = hd ? 0 : this.r(); if (hd) this.fire(t, hd, m);
+      if (r < p) { this.teams[t].st.passOk++; this.assistNext = o; this.fly({ kind: 'pass', team: t, from: o, to: m, x1, y1, dur: .75, arc: 4.5, z1: 1.6, end: 'head', mul: hd ? .95 : .52 }); }
       else if (r < p + .2) this.fly({ kind: 'pass', team: t, from: o, by: gk, x1: this.lx(t, 101), y1, dur: .8, arc: 5, end: 'int', claim: true });
       else if (r < p + .34 && !corner) this.fly({ kind: 'pass', team: t, from: o, x1, y1: y1 + (o.y < W / 2 ? 1 : -1) * 3, by: e, dur: .7, arc: 3, end: 'corner' });
       else this.fly({ kind: 'pass', team: t, from: o, by: e, x1, y1, dur: .75, arc: 4.5, z1: 1, end: 'int' });
@@ -315,13 +383,14 @@
       if (f.kind === 'shot') return this.shotEnd(f);
       if (f.end === 'off') { this.teams[t].st.off++; this.ev('offside', t, f.to); const [o] = this.near(1 - t, b.x, b.y); return this.setDead('free', 1 - t, o, b.x, b.y, 1.2); }
       if (f.end === 'ok') { this.assist = this.assistNext; if (f.to.off) return; return this.give(f.to); }
-      if (f.end === 'head') { this.assist = this.assistNext; f.to.x += (b.x - f.to.x) * .8; f.to.y += (b.y - f.to.y) * .8; this.last = f.to; b.z = 1.6; return this.shoot(f.to, 'head', .52); }
+      if (f.end === 'head') { this.assist = this.assistNext; f.to.x += (b.x - f.to.x) * .8; f.to.y += (b.y - f.to.y) * .8; this.last = f.to; b.z = 1.6; return this.shoot(f.to, 'head', f.mul); }
+      if (f.end === 'thru') { const m = f.to; if (m.off) return; this.assist = f.from; m.x = b.x; m.y = b.y; this.ball.c = m; this.last = m; m.think = .4; m.safe = .5; this.teams[t].brk = 4; if (!this.auto && this.human(t)) { this.teams[t].duels--; return this.duel(m, 'one'); } return this.shoot(m, null, 2.6); }
       if (f.end === 'int') { if (f.by.off) return; f.by.tk++; if (f.claim) this.ev('claim', 1 - t, f.by); return this.give(f.by); }
       if (f.end === 'corner') { return this.corner(t, b.y); }
       if (f.end === 'out') { const [o] = this.near(1 - t, b.x, b.y, true); return this.setDead('throw', 1 - t, o, b.x, b.y, .9); }
     }
     corner(t, y) {
-      this.teams[t].st.corners++; const o = this.act(t).filter(m => m.role !== 'GK').sort((a, b) => this.s(b, 'cro') - this.s(a, 'cro'))[0], cx = this.lx(t, 104.6), cy = y < W / 2 ? .4 : W - .4, spots = new Map();
+      this.teams[t].st.corners++; const o = this.spOf(t, 'cor') || this.act(t).filter(m => m.role !== 'GK').sort((a, b) => this.s(b, 'cro') - this.s(a, 'cro'))[0], cx = this.lx(t, 104.6), cy = y < W / 2 ? .4 : W - .4, spots = new Map();
       const att = this.act(t).filter(m => m.role !== 'GK' && m !== o).sort((a, b) => this.s(b, 'hea') - this.s(a, 'hea')); att.slice(0, 5).forEach((m, i) => spots.set(m, [this.lx(t, 92 + this.r() * 7), W / 2 + (i - 2) * 3.6]));
       const df = this.act(1 - t).filter(m => m.role !== 'GK').sort((a, b) => this.s(b, 'def') - this.s(a, 'def')); df.slice(0, 8).forEach((m, i) => spots.set(m, [this.lx(t, 95 + (i % 3) * 3), W / 2 + (i - 3.5) * 2.7]));
       this.ev('corner', t, o); this.setDead('corner', t, o, cx, cy, 2, { spots });
@@ -331,6 +400,7 @@
       if (f.res === 'goal') return this.goal(t, o, f.assist);
       if (f.res === 'save') { gk.sv++; const r = this.r(); if (r < .42) return this.give(gk); if (r < .84) return this.corner(t, b.y); return this.rebound(t, .7); }
       if (f.res === 'post') return this.rebound(t, .5);
+      if (f.clr) { f.clr.x = f.x1; f.clr.y = clamp(f.y1, 1, W - 1); f.clr.tk++; if (this.r() < .4) return this.corner(t, b.y); return this.give(f.clr); }
       if (f.res === 'block') { if (this.lx(t, f.x0) > 86 && this.r() < .05) { this.var = { t, o, kind: 'pen', left: 5.5, ok: this.r() < .55, m: this.r() }; this.ev('var', t, o, { kind: 'pen' }); return; } const r = this.r(); if (r < .5) return this.corner(t, b.y); if (r < .84) { const [e] = this.near(1 - t, b.x, b.y, true); return this.give(e); } return this.rebound(t, .4); }
       return this.setDead('goalkick', 1 - t, gk, this.lx(t, 100), W / 2, 1.3);
     }
@@ -342,6 +412,7 @@
       for (const e of this.teams[1 - t].pl) {
         if (e.off || e.stun || e.cd > 0 || e.role === 'GK' || hyp(e.x - o.x, e.y - o.y) > 2.1) continue; const tc = this.T(1 - t);
         if (this.r() > dt * 1.75 * (tc.n > 1 ? 1.12 : 1) * e.R.tk) continue; e.cd = .9;
+        if (o.solo > 0) { e.stun = 1; this.ev('beat', t, o, { from: e }); return; }
         const D = this.s(e, 'def') * .7 + this.s(e, 'phy') * .3, A = this.s(o, 'dri') * .65 + this.s(o, 'phy') * .2 + this.s(o, 'pac') * .15; const win = clamp(.4 + (D - A) / 85 + tc.tk + this.teams[1 - t].fm.tk, .12, .74), foul = tc.foul * e.R.foul * this.teams[1 - t].fm.foul * clamp(.105 + (e.p.agg - 65) / 480 + (e.e < 45 ? .035 : 0) + (tc.n > 1 ? .02 : 0), .04, .24), r = this.r();
         if (r < foul) return this.foul(e, o); if (r < foul + win) { e.tk++; this.ev('tackle', e.team, e, { from: o }); if (this.r() < .16 && Math.min(o.y, W - o.y) < 9) { const s = o.y < W / 2 ? 0 : W; const [q] = this.near(t, o.x, s, true); return this.setDead('throw', t, q, o.x, s, .8); } o.stun = .5; return this.give(e); }
         e.stun = .75; this.ev('beat', t, o, { from: e }); return;
@@ -358,18 +429,33 @@
       if (this.r() < .019 + (100 - o.e) / 3500 && !o.off) this.injure(o);
       const taker = o.off ? this.near(t, o.x, o.y, true)[0] : o;
       if (box) return this.startPen(t);
-      const d = hyp(L - lx, o.y - W / 2); if (d < 29 && this.r() < .72) { const fk = this.act(t).filter(m => m.role !== 'GK').sort((a, b) => this.s(b, 'fka') - this.s(a, 'fka'))[0]; const gx = t ? 0 : L, spots = new Map(), wall = this.act(1 - t).filter(m => m.role !== 'GK').slice(0, 4), wd = hyp(gx - o.x, W / 2 - o.y) || 1, ca = (gx - o.x) / wd, sa = (W / 2 - o.y) / wd; wall.forEach((m, i) => spots.set(m, [o.x + ca * 9 - sa * (i - 1.5) * 1.6, o.y + sa * 9 + ca * (i - 1.5) * 1.6])); this.ev('fk', t, fk); return this.setDead('fk', t, fk, o.x, o.y, 2.2, { spots }); }
+      const d = hyp(L - lx, o.y - W / 2); if (d < 29 && this.r() < .72) return this.freeKick(t, o);
       this.setDead('free', t, taker, o.x, o.y, card ? 2 : 1.1);
     }
-    injure(o) { this.teams[o.team].st.inj++; o.off = true; o.why = 'inj'; this.ev('injury', o.team, o); if (o.role === 'GK') this.fixGk(o.team); }
+    freeKick(t, o, sure) {
+      const fk = this.spOf(t, 'fk') || this.act(t).filter(m => m.role !== 'GK').sort((a, b) => this.s(b, 'fka') - this.s(a, 'fka'))[0], gx = t ? 0 : L, spots = new Map(), wall = this.act(1 - t).filter(m => m.role !== 'GK').slice(0, 4), wd = hyp(gx - o.x, W / 2 - o.y) || 1, ca = (gx - o.x) / wd, sa = (W / 2 - o.y) / wd; wall.forEach((m, i) => spots.set(m, [o.x + ca * 9 - sa * (i - 1.5) * 1.6, o.y + sa * 9 + ca * (i - 1.5) * 1.6])); this.ev('fk', t, fk); return this.setDead('fk', t, fk, o.x, o.y, 2.2, { spots, sure });
+    }
+    injure(o) { this.teams[o.team].st.inj++; o.off = true; o.why = 'inj'; this.ev('injury', o.team, o); if (!this.canFix(o)) { if (o.role === 'GK') this.fixGk(o.team); } else if (this.auto) this.sub(o.team, o, this.bestIn(o)); else this.inj = { t: o.team, o, left: INJ, age: 0, out: null, botIn: HURT + 1.2 + this.r() * 1.8 }; }
+    // ---------- Травма: игра стоит, пока тренер не сделает замену, но не дольше минуты ----------
+    canFix(o) { const T = this.teams[o.team]; return T.pl.includes(o) && T.subs < this.maxSubs(T.i) && T.bench.some(q => !q.off); }
+    bestIn(o) { const g = q => (q.p.pos === 'GK') === (o.role === 'GK') ? 1000 : 0; return this.teams[o.team].bench.filter(q => !q.off).sort((a, b) => g(b) - g(a) || b.p.ovr * fit(b.p, o.role) - a.p.ovr * fit(a.p, o.role))[0]; }
+    // тренер закончил с заменами и схемой: играем дальше
+    injGo(t) { const q = this.inj; if (q && q.t === t && q.out == null && q.age >= HURT) q.go = true; }
+    injStep(dt) {
+      const q = this.inj, T = this.teams[q.t];
+      if (q.out != null) { if ((q.out -= dt) <= 0) { this.inj = null; if (q.o.role === 'GK' && T.pl.includes(q.o)) this.fixGk(q.t); } return; }
+      q.age += dt; if (q.age > HURT) q.left -= dt; if (T.bot ? q.age < q.botIn : !q.go && q.left > 0) return; q.out = T.bot ? 1.4 : .8;
+      if (this.canFix(q.o)) { this.sub(q.t, q.o, this.bestIn(q.o)); if (!T.bot && !q.go) this.events[this.events.length - 1].late = true; }
+    }
     fixGk(t) { const T = this.teams[t], b = T.bench.find(q => q.p.pos === 'GK'); if (b && T.subs < this.maxSubs(t)) { const out = T.pl.find(q => q.off && q.role === 'GK'); if (out && out.why === 'inj') return this.sub(t, out, b); const vic = this.act(t).filter(q => q.role !== 'GK').sort((a, c) => a.p.ovr - c.p.ovr)[0]; if (vic) { this.sub(t, vic, b); this.put(b, 0, FORMATIONS[T.formation]); return; } } const w = this.act(t).sort((a, c) => a.p.ovr - c.p.ovr)[0]; if (w) this.put(w, 0, FORMATIONS[T.formation]); }
 
     // ---------- Пенальти ----------
     startPen(t, so) {
-      this.ball.c = null; this.ball.fly = null; this.dead = null; const list = this.act(t).filter(o => o.role !== 'GK').sort((a, b) => this.s(b, 'pen') - this.s(a, 'pen')); let taker = list[0];
-      if (so) { const all = this.act(t).slice().sort((a, b) => this.s(b, 'pen') - this.s(a, 'pen')); taker = all[so.k % all.length]; }
+      this.ball.c = null; this.ball.fly = null; this.dead = null; const list = this.act(t).filter(o => o.role !== 'GK').sort((a, b) => this.pk(b) - this.pk(a)); let taker = this.spOf(t, 'pen') || list[0];
+      if (so) { const all = this.soList(t); taker = all[so.k % all.length]; }
       this.pen = { t, taker, list, gk: this.keeper(1 - t), dir: null, dive: null, left: 7, so: !!so, done: 0 }; this.ball.x = t ? 11 : L - 11; this.ball.y = W / 2; this.ball.z = 0; this.ev('pen', t, taker, { so: !!so });
     }
+    pk(o) { return this.noSo ? this.s(o, 'pen') : this.s(o, 'pen') * .75 + this.s(o, 'com') * .25; }
     penTaker(o) { if (this.pen && !this.pen.dir && !this.pen.so && o.team === this.pen.t && !o.off && !this.pen.kind) this.pen.taker = o; }
     penShoot(d) { if (this.pen && !this.pen.dir) this.pen.dir = d; }
     penDive(d) { if (this.pen && !this.pen.dive) this.pen.dive = d; }
@@ -380,14 +466,19 @@
       if (p.res) { p.done -= dt; const k = clamp(1 - (p.done - 1.9) / .4, 0, 1), sx = p.t ? -1 : 1, off = { L: -2.7, C: 0, R: 2.7 }; const gy = W / 2 + off[p.dir] * sx * (p.res === 'wide' ? 1.9 : 1); const x0 = p.kind ? p.x : p.t ? 11 : L - 11, y0 = p.kind ? p.y : W / 2; this.ball.x = x0 + ((p.t ? -1 : L + 1) - x0) * k * (p.res === 'save' ? .9 : 1); this.ball.y = y0 + (gy - y0) * k; this.ball.z = k; p.gk.y = W / 2 + off[p.dive] * sx * k; if (p.done <= 0) this.penEnd(); return; }
       if (p.left <= 0 || this.teams[p.t].bot && p.left < hw || this.auto) { if (!p.dir && (p.left <= 0 || this.teams[p.t].bot || this.auto)) p.dir = any(); }
       if (p.left <= 0 || this.teams[1 - p.t].bot && p.left < hw || this.auto) { if (!p.dive && (p.left <= 0 || this.teams[1 - p.t].bot || this.auto)) p.dive = any(); }
-      if (p.dir && p.dive) { const same = p.dir === p.dive, c = this.penChance(p.taker, p.gk, same, p.kind); p.res = this.r() < c ? 'goal' : same ? 'save' : 'wide'; p.done = 2.3; }
+      if (p.dir && p.dive) { const same = p.dir === p.dive, c = this.penChance(p.taker, p.gk, same, p.kind) * (p.sure ? 1.5 : 1); p.res = this.r() < c ? 'goal' : same ? 'save' : 'wide'; const sv = p.kind && p.res === 'goal' && this.mom(1 - p.t, 'save'); if (sv) { p.res = 'save'; p.dive = p.dir; this.fire(1 - p.t, sv, p.gk); } p.done = 2.3; }
     }
     penEnd() {
       const p = this.pen, t = p.t; this.pen = null; if (p.so) { this.ev(p.res === 'goal' ? 'sogoal' : 'somiss', t, p.taker, { res: p.res, gk: p.gk }); this.soNext(t, p.res === 'goal'); return; }
       const T = this.teams[t]; T.st.shots++; T.st.xg += p.kind === 'one' ? .45 : p.kind ? .09 : .77; p.taker.sh++; if (p.res !== 'wide') T.st.on++;
       if (p.res === 'goal') this.goal(t, p.taker, p.assist || null, true); else { this.ev('penmiss', t, p.taker, { res: p.res, gk: p.gk, kind: p.kind }); if (p.res === 'save') { p.gk.sv++; this.corner(t, W / 2 + 5); } else this.setDead('goalkick', 1 - t, p.gk, this.lx(t, 100), W / 2, 1.2); }
     }
-    startShootout() { this.phase = 'pens'; this.pens = { g: [0, 0], n: [0, 0], log: [[], []], first: this.r() < .5 ? 0 : 1 }; this.ev('shootout', -1); this.startPen(this.pens.first, { k: 0 }); }
+    startShootout() { this.phase = 'pens'; this.pens = { g: [0, 0], n: [0, 0], log: [[], []], first: this.r() < .5 ? 0 : 1 }; this.ev('shootout', -1); if (this.auto || this.noSo) return this.startPen(this.pens.first, { k: 0 }); this.ball.c = null; this.ball.fly = null; this.dead = null; for (const T of this.teams) for (const o of T.pl) o.vx = o.vy = 0; this.soPick = { left: SOT, age: 0, ok: [false, false] }; }
+    // очередь на серию: сначала как расставил тренер, остальные по навыку
+    soList(t) { const T = this.teams[t], l = this.act(t).slice().sort((a, b) => this.pk(b) - this.pk(a)), q = (T.so || []).map(id => l.find(o => o.p.id === id)).filter(Boolean); return [...q, ...l.filter(o => !q.includes(o))]; }
+    soOrder(t, ids) { if (this.soPick && !this.soPick.ok[t] && Array.isArray(ids)) this.teams[t].so = [...new Set(ids.map(Number))].slice(0, 11); }
+    soGo(t) { if (this.soPick) this.soPick.ok[t] = true; }
+    soStep(dt) { const q = this.soPick; q.age += dt; q.left -= dt; if (q.left > 0 && !this.teams.every((T, i) => q.ok[i] || T.bot && q.age > 2.5)) return; this.soPick = null; this.startPen(this.pens.first, { k: 0 }); }
     soNext(t, ok) {
       const P = this.pens; P.n[t]++; P.log[t].push(ok); if (ok) P.g[t]++; const left = i => Math.max(0, 5 - P.n[i]);
       const dec = (P.n[0] <= 5 && P.n[1] <= 5) ? (P.g[0] > P.g[1] + left(1) || P.g[1] > P.g[0] + left(0)) : P.n[0] === P.n[1] && P.g[0] !== P.g[1];
@@ -408,20 +499,20 @@
     // ---------- Главный шаг ----------
     step() {
       const dt = DT; if (this.over || this.waitHalf) return; this.real += dt; const b = this.ball;
-      if (this.pick) return this.pickStep(dt); if (this.pen) return this.penStep(dt); if (this.var) return this.varStep(dt);
+      if (this.inj) return this.injStep(dt); if (this.pick) return this.pickStep(dt); if (this.soPick) return this.soStep(dt); if (this.pen) return this.penStep(dt); if (this.var) return this.varStep(dt);
       if (this.clockHold > 0) { this.clockHold -= dt; const c = this.cele; if (c && c.o) { const cx = c.t ? 8 : L - 8, cy = c.o.y < W / 2 ? 6 : W - 6; for (const o of this.act(c.t)) { if (o.role === 'GK') continue; const a = o.slot * .9, tx = o === c.o ? cx : cx + DM.cos(a) * 4, ty = o === c.o ? cy : cy + DM.sin(a) * 4; const dx = tx - o.x, dy = ty - o.y, d = hyp(dx, dy) || 1, v = Math.min(11, d * 3); o.vx = dx / d * v; o.vy = dy / d * v; o.x = clamp(o.x + o.vx * dt, 1, L - 1); o.y = clamp(o.y + o.vy * dt, 1, W - 1); } } if (this.clockHold <= 0) { this.clockHold = 0; this.cele = null; if (this.score[0] + this.score[1]) this.kickoff(this.nextKick, true); } return; }
       this.t += dt; this.play += dt; const len = this.phase === 'extra' ? EXTRA : HALF;
       // раздаём в спокойный момент: не во время удара, стандарта или атаки и не под самый свисток
       if (this.play >= this.nextDeal && this.t > 1 && len - this.t > 5) { const hot = b.fly && b.fly.kind === 'shot' || this.dead && this.dead.kind !== 'throw' && this.dead.kind !== 'goalkick' || b.c && this.lx(b.c.team, b.c.x) > 72; if (!hot || this.play > this.nextDeal + 5 && !(b.fly && b.fly.kind === 'shot')) return this.deal(); }
       const pt = b.c ? b.c.team : b.fly ? b.fly.team : -1; if (pt >= 0) this.teams[pt].st.poss += dt;
-      for (const T of this.teams) { if (T.lock > 0) T.lock -= dt; if (T.fx.length) { let z = 0; for (const x of T.fx) if ((x.left -= dt) <= 0) z = 1; if (z) { T.fx = T.fx.filter(x => x.left > 0); this.refx(T); } } for (const o of T.pl) if (o.star > 0) o.star -= dt; if (T.brk > 0) T.brk -= dt; if (T.lost > 0) T.lost -= dt; if (T.bot) { T.tacticCd -= dt; if (T.tacticCd <= 0) this.bot(T); } }
+      for (const T of this.teams) { if (T.lock > 0) T.lock -= dt; this.fxTick(T, dt); for (const o of T.pl) if (o.star > 0) o.star -= dt; if (T.brk > 0) T.brk -= dt; if (T.lost > 0) T.lost -= dt; if (T.bot) { T.tacticCd -= dt; if (T.tacticCd <= 0) this.bot(T); } }
       if (this.r() < dt * .00055) { const all = [...this.act(0), ...this.act(1)].filter(o => o.role !== 'GK' && o !== b.c && !(b.fly && (b.fly.to === o || b.fly.by === o)) && !(this.dead && this.dead.o === o)); const o = all[Math.floor(this.r() * all.length)]; if (o) this.injure(o); }
       this.move(dt);
       if (this.dead) {
-        const d = this.dead; d.left -= dt; if (d.o.off) d.o = this.near(d.t, d.x, d.y, d.kind !== 'goalkick')[0]; if (d.left <= 0) { const o = d.o; o.x = clamp(d.x, .3, L - .3); o.y = clamp(d.y, .3, W - .3); this.dead = null; b.x = d.x; b.y = d.y; this.assist = null; this.last = o; if (d.kind === 'corner') this.cross(o, true); else if (d.kind === 'fk') { if (T2(this, d.t)) this.duel(o, 'fk'); else this.shoot(o, 'fk'); } else { this.give(o); o.safe = .8; o.think = .15; this.teams[d.t].brk = 0; } }
+        const d = this.dead; d.left -= dt; if (d.o.off) d.o = this.near(d.t, d.x, d.y, d.kind !== 'goalkick')[0]; if (d.left <= 0) { const o = d.o; o.x = clamp(d.x, .3, L - .3); o.y = clamp(d.y, .3, W - .3); this.dead = null; b.x = d.x; b.y = d.y; this.assist = null; this.last = o; if (d.kind === 'corner') this.cross(o, true); else if (d.kind === 'fk') { if (d.sure && !this.auto && this.human(d.t)) { this.teams[d.t].duels--; this.duel(o, 'fk'); this.pen.sure = true; } else if (T2(this, d.t)) this.duel(o, 'fk'); else this.shoot(o, 'fk', d.sure ? 2.6 : 1); } else { this.give(o); o.safe = .8; o.think = .15; this.teams[d.t].brk = 0; } }
       } else if (b.fly) {
         const f = b.fly; f.t += dt; const k = Math.min(1, f.t / f.dur); b.x = f.x0 + (f.x1 - f.x0) * k; b.y = f.y0 + (f.y1 - f.y0) * k; b.z = f.z0 + (f.z1 - f.z0) * k + f.arc * 4 * k * (1 - k);
-        if (f.kind === 'shot' && f.res !== 'block') { const g = f.gk, ty = f.res === 'save' ? f.y1 : W / 2 + f.side * 2; g.y += (ty - g.y) * Math.min(1, dt * (f.res === 'save' ? 11 : 4)); } if (k >= 1) this.arrive(f);
+        if (f.kind === 'shot' && f.res !== 'block') { const g = f.gk, ty = f.res === 'save' ? f.y1 : W / 2 + f.side * 2; g.y += (ty - g.y) * Math.min(1, dt * (f.res === 'save' ? 11 : 4)); } if (f.clr) { const z = f.clr, a = Math.min(1, dt * 14); z.x += (f.x1 - z.x) * a; z.y += (f.y1 - z.y) * a; } if (k >= 1) this.arrive(f);
       } else if (b.c) { const o = b.c; if (o.off) { b.c = null; } else { const v = hyp(o.vx, o.vy) || 1; b.x = o.x + o.vx / v * .9; b.y = o.y + o.vy / v * .9; if (o.safe > 0) o.safe -= dt; this.tackle(dt); if (b.c === o) { o.think -= dt; if (o.think <= 0) this.decide(o); } } }
       else { const [a, da] = this.near(0, b.x, b.y), [c, dc] = this.near(1, b.x, b.y); if (Math.min(da, dc) < 1.6) this.give(da < dc ? a : c); }
       if (this.act(0).length < 7 || this.act(1).length < 7) return this.finish(this.act(0).length < 7 ? 1 : 0);
@@ -443,6 +534,6 @@
     // прогон без графики
     run() { this.auto = true; let n = 0; while (!this.over && n++ < 40000) { if (this.waitHalf) this.resume(); this.step(); } return this; }
   }
-  const api = { Match, FORMATIONS, fit, rng, L, W, DT, HALF, EXTRA };
+  const api = { Match, FORMATIONS, fit, rng, L, W, DT, HALF, EXTRA, INJ, HURT };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Engine = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
