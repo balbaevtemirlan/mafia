@@ -200,6 +200,7 @@ buzz 1:Franck Ribéry`;
   function learn(pool) { dist = {}; for (const p of pool) if (L[p.name] && L[p.name].s || p.ovr >= 79) (dist[p.nation] = dist[p.nation] || []).push((L[p.name] || {}).s || 2); }
   const cache = new Map();
   function look(p) {
+    if (p.look) return p.look;
     if (cache.has(p.id)) return cache.get(p.id); let q = Math.imul(p.pid || p.id, 2654435761) >>> 0; q = (q ^ q >>> 13) >>> 0; const at = (n, k) => (q >>> k) % n, k = p.gold && L['*' + p.name] || p.era && !p.gold && L[p.era + ':' + p.name] || L[p.name] || {}, d = dist && dist[p.nation]; const s = k.s || (p.ovr >= 79 ? 2 : d && d.length ? d[at(d.length, 3)] : 2), t = s <= 2 ? BY.a : s <= 3 ? BY.b : BY.c;
     const o = { s, h: k.h || t[at(t.length, 5)], b: k.b != null ? k.b : [0, 1, 0, 1, 2, 0, 1, 3][at(8, 9)], x: k.x || '', c: k.c || (s >= 4 ? 'k' : s === 3 ? ['k', 'd'][at(2, 12)] : s === 1 ? ['b', 'l', 'd', 'b'][at(4, 12)] : ['d', 'd', 'b', 'k'][at(4, 12)]), f: at(3, 15), e: s <= 2 && at(3, 18) === 0 ? 1 : 0 };
     Object.assign(o, own[p.pid || p.id] || {}); cache.set(p.id, o); return o;

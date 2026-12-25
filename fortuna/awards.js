@@ -1,7 +1,7 @@
-// Церемония после партии: восемь номинаций, сначала номинанты, потом победитель выходит на сцену с наградой
+// Церемония после партии: девять номинаций, сначала номинанты, потом победитель выходит на сцену с наградой
 (function (root) {
   const $ = i => document.getElementById(i), { esc, face, POS } = UI, GOLD = '#ffcf3f', calm = matchMedia('(prefers-reduced-motion:reduce)').matches, NOM = 3.4, WIN = 6.2;
-  const w = () => App.w, me = () => App.me, K = i => App.kit(i), rnd = (a, b) => a + Math.random() * (b - a), cl = v => Math.max(0, Math.min(1, v)), ease = t => 1 - Math.pow(1 - t, 3);
+  const Z = z => z.p.coach ? z.p.kit : App.kit(z.i), w = () => App.w, me = () => App.me, K = i => App.kit(i), rnd = (a, b) => a + Math.random() * (b - a), cl = v => Math.max(0, Math.min(1, v)), ease = t => 1 - Math.pow(1 - t, 3);
   const pl = (n, a, b, c) => { const x = n % 10, y = n % 100; return `${n} ${x === 1 && y !== 11 ? a : x > 1 && x < 5 && (y < 12 || y > 14) ? b : c}`; }, G = n => pl(n, 'гол', 'гола', 'голов'), A = n => pl(n, 'передача', 'передачи', 'передач'), M = n => pl(n, 'матч', 'матча', 'матчей'), R = z => 'оценка ' + z.avg.toFixed(1).replace('.', ',');
   const duo = z => [z.g && G(z.g), z.a && A(z.a)].filter(Boolean).join(', ');
   // n — название, s — чем взял, t — короткая подпись под номинантами, c — цвет света
@@ -13,6 +13,7 @@
     glove: { n: 'Золотая перчатка', d: 'Лучший вратарь турнира', c: '#b9ff52', s: z => [R(z), pl(z.sv, 'сейв', 'сейва', 'сейвов'), z.cs ? pl(z.cs, 'матч без пропущенных', 'матча без пропущенных', 'матчей без пропущенных') : `пропустил ${z.ga}`] },
     assist: { n: 'Ассистент турнира', d: 'Отдаёт так, что остаётся только забить', c: '#b07bff', s: z => [A(z.a), z.g && G(z.g), M(z.m)] },
     boot: { n: 'Золотая бутса', d: 'Лучший бомбардир турнира', c: '#ff9d2f', s: z => [G(z.g), z.a && A(z.a), M(z.m)] },
+    coach: { n: 'Тренер турнира', d: 'Довёл команду до титула', c: '#23f0dc', s: z => [`${pl(z.won, 'победа', 'победы', 'побед')}, ${pl(z.lost, 'поражение', 'поражения', 'поражений')}`, `мячи ${z.gf}:${z.ga}`, Tactics.STYLES[z.p.style].n] },
     mvp: { n: 'Игрок турнира', d: 'Главная награда вечера', c: '#ffcf3f', s: z => [duo(z) || (z.sv ? pl(z.sv, 'сейв', 'сейва', 'сейвов') : pl(z.tk, 'отбор', 'отбора', 'отборов')), R(z), M(z.m)] },
   };
   // награды: всё на золотой подставке, рисунок свой
@@ -24,6 +25,7 @@
     find: '<path d="m60 12 11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3z" fill="url(#ag)" stroke="#4a2c02" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 32v26M49 45l11 13 11-13" fill="none" stroke="#fff3b8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 60 47)"/>',
     buy: '<ellipse cx="60" cy="82" rx="30" ry="10" fill="url(#agd)" stroke="#4a2c02" stroke-width="2.5"/><ellipse cx="60" cy="72" rx="30" ry="10" fill="url(#ag)" stroke="#4a2c02" stroke-width="2.5"/><circle cx="60" cy="40" r="26" fill="url(#ag)" stroke="#4a2c02" stroke-width="2.5"/><circle cx="60" cy="40" r="19" fill="none" stroke="#4a2c02" stroke-width="2"/><path d="m60 27 4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z" fill="#4a2c02"/>',
     rough: '<rect x="30" y="26" width="34" height="52" rx="5" fill="#ffd23c" stroke="#4a2c02" stroke-width="2.5" transform="rotate(-14 47 52)"/><rect x="56" y="24" width="34" height="54" rx="5" fill="#ff2e4a" stroke="#4a0212" stroke-width="2.5" transform="rotate(12 73 51)"/><path d="m63 26 5 8" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>',
+    coach: '<rect x="26" y="20" width="68" height="58" rx="7" fill="url(#ag)" stroke="#4a2c02" stroke-width="2.5"/><rect x="48" y="13" width="24" height="13" rx="4" fill="url(#agd)" stroke="#4a2c02" stroke-width="2.5"/><circle cx="42" cy="62" r="6" fill="none" stroke="#4a2c02" stroke-width="3"/><path d="m72 38 10 10m0-10L72 48M50 57c10-3 10-15 20-13m-34-6 8 8m0-8-8 8" fill="none" stroke="#4a2c02" stroke-width="3" stroke-linecap="round"/><path d="M55 78h10v16H55z" fill="url(#agd)" stroke="#4a2c02" stroke-width="2"/>',
     mvp: '<path d="M36 18h48v24c0 18-10 30-24 32-14-2-24-14-24-32z" fill="url(#ag)" stroke="#4a2c02" stroke-width="2.5"/><path d="M36 26H22c0 18 6 26 17 28M84 26h14c0 18-6 26-17 28" fill="none" stroke="url(#ag)" stroke-width="6"/><path d="M53 74h14v20H53z" fill="url(#agd)" stroke="#4a2c02" stroke-width="2.5"/><path d="m60 26 5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#4a2c02"/>',
   };
   const art = id => `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".4" stop-color="#ffd75e"/><stop offset="1" stop-color="#b87a10"/></linearGradient><linearGradient id="agd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a12"/><stop offset="1" stop-color="#6b4204"/></linearGradient></defs>${ART[id]}${base}</svg>`;
@@ -38,13 +40,13 @@
   function next() {
     k++; if (k >= L.length) return finish(); t = 0; won = false; fig = null; tk = 0; const q = L[k], I = KIND[q.id], n = nominees(q); FX.tint(I.c); cv.closest('.awh').style.setProperty('--c', I.c);
     $('awp').innerHTML = ''; $('awt').innerHTML = `<small>Номинация ${k + 1} из ${L.length}</small><h2>${I.n}</h2><p>${I.d}</p><div class="awi">${art(q.id)}</div>`; $('awt').className = 'in';
-    $('awn').innerHTML = `<b>Номинанты</b><div>${n.map((z, i) => `<div class="nm1" style="--i:${i};--k:${K(z.i).a}">${face(z.p, K(z.i), 200)}<b>${esc(z.p.short)}</b><span>${esc(App.nm(z.i))}</span><small>${esc(I.s(z).filter(Boolean)[0])}</small></div>`).join('')}</div>`; $('awn').hidden = false; Sound.whoosh();
+    $('awn').innerHTML = `<b>Номинанты</b><div>${n.map((z, i) => `<div class="nm1" style="--i:${i};--k:${K(z.i).a}">${face(z.p, Z(z), 200)}<b>${esc(z.p.short)}</b><span>${esc(App.nm(z.i))}</span><small>${esc(I.s(z).filter(Boolean)[0])}</small></div>`).join('')}</div>`; $('awn').hidden = false; Sound.whoosh();
   }
   // порядок номинантов не должен выдавать победителя
   const nominees = q => q.l.slice().sort((a, b) => a.p.short.localeCompare(b.p.short));
   function reveal() {
     won = true; t = NOM; const q = L[k], z = q.l[0], I = KIND[q.id], mine = z.i === me(), big = q.id === 'mvp' || q.id === 'boot'; $('awn').hidden = true; $('awt').className = 'win';
-    $('awp').innerHTML = `<div class="hit"><b>${esc(z.p.name)}</b><span class="awo"><i class="ks">${Kits.svg(K(z.i))}</i>${mine ? 'Твой игрок!' : esc(App.nm(z.i))}${z.p.tag ? `<u>${z.p.tag}</u>` : ''}</span><div class="aws">${I.s(z).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`;
+    $('awp').innerHTML = `<div class="hit"><b>${esc(z.p.name)}</b><span class="awo"><i class="ks">${Kits.svg(K(z.i))}</i>${mine ? (z.p.coach ? 'Твой тренер!' : 'Твой игрок!') : esc(App.nm(z.i))}${z.p.tag ? `<u>${z.p.tag}</u>` : ''}</span><div class="aws">${I.s(z).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`;
     const b = cv.getBoundingClientRect(), x = b.left + wd / 2, y = b.top + floor() - FH() * .6; FX.flash('#ffffff', .6, .45); FX.ring(x, y, I.c, 420, 1); FX.burst(x, y, I.c, big ? 200 : 110, 800); FX.burst(x, y, GOLD, 80, 620); FX.rays(x, y, I.c, big ? 5 : 3); FX.rain([K(z.i).a, K(z.i).b, GOLD, '#ffffff'], mine ? 260 : big ? 200 : 110); Sound.kick(.8); if (q.id === 'rough') { Sound.whistle(2); Sound.ooh(); } else if (big) Sound.fanfare(); else Sound.goal(mine); if (big) Tune.drop(true);
   }
   const floor = () => hg * (hg > wd ? .71 : .73), FH = () => Math.min(hg * (hg > wd ? .4 : .45), wd * .62);
@@ -60,7 +62,7 @@
     return o;
   }
   function lamp(x, tx, ty, cc, a, r) { const g = c.createLinearGradient(x, 0, tx, ty); g.addColorStop(0, cc + Math.round(cl(a) * 255).toString(16).padStart(2, '0')); g.addColorStop(1, cc + '00'); c.fillStyle = g; c.beginPath(); c.moveTo(x - 4, 0); c.lineTo(x + 4, 0); c.lineTo(tx + r, ty); c.lineTo(tx - r, ty); c.fill(); }
-  function make(z) { const H = FH(), W = H * 1.3, o = document.createElement('canvas'); o.width = W * dpr; o.height = H * 1.45 * dpr; const x = o.getContext('2d'); x.scale(dpr, dpr); Figure.man(x, z.p, K(z.i), W / 2, H * 1.4, H, 0, { l: [-1.35, 0], r: [1.35, 0], L: [-3, -6.3], R: [3, -6.3], dir: 1 }); return { o, H, W }; }
+  function make(z) { const H = FH(), W = H * 1.3, o = document.createElement('canvas'); o.width = W * dpr; o.height = H * 1.45 * dpr; const x = o.getContext('2d'); x.scale(dpr, dpr); Figure.man(x, z.p, Z(z), W / 2, H * 1.4, H, 0, { l: [-1.35, 0], r: [1.35, 0], L: [-3, -6.3], R: [3, -6.3], dir: 1 }); return { o, H, W }; }
   function draw(dt) {
     if (!on) return; if (!cv.isConnected) return; T += dt; t += dt; size(); const q = L[k], I = KIND[q.id], F = floor(), cx = wd / 2;
     if (!won) { const n = Math.floor(ease(cl(t / NOM)) * 6 + cl((t - NOM * .55) / (NOM * .45)) * 16); if (n !== tk) { tk = n; Sound.tick(); } if (t >= NOM) reveal(); } else if (t > NOM + WIN + (k === L.length - 1 ? 2 : 0)) return next();
@@ -77,6 +79,6 @@
   }
   function click(d) { if ('awskip' in d) { finish(); return true; } if ('awnext' in d) { if (on) won ? next() : reveal(); return true; } if ('awagain' in d) { open(done); return true; } return false; }
   // список наград на экране итогов
-  function recap() { return L && L.length ? `<div class="awr"><h3>Награды турнира</h3><div>${L.slice().reverse().map(q => { const z = q.l[0], I = KIND[q.id]; return `<div class="${z.i === me() ? 'me' : ''}">${art(q.id)}<span><small>${I.n}</small><b>${esc(z.p.short)}</b><u>${esc(App.nm(z.i))}, ${esc(I.s(z).filter(Boolean)[0])}</u></span>${face(z.p, K(z.i), 100)}</div>`; }).join('')}</div><button data-awagain>Показать церемонию ещё раз</button></div>` : ''; }
+  function recap() { return L && L.length ? `<div class="awr"><h3>Награды турнира</h3><div>${L.slice().reverse().map(q => { const z = q.l[0], I = KIND[q.id]; return `<div class="${z.i === me() ? 'me' : ''}">${art(q.id)}<span><small>${I.n}</small><b>${esc(z.p.short)}</b><u>${esc(App.nm(z.i))}, ${esc(I.s(z).filter(Boolean)[0])}</u></span>${face(z.p, Z(z), 100)}</div>`; }).join('')}</div><button data-awagain>Показать церемонию ещё раз</button></div>` : ''; }
   root.Awards = { open, draw, click, recap, reset, get on() { return on; } };
 })(window);

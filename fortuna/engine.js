@@ -4,7 +4,7 @@
 (function (root) {
   const TX = typeof module !== 'undefined' && module.exports ? require('./tactics.js') : root.Tactics;
   const DM = typeof module !== 'undefined' && module.exports ? require('./dm.js') : root.DM;
-  const DK = typeof module !== 'undefined' && module.exports ? require('./deck.js') : root.Deck;
+  const DK = typeof module !== 'undefined' && module.exports ? require('./deck.js') : root.Deck, CO = typeof module !== 'undefined' && module.exports ? require('./coaches.js') : root.Coaches;
   const L = 105, W = 68, DT = 1 / 20;
   const SOT = 40, INJ = 60, HURT = 2.4; // минута на замену травмированного, до неё — сама травма
   const HALF = 120, EXTRA = 60;
@@ -86,12 +86,12 @@
       this.L = L; this.W = W; this.added = 0; this.waitHalf = false; this.over = false; this.clockHold = 0; this.play = 0; this.nextDeal = DK.EACH; this.pick = null;
       this.teams = teams.map((d, i) => {
         const f = FORMATIONS[d.formation];
-        const T = { i, name: d.name, bot: !!d.bot, formation: d.formation, plan: d.plan || TX.make('balance'), order: null, tacticCd: 0, lost: 0, subs: 0, used: [], st: { eg: 0, shots: 0, on: 0, xg: 0, pass: 0, passOk: 0, fouls: 0, off: 0, corners: 0, yel: 0, red: 0, poss: 0, inj: 0 }, brk: 0, mor: 1, cards: [], fx: [], mo: [], bh: {}, fm: { ...FM }, hand: null, hn: 0, pickIn: 0, xs: 0, lock: 0, varUsed: false, duels: 0 };
+        const T = { i, name: d.name, bot: !!d.bot, formation: d.formation, plan: d.plan || TX.make('balance'), order: null, tacticCd: 0, lost: 0, subs: 0, used: [], st: { eg: 0, shots: 0, on: 0, xg: 0, pass: 0, passOk: 0, fouls: 0, off: 0, corners: 0, yel: 0, red: 0, poss: 0, inj: 0 }, brk: 0, mor: 1, cards: [], fx: [], mo: [], bh: {}, fm: { ...FM }, hand: null, hn: 0, pickIn: 0, xs: 0, lock: 0, varUsed: false, duels: 0, coach: d.coach || null, low: !!d.low, av: d.av || 0, ck: '', cf: null, con: false, pon: false };
         T.P = TX.compile(T.plan); T.pl = d.xi.map((p, k) => this.mk(p, i, k, f[k][0]));
         T.bench = d.bench.map(p => this.mk(p, i, -1, p.pos));
         return T;
       });
-      for (const T of this.teams) this.roles(T);
+      for (const T of this.teams) this.roles(T); this.coachT = 0; this.coaches();
       this.ball = { x: L / 2, y: W / 2, z: 0, c: null, fly: null };
       this.kickoff(this.r() < .5 ? 0 : 1, true);
     }
@@ -99,7 +99,7 @@
       return { p, team, slot, role, R: TX.rolesFor(role)[TX.bestRole(p, role)], rid: '', rf: 1, f: slot < 0 ? 1 : fit(p, role), x: 0, y: 0, vx: 0, vy: 0, e: p.energy == null ? 100 : p.energy, yel: 0, off: false, why: '', mor: 1, stun: 0, cd: 0, ph: this.r() * 6.28, bs: 1, solo: 0, g: 0, a: 0, sh: 0, sv: 0, tk: 0, ps: 0, pk: 0, mins: 0 };
     }
     // эффективный навык с учётом позиции, усталости и настроя
-    s(o, k) { return o.p[k] * o.f * o.rf * (.8 + .2 * Math.min(1, o.e / 85)) * o.mor * this.teams[o.team].mor * (o.bm ? (o.bm.all || 1) * (o.bm[k] || 1) : 1); }
+    s(o, k) { return o.p[k] * o.f * o.rf * (.8 + .2 * Math.min(1, o.e / 85)) * o.mor * this.teams[o.team].mor * (o.bm ? (o.bm.all || 1) * (o.bm[k] || 1) : 1) * (o.cm ? (o.cm.all || 1) * (o.cm[k] || 1) : 1); }
     ev(type, team, pl, x) { const e = Object.assign({ type, team, pl, t: this.minute(), at: this.real }, x); this.events.push(e); return e; }
     minute() {
       if (this.phase === 'extra') return 90 + Math.min(15, this.t / EXTRA * 15);
@@ -118,6 +118,16 @@
     setPlan(t, plan) { const T = this.teams[t]; const z = p => p.style + JSON.stringify(p.o) + JSON.stringify(p.roles), same = z(T.plan) === z(plan); T.plan = plan; this.comp(T); this.roles(T); if (!same) this.ev('plan', t, null, { k: plan.style }); }
     // кого тренер назначил на стандарт; ушёл с поля — решает помощник
     spOf(t, k) { const T = this.teams[t], id = T.plan.sp && T.plan.sp[k]; return id && T.pl.find(o => o.p.id === id && !o.off && o.role !== 'GK') || null; }
+    // тренер: родной стиль действует, пока его держат, особенность — когда пришло её время
+    coaches() {
+      for (const T of this.teams) {
+        const c = T.coach; if (!c) continue; const S = CO.STYLE[c.style], K = CO.PERK[c.perk], q = { min: this.minute(), diff: this.score[T.i] - this.score[1 - T.i], pens: this.phase === 'pens', low: T.low, weak: this.teams[1 - T.i].av > T.av };
+        const a = CO.on(T.plan, c, TX), b = !K.on || !!K.on(q), n = T.pl.length + T.used.length, key = `${a}${b}${n}`; if (key === T.ck) continue; const was = T.pon, first = !T.ck; T.ck = key; T.con = a; T.pon = b;
+        const f = {}; for (const z of [a && S.f, b && K.f]) for (const k in z || {}) f[k] = k === 'tk' ? (f.tk || 0) + z.tk : (f[k] || 1) * z[k]; T.cf = f;
+        for (const o of [...T.pl, ...T.bench]) { const m = {}; for (const z of [a && S.m, b && (!K.who || K.who(o.p)) && K.m]) for (const k in z || {}) m[k] = (m[k] || 1) * z[k]; o.cm = m; }
+        this.refx(T); if (b && !was && !first && K.ev) this.ev('coach', T.i, null, { k: c.id });
+      }
+    }
     setOrder(t, k) { const T = this.teams[t]; if (T.order === k || T.lock > 0) return false; T.order = k; this.comp(T); this.ev('order', t, null, { k }); return true; }
     roles(T) { for (const o of T.pl) { if (o.slot < 0) continue; const set = TX.rolesFor(o.role), id = set[T.plan.roles[o.slot]] ? T.plan.roles[o.slot] : TX.bestRole(o.p, o.role); o.rid = id; o.R = set[id]; o.rf = TX.roleFit(o.p, o.role, id); } }
     maxSubs(t) { return (this.phase === 'extra' || this.waitHalf === 'extra' ? 6 : 5) + (t == null ? 0 : this.teams[t].xs); }
@@ -193,7 +203,7 @@
         for (const [w, m] of [[who, q.m], x.bk ? [] : c.also || []]) if (m) for (const o of T.pl) if (DK.hits(w, o, x.star)) { const z = o.bm = o.bm || {}; for (const k in m) z[k] = (z[k] || 1) * m[k]; }
         if (q.sp) for (const o of T.pl) if (DK.hits(who, o, x.star)) o.bs *= q.sp;
       }
-      for (const o of T.pl) { o.bs = clamp(o.bs, .7, 1.45); if (o.bm) for (const k in o.bm) o.bm[k] = clamp(o.bm[k], .6, 1.45); } this.comp(T);
+      for (const o of T.pl) { o.bs = clamp(o.bs, .7, 1.45); if (o.bm) for (const k in o.bm) o.bm[k] = clamp(o.bm[k], .6, 1.45); } if (T.cf) for (const k in T.cf) T.fm[k] = k === 'tk' ? T.fm.tk + T.cf.tk : T.fm[k] * T.cf[k]; this.comp(T);
     }
     // время карт: риск после пользы оборачивается расплатой, несыгравший момент сгорает
     fxTick(T, dt) {
@@ -499,6 +509,7 @@
     // ---------- Главный шаг ----------
     step() {
       const dt = DT; if (this.over || this.waitHalf) return; this.real += dt; const b = this.ball;
+      if ((this.coachT -= dt) <= 0) { this.coachT = .5; this.coaches(); }
       if (this.inj) return this.injStep(dt); if (this.pick) return this.pickStep(dt); if (this.soPick) return this.soStep(dt); if (this.pen) return this.penStep(dt); if (this.var) return this.varStep(dt);
       if (this.clockHold > 0) { this.clockHold -= dt; const c = this.cele; if (c && c.o) { const cx = c.t ? 8 : L - 8, cy = c.o.y < W / 2 ? 6 : W - 6; for (const o of this.act(c.t)) { if (o.role === 'GK') continue; const a = o.slot * .9, tx = o === c.o ? cx : cx + DM.cos(a) * 4, ty = o === c.o ? cy : cy + DM.sin(a) * 4; const dx = tx - o.x, dy = ty - o.y, d = hyp(dx, dy) || 1, v = Math.min(11, d * 3); o.vx = dx / d * v; o.vy = dy / d * v; o.x = clamp(o.x + o.vx * dt, 1, L - 1); o.y = clamp(o.y + o.vy * dt, 1, W - 1); } } if (this.clockHold <= 0) { this.clockHold = 0; this.cele = null; if (this.score[0] + this.score[1]) this.kickoff(this.nextKick, true); } return; }
       this.t += dt; this.play += dt; const len = this.phase === 'extra' ? EXTRA : HALF;

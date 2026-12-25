@@ -55,12 +55,20 @@
     c.strokeStyle = mix(T.shade, '#1a1014', .45); c.lineWidth = .05; c.beginPath(); c.moveTo(-.58, -.04); c.quadraticCurveTo(-.38, -.18, -.18, -.04); c.moveTo(.18, -.04); c.quadraticCurveTo(.38, -.18, .58, -.04); c.stroke();
     c.strokeStyle = T.brow; c.lineWidth = .12; c.beginPath(); c.moveTo(-.6, -.27); c.quadraticCurveTo(-.4, -.4, -.17, -.29); c.moveTo(.17, -.29); c.quadraticCurveTo(.4, -.4, .6, -.27); c.stroke();
     c.strokeStyle = T.shade; c.lineWidth = .09; c.beginPath(); c.moveTo(.07, -.05); c.quadraticCurveTo(.2, .25, .15, .31); c.quadraticCurveTo(0, .39, -.15, .3); c.stroke();
+    if (L.g) { c.strokeStyle = '#1b1822'; c.lineWidth = .075; for (const x of [-.39, .39]) { c.fillStyle = 'rgba(200,225,255,.16)'; c.beginPath(); c.roundRect(x - .29, -.2, .58, .4, .15); c.fill(); c.stroke(); } c.beginPath(); c.moveTo(-.1, -.05); c.quadraticCurveTo(0, -.11, .1, -.05); c.moveTo(-.68, -.06); c.lineTo(-1, -.12); c.moveTo(.68, -.06); c.lineTo(1, -.12); c.stroke(); }
     c.strokeStyle = T.lip; c.lineWidth = .1; c.beginPath(); c.moveTo(-.25, .66); c.quadraticCurveTo(0, .75, .25, .65); c.stroke();
+  }
+  // одежда тренера
+  function wear(c, k) {
+    c.fillStyle = k.a; c.fillRect(-3, 1, 6, 4); const poly = (col, ...p) => { c.fillStyle = col; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); }, dk = mix(k.a, '#05040a', .45), lt = mix(k.a, '#ffffff', .16);
+    if (k.wear === 'suit') { poly('#f4f2fa', [-.75, 1.2], [.75, 1.2], [0, 3.7]); poly(k.b, [-.16, 1.72], [.16, 1.72], [.24, 3], [0, 3.5], [-.24, 3]); poly(mix(k.b, '#05040a', .3), [-.2, 1.62], [.2, 1.62], [.13, 1.95], [-.13, 1.95]); poly(lt, [-.62, 1.2], [-1.25, 1.75], [-.95, 2.2], [-1.1, 2.4], [0, 3.8]); poly(lt, [.62, 1.2], [1.25, 1.75], [.95, 2.2], [1.1, 2.4], [0, 3.8]); }
+    else if (k.wear === 'roll') { c.fillStyle = dk; c.beginPath(); c.ellipse(0, 1.5, .78, .34, 0, 0, 7); c.fill(); c.fillStyle = lt; c.beginPath(); c.ellipse(0, 1.36, .74, .26, 0, 0, 7); c.fill(); }
+    else { poly('#f4f2fa', [-2.5, 2.1], [-2.2, 1.75], [-1.5, 4.2], [-1.85, 4.2]); poly('#f4f2fa', [2.5, 2.1], [2.2, 1.75], [1.5, 4.2], [1.85, 4.2]); poly(lt, [-.7, 1.2], [.7, 1.2], [.35, 2.05], [-.35, 2.05]); c.strokeStyle = '#e9e6f5'; c.lineWidth = .07; c.beginPath(); c.moveTo(0, 1.9); c.lineTo(0, 4.2); c.stroke(); }
   }
   function shirt(c, kit, gk) {
     const body = () => { c.beginPath(); c.moveTo(-.52, 1.32); c.bezierCurveTo(-1.3, 1.5, -2.2, 1.6, -2.45, 2.6); c.lineTo(-2.6, 4.2); c.lineTo(2.6, 4.2); c.lineTo(2.45, 2.6); c.bezierCurveTo(2.2, 1.6, 1.3, 1.5, .52, 1.32); c.quadraticCurveTo(0, 2.05, -.52, 1.32); c.closePath(); };
-    c.save(); body(); c.clip(); Kits.paint(c, kit, gk, 2.6, 1.2, 4.2); const g = c.createLinearGradient(-2, 1, 2.4, 4); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,6,24,.34)'); c.fillStyle = g; c.fillRect(-3, 1, 6, 4); c.strokeStyle = 'rgba(10,6,24,.22)'; c.lineWidth = .06; c.beginPath(); c.moveTo(-1.62, 2.3); c.quadraticCurveTo(-1.45, 3.2, -1.55, 4.2); c.moveTo(1.62, 2.3); c.quadraticCurveTo(1.45, 3.2, 1.55, 4.2); c.stroke(); c.restore();
-    c.strokeStyle = gk ? '#1c1433' : kit.t; c.lineWidth = .17; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.56, 1.33); c.quadraticCurveTo(0, 2.08, .56, 1.33); c.stroke();
+    c.save(); body(); c.clip(); if (kit.wear) wear(c, kit); else Kits.paint(c, kit, gk, 2.6, 1.2, 4.2); const g = c.createLinearGradient(-2, 1, 2.4, 4); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,6,24,.34)'); c.fillStyle = g; c.fillRect(-3, 1, 6, 4); c.strokeStyle = 'rgba(10,6,24,.22)'; c.lineWidth = .06; c.beginPath(); c.moveTo(-1.62, 2.3); c.quadraticCurveTo(-1.45, 3.2, -1.55, 4.2); c.moveTo(1.62, 2.3); c.quadraticCurveTo(1.45, 3.2, 1.55, 4.2); c.stroke(); c.restore();
+    if (kit.wear) return; c.strokeStyle = gk ? '#1c1433' : kit.t; c.lineWidth = .17; c.lineCap = 'round'; c.beginPath(); c.moveTo(-.56, 1.33); c.quadraticCurveTo(0, 2.08, .56, 1.33); c.stroke();
   }
   // портрет по пояс в квадрат s×s
   function bust(c, p, kit, s) {
@@ -70,5 +78,5 @@
   }
   const cache = new Map();
   function url(p, kit, s) { const key = p.id + kit.id + s; if (cache.has(key)) return cache.get(key); const c = document.createElement('canvas'); c.width = c.height = s; bust(c.getContext('2d'), p, kit, s); const u = c.toDataURL(); if (cache.size > 900) cache.clear(); cache.set(key, u); return u; }
-  root.Avatar = { bust, head, url, tones, lookOf, mix, INK, SKIN, HAIR, forget: () => cache.clear() };
+  root.Avatar = { wear, bust, head, url, tones, lookOf, mix, INK, SKIN, HAIR, forget: () => cache.clear() };
 })(window);

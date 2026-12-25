@@ -3,8 +3,8 @@
   const $ = i => document.getElementById(i), { esc, POS, card, find, natn } = UI, STEP = 24;
   const F0 = { set: 'all', pos: '', league: '', nation: '', sort: 'top', q: '' }, SORT = { top: 'Сначала сильные', low: 'Сначала слабые', young: 'Сначала молодые', old: 'Сначала возрастные', name: 'По имени' };
   let F = { ...F0 }, on = false, D = null, wait = null, list = [], n = 0, scroll = 0, tm = 0, kit = null;
-  const SETS = [['all', 'Все'], ['gold', 'Золотой мяч'], ['legend', 'Легенды'], ...Eras.PARTS.map(e => [e, Eras.LIST[e].n])];
-  const inSet = p => F.set === 'all' || (F.set === 'gold' ? !!p.gold : F.set === 'legend' ? p.legend : p.tag === Eras.LIST[F.set].n);
+  const SETS = [['all', 'Все'], ['gold', 'Золотой мяч'], ['legend', 'Легенды'], ['coach', 'Тренеры'], ...Eras.PARTS.map(e => [e, Eras.LIST[e].n])];
+  const inSet = p => F.set === 'all' || F.set !== 'coach' && (F.set === 'gold' ? !!p.gold : F.set === 'legend' ? p.legend : p.tag === Eras.LIST[F.set].n);
   // внешность считаем так же, как в партии по этой части: иначе портрет в каталоге и в игре разный
   function prime() { Looks.fresh(); Avatar.forget(); for (const g of D.parts) { Looks.learn(g.pool); for (const p of g.pool) Looks.look(p); } }
   function load() { return wait = wait || Eras.every().then(d => { D = d; D.by = new Map(d.all.map(p => [p.id, p])); D.who = new Map(); for (const p of d.all) { const k = p.name, l = D.who.get(k); l ? l.push(p) : D.who.set(k, [p]); } }).catch(e => { wait = null; throw e; }); }
@@ -14,12 +14,12 @@
   function bar() {
     $('alSet').innerHTML = SETS.map(([v, t]) => `<button data-v="${v}" aria-pressed="${F.set === v}">${t}</button>`).join('');
     $('alPos').innerHTML = [['', 'Все'], ...Object.entries(POS)].map(([v, t]) => `<button data-v="${v}" aria-pressed="${F.pos === v}">${t}</button>`).join('');
-    const some = D ? D.all.filter(inSet) : [], uniq = f => [...new Set(some.map(f))], star = F.set === 'gold' || F.set === 'legend', Lg = [...DraftCore.LEAGUES, 'МЛС', 'Саудовская лига', 'Другая лига'], na = uniq(p => p.nation).map(v => [v, natn(v)]).sort((a, b) => a[1].localeCompare(b[1], 'ru')), lg = uniq(p => p.league).filter(l => Lg.includes(l)).sort((a, b) => Lg.indexOf(a) - Lg.indexOf(b)).map(v => [v, v]);
+    const some = D ? D.all.filter(inSet) : [], uniq = f => [...new Set(some.map(f))], star = F.set === 'gold' || F.set === 'coach' || F.set === 'legend', Lg = [...DraftCore.LEAGUES, 'МЛС', 'Саудовская лига', 'Другая лига'], na = uniq(p => p.nation).map(v => [v, natn(v)]).sort((a, b) => a[1].localeCompare(b[1], 'ru')), lg = uniq(p => p.league).filter(l => Lg.includes(l)).sort((a, b) => Lg.indexOf(a) - Lg.indexOf(b)).map(v => [v, v]);
     if (star || D && !lg.some(l => l[0] === F.league)) F.league = ''; if (D && !na.some(l => l[0] === F.nation)) F.nation = '';
     $('alLg').innerHTML = opts([['', 'Все лиги'], ...lg], F.league); $('alLg').hidden = star; $('alNa').innerHTML = opts([['', 'Все страны'], ...na], F.nation); $('alSort').innerHTML = opts(Object.entries(SORT), F.sort);
   }
   function show() {
-    if (!on || !D) return; const y = p => { const a = UI.age(p); return a === '' ? null : a; }, k = F.sort;
+    if (!on || !D) return; const co = F.set === 'coach'; $('album').classList.toggle('coaches', co); if (co) { const q = F.q.trim(), l = q ? find(Coaches.LIST.map(c => ({ ...c, club: c.name, ovr: 0 })), q, '').map(c => Coaches.BY.get(c.id)) : Coaches.LIST; list = []; n = 0; $('alN').textContent = l.length; $('alList').innerHTML = l.map(c => CoachUI.card(c, { tag: 'div' })).join('') || '<p>Никого не нашлось.</p>'; return; } const y = p => { const a = UI.age(p); return a === '' ? null : a; }, k = F.sort;
     list = find(D.all.filter(p => inSet(p) && (!F.league || p.league === F.league) && (!F.nation || p.nation === F.nation)), F.q, F.pos);
     if (k === 'low') list.sort((a, b) => a.ovr - b.ovr); else if (k === 'name') list.sort((a, b) => a.short.localeCompare(b.short)); else if (k !== 'top') { list = list.filter(p => !p.gold && !p.legend && y(p) != null); list.sort((a, b) => k === 'young' ? y(a) - y(b) : y(b) - y(a)); }
     $('alN').textContent = list.length.toLocaleString('ru'); n = 0; $('alList').innerHTML = list.length ? '' : '<p>Никого не нашлось. Поменяй фильтры или поиск.</p>'; more();
@@ -35,7 +35,7 @@
   $('alSet').onclick = $('alPos').onclick = e => { const b = e.target.closest('button'); if (!b) return; const box = b.parentNode, x = box.scrollLeft; F[box.id === 'alSet' ? 'set' : 'pos'] = b.dataset.v; bar(); box.scrollLeft = x; show(); };
   $('alLg').onchange = e => { F.league = e.target.value; show(); }; $('alNa').onchange = e => { F.nation = e.target.value; show(); }; $('alSort').onchange = e => { F.sort = e.target.value; show(); };
   $('alQ').oninput = e => { F.q = e.target.value; clearTimeout(tm); tm = setTimeout(show, 220); };
-  $('alList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('again' in b.dataset) return start(); App.info(+b.dataset.id); };
+  $('alList').onclick = e => { const b = e.target.closest('button'); if (!b || !b.dataset.id && !('again' in b.dataset)) return; if ('again' in b.dataset) return start(); App.info(+b.dataset.id); };
   $('alBack').onclick = () => { if (history.state && history.state.album) history.back(); else close(true); };
   addEventListener('popstate', () => close(true)); addEventListener('scroll', near, { passive: true }); addEventListener('resize', near);
   root.Album = { open, close, versions, edited, get on() { return on; } };

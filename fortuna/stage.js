@@ -129,7 +129,7 @@
     const limb = (a, b, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }, mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
     for (const [a, b] of [[[-.6, -1.9], q.l], [[.6, -1.9], q.r]]) { limb(a, b, T.face, .62); limb(mid(a, b, .52), b, gk ? kit.g : kit.a, .7); limb(b, [b[0] + (q.dir || 1) * .5, b[1]], '#17121f', .55); limb(a, mid(a, b, .3), Kits.lum(kit.b) > .9 ? '#fff' : kit.b, .95); }
     for (const [a, b] of [[[-1.25, -3.85], q.L], [[1.25, -3.85], q.R]]) { limb(a, b, T.face, .5); limb(a, mid(a, b, .38), gk ? kit.g : kit.a, .72); }
-    c.save(); c.beginPath(); c.roundRect(-1.4, -4.5, 2.8, 3, .7); c.clip(); Kits.paint(c, kit, gk, 1.45, -4.5, -1.5); c.fillStyle = 'rgba(28,20,51,.18)'; c.fillRect(.5, -4.5, 1, 3); c.restore(); c.translate(0, -5.6); c.scale(.95, .95); A.head(c, A.lookOf(p), T, false); c.restore();
+    c.save(); c.beginPath(); c.roundRect(-1.4, -4.5, 2.8, 3, .7); c.clip(); if (kit.wear) { c.save(); c.translate(0, -6.2); c.scale(.62, 1); A.wear(c, kit); c.restore(); } else Kits.paint(c, kit, gk, 1.45, -4.5, -1.5); c.fillStyle = 'rgba(28,20,51,.18)'; c.fillRect(.5, -4.5, 1, 3); c.restore(); c.translate(0, -5.6); c.scale(.95, .95); A.head(c, A.lookOf(p), T, false); c.restore();
   }
   root.Figure = { keeper, man }; root.Stage = Stage; root.PenView = PenView;
 })(window);

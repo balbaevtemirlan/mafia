@@ -1,6 +1,6 @@
 // Логика драфта без графики. Один экземпляр на комнату: его ведёт хост, остальные только шлют выбор.
 (function (root) {
-  const node = typeof module !== 'undefined' && module.exports, E = node ? require('./engine.js') : root.Engine;
+  const node = typeof module !== 'undefined' && module.exports, E = node ? require('./engine.js') : root.Engine, CO = node ? require('./coaches.js') : root.Coaches;
   // Сектора колеса: вес в процентах, порядок по кругу
   const SECTORS = [
     { id: 'three', w: 15.5, n: '1 из 3', t: 'Каждому свои три игрока, берёшь одного' }, { id: 'legend', w: 6, n: 'Легенда', t: 'Редкая удача! Три случайные легенды, берёшь одну' },
@@ -13,7 +13,7 @@
   // HAND — каждому свои случайные карты: [сколько, нижний рейтинг]; «Любой» — общий список, кто первый взял
   const HAND = { three: [3, 78], bag: [3, 76], foe: [3, 78], league: [5, 76], u25: [5, 75], nation: [5, 74], club: [5, 70], o30: [5, 76], legend: [3, 0], gold: [2, 0] };
   const NATION = { Spain: 'Испания', France: 'Франция', England: 'Англия', Germany: 'Германия', Italy: 'Италия', Brazil: 'Бразилия', Holland: 'Нидерланды', Portugal: 'Португалия', Argentina: 'Аргентина', Belgium: 'Бельгия', Morocco: 'Марокко', Denmark: 'Дания', Senegal: 'Сенегал', Switzerland: 'Швейцария', Croatia: 'Хорватия', Austria: 'Австрия', "Côte d'Ivoire": "Кот-д'Ивуар", Nigeria: 'Нигерия', Sweden: 'Швеция', Uruguay: 'Уругвай', Japan: 'Япония', Norway: 'Норвегия', Turkey: 'Турция', Serbia: 'Сербия', Colombia: 'Колумбия', Poland: 'Польша' };
-  const LEAGUES = ['АПЛ', 'Ла Лига', 'Серия A', 'Бундеслига', 'Лига 1'], NATURAL = .94, PICK = 60, SPIN = 5;
+  const LEAGUES = ['АПЛ', 'Ла Лига', 'Серия A', 'Бундеслига', 'Лига 1'], NATURAL = .94, PICK = 60, SPIN = 5, REEL = 4.6, HIRE = 40;
 
   // переставить игроков под новую схему с наименьшей потерей
   function arrange(f, slots) {
@@ -27,7 +27,7 @@
       this.pool = pool; this.by = new Map(pool.map(p => [p.id, p])); this.r = E.rng(seed); this.used = new Set(); this.rev = 0; this.round = 1; this.angle = 0; this.spinner = Math.floor(this.r() * seats.length);
       const cut = y => (+today.slice(0, 4) - y) + today.slice(4); this.c25 = cut(25); this.c31 = cut(31);
       this.seats = seats.map((s, i) => ({ ...s, i, slots: Array(11).fill(null), bench: [], opts: null, got: null, wait: 0, forSeat: i, par: null }));
-      this.clubs = Object.entries(pool.reduce((a, p) => { if (LEAGUES.includes(p.league)) a[p.club] = (a[p.club] || 0) + 1; return a; }, {})).filter(q => q[1] >= 15).map(q => q[0]); this.ready();
+      this.clubs = Object.entries(pool.reduce((a, p) => { if (LEAGUES.includes(p.league)) a[p.club] = (a[p.club] || 0) + 1; return a; }, {})).filter(q => q[1] >= 15).map(q => q[0]); this.deals();
     }
     role(s, k) { return E.FORMATIONS[s.formation][k][0]; }
     open(s) { return s.slots.map((p, k) => p ? -1 : k).filter(k => k >= 0); }
@@ -41,6 +41,18 @@
     // две версии одного человека в партии вместе не бывают
     mark(p) { this.used.add(p.id); for (const k of p.kin || []) this.used.add(k); }
     one(a) { return a[Math.floor(this.r() * a.length)]; }
+
+    // ---------- Тренеры: до первого игрока каждому трое разных стилей, берёшь одного ----------
+    deals() {
+      const l = CO.LIST.map(c => [this.r(), c]).sort((a, b) => a[0] - b[0]).map(q => q[1]); this.phase = 'cspin'; this.left = REEL; this.sec = null; this.turnOf = -1;
+      for (const s of this.seats) { s.coach = null; s.hire = []; for (let k = 0; k < l.length && s.hire.length < 3; k++) if (!s.hire.some(c => c.style === l[k].style)) s.hire.push(...l.splice(k--, 1)); s.wait = 3 + this.r() * 9; } this.rev++;
+    }
+    coach(i, id) { const s = this.seats[i], c = s.hire.find(q => q.id === id); if (this.phase !== 'coach' || s.coach || !c) return false; s.coach = c; this.rev++; if (this.seats.every(q => q.coach)) { this.phase = 'cshow'; this.left = 5.5; } return true; }
+    hireTick(dt) {
+      this.left -= dt; if (this.phase === 'cspin') { if (this.left <= 0) { this.phase = 'coach'; this.left = HIRE; this.rev++; } return; }
+      if (this.phase === 'cshow') { if (this.left <= 0) this.ready(); return; }
+      const hum = this.seats.some(s => !s.bot && !s.coach); for (const s of this.seats) { if (s.coach) continue; if (s.bot) s.wait -= dt * (hum ? 1 : 9); if (this.left <= 0 || s.bot && s.wait <= 0) this.coach(s.i, this.one(s.hire).id); }
+    }
 
     ready() { this.phase = 'ready'; this.left = this.seats[this.spinner].bot ? 1.6 : 12; this.sec = null; this.par = null; this.turnOf = -1; for (const s of this.seats) { s.opts = null; s.got = null; s.forSeat = s.i; } this.rev++; }
     // Сначала решаем, что выпадет, и проверяем, что всем хватит игроков. Потом крутим колесо.
@@ -107,7 +119,7 @@
     }
     packs() { for (const s of this.seats) s.bench = [['GK'], ['CB'], ['CB'], ['LB'], ['RB'], ['CDM'], ['CM', 'CAM'], ['CM', 'CAM'], ['LM', 'LW'], ['RM', 'RW'], ['ST'], ['ST']].map(rs => { const p = this.one(this.pool.filter(q => !q.legend && !this.used.has(q.id) && q.ovr >= 65 && q.ovr <= 75 && rs.includes(q.pos))); this.mark(p); return p; }); }
     tick(dt) {
-      if (this.phase === 'pack') return; this.left -= dt;
+      if (this.phase === 'pack') return; if (this.phase[0] === 'c') return this.hireTick(dt); this.left -= dt;
       if (this.phase === 'ready') { if (this.left <= 0) this.spin(this.spinner); }
       else if (this.phase === 'spin') { if (this.left <= 0) { this.phase = 'param'; this.left = this.par ? 3 : 2; this.angle = this.to; this.rev++; } }
       else if (this.phase === 'param') { if (this.left <= 0) this.begin(); }
@@ -118,5 +130,5 @@
     }
     avg(s) { const a = s.slots.filter(Boolean); return a.length ? Math.round(a.reduce((q, p) => q + p.ovr, 0) / a.length) : 0; }
   }
-  const api = { Draft, HAND, arrange, LEAGUES, SECTORS, NATION, SPIN, PICK }; if (node) module.exports = api; else root.DraftCore = api;
+  const api = { Draft, HAND, arrange, LEAGUES, SECTORS, NATION, SPIN, PICK, REEL }; if (node) module.exports = api; else root.DraftCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

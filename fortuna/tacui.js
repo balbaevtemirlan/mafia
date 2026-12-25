@@ -19,13 +19,14 @@
   // советы помощника
   function tips() {
     const o = c.plan.o, a = team().filter(q => q.p), out = []; if (a.length < 11) return ''; const av = (g, k) => { const l = a.filter(q => g.includes(q.role)); return l.length ? Math.round(l.reduce((s, q) => s + q.p[k], 0) / l.length) : 0; }, ALL = ['CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'LW', 'RW', 'ST'], sta = av(ALL, 'sta'), cbp = av(['CB'], 'pac'), hea = av(a.some(q => q.role === 'ST') ? ['ST'] : ['CAM'], 'hea'), pas = av(ALL, 'pas');
+    if (c.coach && !Coaches.on(c.plan, c.coach, T)) out.push([1, c.plan.style === c.coach.style ? `Настройки слишком далеко ушли от стиля «${T.STYLES[c.coach.style].n}», усиление тренера не работает.` : `${c.coach.short} усиливает стиль «${T.STYLES[c.coach.style].n}», сейчас усиление не работает.`]);
     const best = Object.keys(T.STYLES).map(k => [T.suit(a, k), k]).sort((x, y) => y[0] - x[0])[0]; if (T.suit(a, c.plan.style) < best[0] - 12) out.push([0, `Твоему составу больше подходит «${T.STYLES[best[1]].n}», ${best[0]}%.`]);
     if (o.press > 2 && sta < 77) out.push([1, `Прессинг тяжёлый, а выносливость в среднем ${sta}. К 70-й минуте понадобятся замены.`]); if (o.line > 2 && cbp < 74) out.push([1, `Линия высокая, а скорость центральных защитников ${cbp}. Забросы за спину будут опасны.`]);
     if (o.cross === 2 && hea < 74) out.push([1, `Навесы часто, но форвард играет головой на ${hea}.`]); if (o.pass === 0 && pas < 75) out.push([1, `Для короткого паса средний пас ${pas} маловат, будут потери.`]); if (o.tackle === 2) out.push([1, 'Жёсткий отбор: жди карточек и пенальти.']);
     if (c.foe) { const f = c.foe.plan.o; if (f.line > 2) out.push([0, `«${c.foe.name}» держит высокую линию: быстрые выпады за спину зайдут.`]); else if (f.line < 2) out.push([0, `«${c.foe.name}» садится низко: поможет ширина и удары издали.`]); if (f.press > 2) out.push([0, `«${c.foe.name}» сильно прессингует: короткий пас техничными или длинный мимо прессинга.`]); if (f.dwidth === 0) out.push([0, `«${c.foe.name}» закрывает центр: иди флангами.`]); }
     return out.slice(0, c.live ? 2 : 4).map(([w, t]) => `<p class="${w ? 'w' : ''}">${esc(t)}</p>`).join('');
   }
-  const styleTiles = (xi, cur) => Object.entries(T.STYLES).map(([k, s]) => { const f = xi ? T.suit(xi, k) : 0; return `<button data-style="${k}" class="${xi && f < 55 ? 'low' : ''}" aria-pressed="${k === cur}">${s.n}${xi ? `<small aria-label="подходит на ${f}%">${f}%</small>` : ''}</button>`; }).join('');
+  const styleTiles = (xi, cur) => Object.entries(T.STYLES).map(([k, s]) => { const f = xi ? T.suit(xi, k) : 0; const co = c && c.coach && c.coach.style === k; return `<button data-style="${k}" class="${co ? 'cot' : ''} ${xi && f < 55 ? 'low' : ''}" aria-pressed="${k === cur}">${co ? `<img src="${CoachUI.url(c.coach, 60)}" alt="стиль тренера">` : ''}${s.n}${xi ? `<small aria-label="подходит на ${f}%">${f}%</small>` : ''}</button>`; }).join('');
   // пять ступеней — шкала с цветом, три-четыре варианта — кнопки
   function opt(k) {
     const q = T.OPTS[k], v = c.plan.o[k], btn = (i, x) => `<button data-o="${k}" data-v="${i}" aria-pressed="${v === i}" ${x}`;

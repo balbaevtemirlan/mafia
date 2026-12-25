@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0918">
 <link rel="icon" href="../favicon-32.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;600;700&family=Rajdhani:wght@700&family=Tektur:wght@700&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>.back{display:inline-flex;align-items:center;min-height:40px;grid-column:1/-1;justify-self:start;color:var(--mut);text-decoration:none;font-weight:600}.back:hover{color:var(--ink)}</style>
 </head>
 <body>
@@ -24,7 +24,7 @@
 <div><label for="team">Название команды</label><input id="team" maxlength="18" autocomplete="off" value="Моя команда"></div>
 <div><span class="lbl">Форма: <span id="kitN"></span></span><div class="row" id="kits"></div><p id="kitMsg" role="status" hidden></p></div>
 <div><span class="lbl">Начальная схема</span><div id="forms"></div></div>
-<div><span class="lbl">Стиль игры</span><div class="tiles" id="tacs"></div><p id="tacNote"></p></div>
+<div hidden><div class="tiles" id="tacs"></div><p id="tacNote"></p></div>
 </section>
 </main>
 
@@ -41,7 +41,7 @@
 <div id="seats"></div>
 <section id="stage"></section>
 <section class="mine" id="mine"><div class="tabs" id="mtabs"><button data-mt="xi">Мой состав</button><button data-mt="form">Схема</button><span id="drAvg"></span></div>
-<div id="mineX"><p id="mhint"></p><div class="turf"><div id="drTurf"></div></div></div><div id="mineF" hidden></div></section>
+<div id="mineX"><div id="drCoach"></div><p id="mhint"></p><div class="turf"><div id="drTurf"></div></div></div><div id="mineF" hidden></div></section>
 </main>
 
 <main id="hub" hidden>
@@ -65,37 +65,39 @@
 <div id="deal" role="dialog" aria-label="Выбор карты" hidden></div>
 <div id="pen" hidden><div class="ph"><h2 id="ptitle"></h2><div id="ptime">7</div></div><div id="pcv"><canvas></canvas><button class="z" data-z="L">Лево</button><button class="z" data-z="C">Центр</button><button class="z" data-z="R">Право</button><div class="res big" hidden></div></div><div class="pf" id="pf"></div></div>
 
-<script src="room.js?v=10"></script>
-<script src="dm.js?v=10"></script>
-<script src="tactics.js?v=10"></script>
-<script src="deck.js?v=10"></script>
-<script src="engine.js?v=10"></script>
-<script src="golden.js?v=10"></script>
-<script src="squads.js?v=10"></script>
-<script src="eras.js?v=10"></script>
-<script src="draft.js?v=10"></script>
-<script src="world.js?v=10"></script>
-<script src="looks.js?v=10"></script>
-<script src="kits.js?v=10"></script>
-<script src="avatar.js?v=10"></script>
-<script src="fx.js?v=10"></script>
-<script src="stage.js?v=10"></script>
-<script src="replay.js?v=10"></script>
-<script src="settings.js?v=10"></script>
-<script src="music.js?v=10"></script>
-<script src="sound.js?v=10"></script>
-<script src="cards.js?v=10"></script>
-<script src="wheel.js?v=10"></script>
-<script src="net.js?v=10"></script>
-<script src="draftui.js?v=10"></script>
-<script src="tacui.js?v=10"></script>
-<script src="cardsui.js?v=10"></script>
-<script src="cardfx.js?v=10"></script>
-<script src="match.js?v=10"></script>
-<script src="market.js?v=10"></script>
-<script src="awards.js?v=10"></script>
-<script src="hub.js?v=10"></script>
-<script src="album.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="room.js?v=11"></script>
+<script src="dm.js?v=11"></script>
+<script src="tactics.js?v=11"></script>
+<script src="deck.js?v=11"></script>
+<script src="coaches.js?v=11"></script>
+<script src="engine.js?v=11"></script>
+<script src="golden.js?v=11"></script>
+<script src="squads.js?v=11"></script>
+<script src="eras.js?v=11"></script>
+<script src="draft.js?v=11"></script>
+<script src="world.js?v=11"></script>
+<script src="looks.js?v=11"></script>
+<script src="kits.js?v=11"></script>
+<script src="avatar.js?v=11"></script>
+<script src="fx.js?v=11"></script>
+<script src="stage.js?v=11"></script>
+<script src="replay.js?v=11"></script>
+<script src="settings.js?v=11"></script>
+<script src="music.js?v=11"></script>
+<script src="sound.js?v=11"></script>
+<script src="cards.js?v=11"></script>
+<script src="coachui.js?v=11"></script>
+<script src="wheel.js?v=11"></script>
+<script src="net.js?v=11"></script>
+<script src="draftui.js?v=11"></script>
+<script src="tacui.js?v=11"></script>
+<script src="cardsui.js?v=11"></script>
+<script src="cardfx.js?v=11"></script>
+<script src="match.js?v=11"></script>
+<script src="market.js?v=11"></script>
+<script src="awards.js?v=11"></script>
+<script src="hub.js?v=11"></script>
+<script src="album.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>
