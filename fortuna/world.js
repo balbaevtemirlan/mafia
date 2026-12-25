@@ -10,7 +10,7 @@
   class World {
     // cfg: {seed, today, hp, seats: [{cid, name, kit, form, style, bot, level}]}
     constructor(pool, cfg) {
-      this.pool = pool; this.cfg = cfg; this.r = E.rng(cfg.seed ^ 0x5bd1e995); this.n = 0; this.rev = 0; this.phase = 'draft'; this.left = 0; this.round = 0; this.games = []; this.history = []; this.emo = []; this.met = {}; this.ghosted = {};
+      this.pool = pool; this.cfg = cfg; this.r = E.rng(cfg.seed ^ 0x5bd1e995); this.n = 0; this.rev = 0; this.phase = 'draft'; this.left = 0; this.round = 0; this.games = []; this.history = []; this.emo = []; this.met = {}; this.ghosted = {}; this.tot = {}; this.buys = {};
       this.draft = new D.Draft(pool, cfg.seats.map(s => ({ name: s.name, formation: s.form, bot: s.bot, level: s.level || 'even' })), cfg.seed, cfg.today); this.by = this.draft.by;
       this.seats = cfg.seats.map((s, i) => ({ i, cid: s.cid, name: s.name, kit: s.kit, level: s.level || 'even', bot: !!s.bot, real: !s.bot, formation: s.form, plan: X.make(s.style || 'balance'), hp: cfg.hp || 3, alive: true, xi: [], bench: [], cond: {}, boost: {}, ready: false, won: 0, lost: 0, gf: 0, ga: 0, place: 0, coins: COINS.start }));
     }
@@ -96,10 +96,32 @@
       const res = []; for (const g of this.games) {
         const m = g.m, w = m.winner; res.push({ a: g.a, b: g.b, ghost: g.ghost, score: m.score.slice(), pens: m.pens ? m.pens.g.slice() : null, w });
         for (const t of [0, 1]) { if (t && g.ghost) continue; const s = this.seats[t ? g.b : g.a], T = m.teams[t], won = w === t; s.gf += m.score[t]; s.ga += m.score[1 - t]; s.last = won ? 'w' : 'l'; s.coins += won ? COINS.win : COINS.lose; if (won) s.won++; else { s.lost++; s.hp--; }
+          this.count(m, t, s);
           for (const id in s.cond) if (s.cond[id].out) s.cond[id].out--; const on = new Set(); for (const o of [...T.pl, ...T.used]) { on.add(o.p.id); if (!s.cond[o.p.id]) s.cond[o.p.id] = { e: 100, out: 0 }; const c = s.cond[o.p.id]; c.e = Math.round(Math.min(100, o.e + 40)); if (o.why) c.out = 1; } for (const id in s.cond) if (!on.has(+id)) s.cond[id].e = 100; }
       }
       const dead = this.seats.filter(s => s.alive && s.hp <= 0), n = this.alive().length; for (const s of dead) { s.alive = false; s.place = n - dead.length + 1; } this.history.push(res); this.res = res; for (const s of this.seats) s.ready = false; this.rev++;
       if (this.alive().length <= 1) { const c = this.alive()[0]; if (c) c.place = 1; this.champ = c ? c.i : -1; this.phase = 'over'; } else { this.phase = 'table'; this.left = TIME.table; }
+    }
+
+    // ---------- Статистика за всю партию и номинации ----------
+    count(m, t, s) {
+      const T = m.teams[t], ga = m.score[1 - t]; for (const o of new Set([...T.pl, ...T.used])) {
+        const k = s.i + '-' + o.p.id, z = this.tot[k] = this.tot[k] || { id: o.p.id, i: s.i, m: 0, g: 0, a: 0, sv: 0, tk: 0, sh: 0, yel: 0, red: 0, cs: 0, ga: 0, rt: 0, def: 0, gk: 0 };
+        z.m++; z.g += o.g; z.a += o.a; z.sv += o.sv; z.tk += o.tk; z.sh += o.sh; z.yel += Math.min(2, o.yel || 0); if (o.why === 'red') z.red++; z.rt += m.rate(o); if (o.role === 'GK') z.gk++; if (['CB', 'LB', 'RB'].includes(o.role)) z.def++; if (o.role === 'GK' || z.def) { z.ga += ga; if (!ga) z.cs++; }
+      }
+    }
+    // восемь наград: победитель первым, за ним номинанты
+    prizes() {
+      const all = Object.values(this.tot).map(z => ({ ...z, p: this.by.get(z.id), avg: z.rt / z.m, pts: z.rt - 6 * z.m, price: this.buys[z.i + '-' + z.id] })).filter(z => z.p), top = Math.max(1, ...all.map(z => z.m)), need = Math.max(1, Math.ceil(top / 2)), out = [];
+      const add = (id, ok, ...by) => { const l = all.filter(ok).sort((a, b) => { for (const f of by) { const d = f(b) - f(a); if (Math.abs(d) > 1e-9) return d; } return a.id - b.id || a.i - b.i; }); if (l.length) out.push({ id, l: l.slice(0, 3) }); };
+      add('find', z => z.p.ovr <= 77 && z.pts > 0 && !z.p.gold && !z.p.legend, z => z.pts);
+      add('buy', z => z.price != null && z.pts > 0, z => z.pts / Math.sqrt(z.price + 1));
+      add('rough', z => z.yel + z.red * 2 > 1, z => z.yel + z.red * 2, z => z.red, z => -z.m);
+      add('wall', z => z.def * 2 >= z.m && z.tk > 0, z => z.tk, z => z.avg);
+      add('glove', z => z.gk >= need, z => z.avg, z => z.sv);
+      add('assist', z => z.a > 0, z => z.a, z => z.g, z => -z.m);
+      add('boot', z => z.g > 0, z => z.g, z => z.a, z => -z.m);
+      add('mvp', z => z.pts > 0, z => z.pts, z => z.g + z.a); return out;
     }
 
     // ---------- Рынок: силуэт выходит на сцену, включается свет, начинаются торги ----------
@@ -131,7 +153,7 @@
       if (q.st === 'sold') { if (this.left <= 0) this.lot(); return; }
       for (const s of this.alive()) if (s.bot && s.i !== q.by && !q.out.includes(s.i)) { if (q.act[s.i] == null) { q.act[s.i] = 1.2 + this.r() * 2.6; q.lim[s.i] = this.limit(s, p); } if ((q.act[s.i] -= DT) <= 0) { if (q.lim[s.i] > q.price) this.bid(s, q.price + 1, q.k); else this.pass(s, q.k); } }
       if (this.left > 0 && this.rivals().length) return;
-      if (q.by >= 0) { const s = this.seats[q.by]; s.coins -= q.price; q.gone = this.join(s, p); } else q.gone = null; q.log.push({ id: p.id, i: q.by, price: q.price }); q.st = 'sold'; this.left = TIME.sold; this.rev++;
+      if (q.by >= 0) { const s = this.seats[q.by]; s.coins -= q.price; this.buys[s.i + '-' + p.id] = q.price; q.gone = this.join(s, p); } else q.gone = null; q.log.push({ id: p.id, i: q.by, price: q.price }); q.st = 'sold'; this.left = TIME.sold; this.rev++;
     }
     // новичок садится на скамейку; если мест нет, уходит самый слабый
     join(s, p) { this.draft.mark(p); s.bench.push(p); if (s.bench.length <= BENCH) return null; const gk = s.bench.filter(b => b.pos === 'GK').length, w = s.bench.filter(b => b !== p && (b.pos !== 'GK' || gk > 1)).sort((a, b) => a.ovr - b.ovr)[0]; s.bench.splice(s.bench.indexOf(w), 1); this.used.delete(w.id); for (const k of w.kin || []) this.used.delete(k); return w.id; }

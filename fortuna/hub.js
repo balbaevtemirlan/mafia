@@ -3,13 +3,13 @@
   const E = Engine, X = Tactics, { TIME, COINS } = WorldCore, $ = i => document.getElementById(i), { esc, POS, face, card, pitch, hearts } = UI;
   let seen = '', a = -1, sig = '', shownFoe = '';
   const w = () => App.w, me = () => App.me, K = i => App.kit(i), nm = i => App.nm(i);
-  function reset() { seen = sig = shownFoe = ''; a = -1; }
+  function reset() { Awards.reset(); seen = sig = shownFoe = ''; a = -1; }
   const xiOf = s => E.FORMATIONS[s.formation].map(([role], i) => ({ p: s.xi[i], role }));
 
   function draw(dt) {
     const W = w(), s = W.seats[me()], key = W.phase + W.round; if (key !== seen) { seen = key; a = -1; sig = ''; skeleton(); scrollTo(0, 0); }
     const v = String(Math.max(0, Math.ceil(W.left))), T = $('hbTime'), tm = W.phase === 'prep' || W.phase === 'table' || W.phase === 'market' && W.mk.st === 'bid'; T.style.visibility = tm ? '' : 'hidden'; if (T.textContent !== v) { T.textContent = v; T.classList.toggle('hot', +v <= 8); if (tm && +v <= 4 && +v > 0) Sound.tick(); }
-    if (W.phase === 'market') return Market.draw(dt); const g = W.rev + '|' + a; if (g !== sig && !UI.down) { sig = g; lives(); if (W.phase === 'prep') prep(); else if (W.phase === 'table') table(); } if (W.phase === 'prep') foe();
+    if (W.phase === 'market') return Market.draw(dt); if (W.phase === 'over') return Awards.draw(dt); const g = W.rev + '|' + a; if (g !== sig && !UI.down) { sig = g; lives(); if (W.phase === 'prep') prep(); else if (W.phase === 'table') table(); } if (W.phase === 'prep') foe();
   }
   function lives() { const W = w(); $('lives').innerHTML = W.seats.map(s => `<button data-seat="${s.i}" class="${s.alive ? '' : 'dead'} ${s.ready ? 'ok' : ''}"><i class="ks">${Kits.svg(K(s.i))}</i><b>${esc(nm(s.i))}</b>${s.alive ? `<span class="lc">${hearts(s.hp, W.cfg.hp)}${Market.coin(s.coins)}</span>` : `<span class="pl0">${s.place} место</span>`}<em>${W.avg(s) || '–'}</em></button>`).join(''); }
   function skeleton() {
@@ -18,7 +18,7 @@
     if (W.phase === 'prep') { FX.tint('#2f6bff'); $('hb').innerHTML = s.alive ? `<div class="prep"><section id="pfoe" class="pan"></section><section><div class="turf"><div id="pturf"></div></div><p id="phint"></p></section><section class="pan"><h3>Скамейка</h3><div id="pben"></div></section></div><div class="foot" id="pfoot"></div>` : `<div class="pan ctr"><h2>Ты выбыл, теперь ты зритель</h2><div id="pairs"></div><button data-ff ${App.S.online ? 'hidden' : ''}>Досчитать партию до конца</button></div>`; }
     if (W.phase === 'table') { FX.tint('#ff7a2f'); table(true); }
     if (W.phase === 'market') Market.open();
-    if (W.phase === 'over') over();
+    if (W.phase === 'over') Awards.open(over);
   }
 
   // ---------- Перед матчем ----------
@@ -49,14 +49,14 @@
 
   // ---------- Финал ----------
   function over() {
-    const W = w(), c = W.seats[W.champ], me1 = W.champ === me(), l = W.seats.slice().sort((x, y) => (x.place || 99) - (y.place || 99) || y.won - x.won); FX.tint('#ffcf3f'); const best = c.xi.filter(Boolean).slice().sort((x, y) => W.ovr(c, y) - W.ovr(c, x)).slice(0, 3);
-    $('hb').innerHTML = `<div class="pan ctr"><h2 class="hit">${me1 ? 'Ты чемпион!' : `Чемпион: ${esc(c.name)}`}</h2><div class="cards sm">${best.map((p, i) => card(p, K(c.i), { i, up: c.boost[p.id] || 0 })).join('')}</div><div class="fin">${l.map(s => `<div class="${s.i === me() ? 'me' : ''}"><em>${s.place}</em><i class="ks">${Kits.svg(K(s.i))}</i><b>${esc(nm(s.i))}</b><span>побед ${s.won}, поражений ${s.lost}, мячи ${s.gf}:${s.ga}</span></div>`).join('')}</div><button class="go" data-home>На главную</button></div>`;
+    $('lives').hidden = false; $('hbTitle').textContent = 'Финал'; const W = w(), c = W.seats[W.champ], me1 = W.champ === me(), l = W.seats.slice().sort((x, y) => (x.place || 99) - (y.place || 99) || y.won - x.won); FX.tint('#ffcf3f'); const best = c.xi.filter(Boolean).slice().sort((x, y) => W.ovr(c, y) - W.ovr(c, x)).slice(0, 3);
+    $('hb').innerHTML = `<div class="pan ctr"><h2 class="hit">${me1 ? 'Ты чемпион!' : `Чемпион: ${esc(c.name)}`}</h2><div class="cards sm">${best.map((p, i) => card(p, K(c.i), { i, up: c.boost[p.id] || 0 })).join('')}</div><div class="fin">${l.map(s => `<div class="${s.i === me() ? 'me' : ''}"><em>${s.place}</em><i class="ks">${Kits.svg(K(s.i))}</i><b>${esc(nm(s.i))}</b><span>побед ${s.won}, поражений ${s.lost}, мячи ${s.gf}:${s.ga}</span></div>`).join('')}</div>${Awards.recap()}<button class="go" data-home>На главную</button></div>`;
     Sound.goal(me1); Tune.drop(true); FX.rain([K(c.i).a, K(c.i).b, '#ffcf3f', '#ffffff'], 260); FX.rays(innerWidth / 2, innerHeight * .35, '#ffcf3f', 6);
   }
 
   $('hub').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !App.S) return; const d = b.dataset, W = w(), s = W.seats[me()]; Sound.start();
-    if (d.seat) return App.showSeat(+d.seat); if (d.info) return App.info(+d.info, s.boost); if ('home' in d) return App.exit(true); if (W.phase === 'market' && Market.click(b, d)) return; if ('ff' in d) { b.disabled = true; b.textContent = 'Считаю матчи'; App.S.ff = true; return; }
+    if (d.seat) return App.showSeat(+d.seat); if (d.info) return App.info(+d.info, s.boost); if (Awards.click(d)) return; if ('home' in d) return App.exit(true); if (W.phase === 'market' && Market.click(b, d)) return; if ('ff' in d) { b.disabled = true; b.textContent = 'Считаю матчи'; App.S.ff = true; return; }
     if ('ready' in d) { App.send('ready'); a = -1; Sound.blip(520, .15, .08); } else if ('tac' in d) App.tactics(); else if ('forms' in d) App.forms(); else if ('best' in d) { a = -1; App.send('auto'); Sound.blip(520, .1, .06); }
     else if (d.slot != null || d.b != null) { const i = d.b != null ? 100 + +d.b : +d.slot; Sound.blip(600, .07, .05); if (a < 0) a = i; else if (a === i) a = -1; else if (a >= 100 && i >= 100) a = i; else if (a >= 100 || i >= 100) { const x = Math.min(a, i), y = Math.max(a, i) - 100; if ((x === 0) === (s.bench[y].pos === 'GK')) App.send('line', x, y); a = -1; } else { if (a && i) App.send('move', a, i); a = -1; } }
   });
